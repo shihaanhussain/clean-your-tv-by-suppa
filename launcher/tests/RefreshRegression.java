@@ -13843,9 +13843,10 @@ public final class RefreshRegression {
         truth(!DepthImage.Spec.WIDE.end && !DepthImage.Spec.PLAIN.end, "the others start at theirs");
         String depth = code(readSource("DepthImage.java"));
         truth(ordered(cut(depth, "static Depth home(Bitmap cut, Bitmap picture, int page) {", "\n    }\n"), "if (!wide(", "if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);"), "on its own shade, so white, and never behind anything");
-        truth(depth.contains("page == AppPage.QUIET ? LIGHT : inkFor("), "the quiet row's too: a soft shade of its own behind it (white on a white sky otherwise)");
+        truth(depth.contains("page == AppPage.QUIET ? new Depth(Spec.QUIET, cut, LIGHT)"), "the quiet row's too: a soft shade of its own behind it (white on a white sky otherwise)");
         String shade = code(readSource("WideShade.java"));
-        truth(shade.contains("if (page == AppPage.QUIET) c.drawRect(0, 0, w * .63f, h * .62f, clock);"), "only that corner, as in the picture the owner picked");
+        truth(!shade.contains("clock") && ordered(cut(depth, "protected void onDraw(Canvas c) {", "\n    }\n"), "if (s == Spec.QUIET) c.drawRect(0, 0, 1210, 670, soft);", "c.drawText("), "only that corner, and under the time: over it the time was grey (seen on the TV)");
+        truth(DepthImage.Spec.QUIET.x1 == DepthImage.Spec.WIDE.x1 && DepthImage.Spec.QUIET.y == DepthImage.Spec.WIDE.y && DepthImage.Spec.QUIET.size == DepthImage.Spec.WIDE.size, "the time stands where the panels have it");
         truth(home.contains("if (page == AppPage.WIDE) ink = DepthImage.inkFor("), "and the line under it goes with it");
         truth(code(readSource("Wallpapers.java")).contains("DepthImage.home(cut, picture, U.page(c))"), "your pictures too");
 
@@ -13854,7 +13855,7 @@ public final class RefreshRegression {
         truth(fill.contains("boolean hadFocus = switchedOn != null || (getCurrentFocus() != null && ui.hasFocus());"), "after the switch the highlight stays on that app: Home doesn't go to its first one");
         truth(ordered(cut(home, "private void fillDock() {", "private void fillWide() {"), "findViewWithTag(switchedOn)", "if (t == null && wideRow != null) t = wideRow.openPanel();"), "an app gone meanwhile: the highlight still lands on the page");
         truth(ordered(cut(depth, "protected void onDraw(Canvas c) {", "\n    }\n"), "if (s.end)", "corner", "c.drawText("), "beside the names the corner's shade lies under the time, never over it");
-        truth(shade.contains("else if (!names) c.drawRect(w * .56f, 0, w, w * .44f, corner);"), "so the shade over the picture leaves that corner alone");
+        truth(shade.contains("if (page == AppPage.WIDE) c.drawRect(w * .56f, 0, w, w * .44f, corner);"), "so the shade over the picture leaves that corner alone");
         truth(ordered(cut(code(readSource("WideRowView.java")), "protected void dispatchDraw(Canvas c) {", "\n    }\n"), "if (page != AppPage.NAMES)", "c.clipRect(0, (AppPage.LIST_TOP - 6) * z", "row(c);"), "a long list ends below the small clock");
         truth(ordered(cut(home, "private void placeTime() {", "\n    }\n"), "if (suppa() && !ambient) wall.place(DepthImage.home(null, bm, page));", "U.ART.execute("), "the big time never stands on the names while a cut-out is read");
         truth(cut(home, "private void appMenu(final Apps.App a) {", "\n    }\n").contains("page == AppPage.NAMES && suppa() ? R.string.hm_app_move_list : R.string.hm_app_move"), "the menu names the keys that move it");

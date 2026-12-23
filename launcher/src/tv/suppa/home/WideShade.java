@@ -17,12 +17,12 @@ import android.view.View;
 /**
  * The page's shade (2.0.0): where words and icons stand the picture sinks into a dark tone of its own, so they read on
  * any picture, and the rest of it stays as it is. The panels: the lower half, and the top right corner a little. The
- * quiet row: its bottom, and softly behind the time. The names: the left side (the time's corner is under the time, in {@link DepthImage}), and the bottom while the shows are there.
+ * quiet row: its bottom. The names: the left side (what's behind the time is under it, in {@link DepthImage}), and the bottom while the shows are there.
  */
 final class WideShade extends View {
     static final int NONE = 0xFF101218;
     private static final int N = 12;
-    private final Paint down = new Paint(), corner = new Paint(), side = new Paint(), clock = new Paint();
+    private final Paint down = new Paint(), corner = new Paint(), side = new Paint();
     private final int page;
     /** The names: how much of the bottom's shade is there. */
     private float low;
@@ -81,7 +81,6 @@ final class WideShade extends View {
         tone = c;
         down.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
         corner.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
-        clock.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
         side.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
         invalidate();
     }
@@ -96,12 +95,6 @@ final class WideShade extends View {
             corner.setShader(new RadialGradient(w, 0, w * .34f, black(.72f), 0, end));
         } else {
             down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.5f), black(.88f)}, new float[] {.48f, .74f, .96f}, end));
-            RadialGradient soft = new RadialGradient(0, 0, 1, new int[] {black(.66f), black(.5f), 0}, new float[] {0, .45f, 1f}, end);
-            android.graphics.Matrix oval = new android.graphics.Matrix(); // 1050 x 560 of 1920 x 1080, round the time's middle
-            oval.setScale(w * .547f, h * .519f);
-            oval.postTranslate(w * .08f, h * .10f);
-            soft.setLocalMatrix(oval);
-            clock.setShader(soft);
             side.setShader(new LinearGradient(0, 0, w, 0, new int[] {black(.93f), black(.86f), black(.6f), black(.24f), 0}, new float[] {0, .18f, .32f, .46f, .60f}, end));
         }
     }
@@ -112,7 +105,6 @@ final class WideShade extends View {
         down.setAlpha(names ? Math.round(255 * low) : 255);
         if (!names || low > 0) c.drawRect(0, h * .34f, w, h, down);
         if (names) c.drawRect(0, 0, w * .6f, h, side);
-        if (page == AppPage.QUIET) c.drawRect(0, 0, w * .63f, h * .62f, clock);
-        else if (!names) c.drawRect(w * .56f, 0, w, w * .44f, corner);
+        if (page == AppPage.WIDE) c.drawRect(w * .56f, 0, w, w * .44f, corner);
     }
 }

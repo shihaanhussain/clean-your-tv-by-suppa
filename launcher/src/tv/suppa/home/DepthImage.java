@@ -32,6 +32,9 @@ final class DepthImage extends ImageView {
         /** On the wide page (2.0.0), whatever the picture: top left, above the apps. */
         static final Spec WIDE = new Spec(80, -1, 290, 270, 0);
 
+        /** Over the quiet row: the same place, on a soft shade of its own. */
+        static final Spec QUIET = new Spec(80, -1, 290, 270, 0);
+
         /** Beside the list of names: small, top right. */
         static final Spec NAMES = new Spec(1828, -1, 188, 150, 0, true);
 
@@ -89,7 +92,7 @@ final class DepthImage extends ImageView {
         float k = picture.getWidth() / 1920f;
         android.graphics.Rect r = new android.graphics.Rect(Math.round(WIDE_L * k), Math.round(WIDE_T * k), Math.round(WIDE_R * k), Math.round(WIDE_B * k));
         if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
-        return new Depth(Spec.WIDE, cut, page == AppPage.QUIET ? LIGHT : inkFor(Wallpapers.luma(picture, r)));
+        return page == AppPage.QUIET ? new Depth(Spec.QUIET, cut, LIGHT) : new Depth(Spec.WIDE, cut, inkFor(Wallpapers.luma(picture, r)));
     }
 
     static final int LIGHT = 0xFFFFFFFF, DARK = 0xFF0D1B28;
@@ -100,6 +103,8 @@ final class DepthImage extends ImageView {
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     /** Beside the names: the dark corner the small time stands on, under it. */
     private final Paint corner = new Paint();
+    /** Over the quiet row: the soft shade behind the time, under it and under who stands before it. */
+    private final Paint soft = new Paint();
     private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF full = new RectF(0, 0, 1920, 1080);
     private Depth depth;
@@ -110,6 +115,12 @@ final class DepthImage extends ImageView {
         super(c);
         text.setTypeface(V.font(c, 700));
         text.setLetterSpacing(-0.045f);
+        android.graphics.RadialGradient round = new android.graphics.RadialGradient(0, 0, 1, new int[] {0xA8101218, 0x80101218, 0x00101218}, new float[] {0, .45f, 1f}, android.graphics.Shader.TileMode.CLAMP);
+        android.graphics.Matrix oval = new android.graphics.Matrix(); // 1050 x 560, round the time's middle
+        oval.setScale(1050, 560);
+        oval.postTranslate(154, 108);
+        round.setLocalMatrix(oval);
+        soft.setShader(round);
         corner.setShader(new android.graphics.RadialGradient(1920, 0, 845, 0xCC101218, 0x00101218, android.graphics.Shader.TileMode.CLAMP));
     }
 
@@ -161,6 +172,8 @@ final class DepthImage extends ImageView {
         if (depth.cut == null && depth.color == LIGHT) text.setShadowLayer(s.size * 0.10f, 0, s.size * 0.015f, 0x66000000);
         else text.clearShadowLayer();
         float dx = SWAY * shift;
+        soft.setAlpha(Math.round(255 * level));
+        if (s == Spec.QUIET) c.drawRect(0, 0, 1210, 670, soft);
         if (s.end) {
             corner.setAlpha(Math.round(255 * level));
             c.drawRect(1075, 0, 1920, 845, corner);
