@@ -121,6 +121,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // hero
     private LinearLayout hero;
     private View heroScrim, shelvesScrim;
+    /** The picture and its shades, under the rain and the apps. */
+    private Backdrop backdrop;
     /** 1.6.0: the one focus ring of the content shelves (see Glide), and Reduced motion for this profile. */
     private FocusRing focusRing;
     /**
@@ -872,6 +874,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (e.getAction() == KeyEvent.ACTION_DOWN) intro.skip();
             return true;
         }
+        if (backdrop != null && e.getAction() == KeyEvent.ACTION_DOWN) backdrop.stir();
         okHeld = okHeldAfter(okHeld, e.getAction(), e.getKeyCode()); // past the welcome's own: the Spotlight holds a change while OK is down (1.9.0)
         // A repeat of the Up/Down that's waiting for its rows' layout: that press moves once, when they're laid out
         // (Codex's beta.6 review, F2: each repeat started the wait over, so a held key could stall). Its release, a
@@ -1318,7 +1321,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (keep) {
             for (int i = root.getChildCount() - 1; i >= 0; i--) {
                 View c = root.getChildAt(i);
-                if (c != wall && c != shade && c != heroScrim && c != topScrim && c != atmosphere) root.removeViewAt(i);
+                if (c != backdrop && c != atmosphere) root.removeViewAt(i);
             }
         } else {
             root.removeAllViews();
@@ -1342,7 +1345,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!keep) {
             wall = new HeroWall(this);
             wall.setDriftMs(24000);
-            root.addView(wall, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            backdrop = new Backdrop(this);
+            root.addView(backdrop, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            backdrop.addView(wall, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         }
         Glass.setSource(wall);
         if (!keep) wpActive = false;
@@ -1357,7 +1362,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         if (!keep) {
             shade = new Shade(this);
-            root.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            backdrop.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
             shade.set(V.BG, null);
 
             // Localized soft scrim behind hero text when brighter service backdrops are active
@@ -1368,13 +1373,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     Tone.SCRIM_PX_W, Tone.SCRIM_PX_H, Bitmap.Config.ARGB_8888));
             heroScrim = scrim;
             heroScrim.setAlpha(0f);
-            root.addView(heroScrim, U.flp(V.dp(Tone.SCRIM_W_DP), V.dp(Tone.SCRIM_H_DP), Gravity.BOTTOM | Gravity.START));
+            backdrop.addView(heroScrim, U.flp(V.dp(Tone.SCRIM_W_DP), V.dp(Tone.SCRIM_H_DP), Gravity.BOTTOM | Gravity.START));
             // ... and behind the clock and buttons when the top of the picture is bright (snow, a white sky)
             topScrim = new View(this);
             topScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[] {0x8C0A0C10, 0x400A0C10, 0x000A0C10}));
             topScrim.setAlpha(0f);
-            root.addView(topScrim, U.flp(U.MATCH, V.dp(130), Gravity.TOP));
+            backdrop.addView(topScrim, U.flp(U.MATCH, V.dp(130), Gravity.TOP));
 
             // 30fps Canvas ambient weather & seasonal Atmosphere layer (behind UI pills & text)
             atmosphere = new AtmosphereView(this);
@@ -1390,12 +1395,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui = new FrameLayout(this);
         if (settingsOver) ui.setAlpha(0f); // rebuilt behind Settings (a theme or layout change): stays out of its way
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        if (wideShade != null) backdrop.removeView(wideShade);
         wideShade = null;
         wideLine = null;
         menuOnStrip = false; // its menu went with the page before
         if (suppa()) {
             wideShade = new WideShade(this, page); // over the picture, behind the rain, the snow and everything else
-            root.addView(wideShade, root.indexOfChild(atmosphere), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            backdrop.addView(wideShade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
             buildWideLine();
             toneShade(wall.current());
         }
@@ -5131,7 +5137,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         liveVideo.setOnCompletionListener(mp -> stopLivePreview());
         liveVideo.setVisibility(View.GONE);
         // Behind the backdrop: the backdrop fading out is what reveals the picture.
-        int at = wall == null ? 0 : Math.max(0, root.indexOfChild(wall));
+        int at = backdrop == null ? 0 : Math.max(0, root.indexOfChild(backdrop));
         root.addView(liveVideo, at, new FrameLayout.LayoutParams(U.MATCH, U.MATCH, Gravity.CENTER));
     }
 

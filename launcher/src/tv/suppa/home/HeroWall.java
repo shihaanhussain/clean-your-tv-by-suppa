@@ -214,7 +214,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
     /** Slow pan-and-zoom, stepped every other screen refresh: each step is a fraction of a pixel, so 30 fps is plenty. */
     private final Runnable driftTick = new Runnable() {
         @Override public void run() {
-            if (paused || driftView == null || driftOff) return;
+            if (paused || heldAt > 0 || driftView == null || driftOff) return;
             long elapsed = System.currentTimeMillis() - driftStart;
             if (elapsed <= 0) {
                 postDelayed(this, Math.min(250, -elapsed + 16));
@@ -257,6 +257,22 @@ class HeroWall extends FrameLayout implements Glass.Source {
             tone[n++] = ((ImageView) v).getColorFilter();
         }
         return n;
+    }
+
+    private long heldAt;
+
+    /** The drift waits while you move about, and goes on from where it was. */
+    void hold(boolean on) {
+        long now = System.currentTimeMillis();
+        if (on) {
+            if (heldAt == 0) heldAt = now;
+            return;
+        }
+        if (heldAt == 0) return;
+        if (!paused) driftStart += now - heldAt;
+        heldAt = 0;
+        removeCallbacks(driftTick);
+        if (driftView != null && !paused) post(driftTick);
     }
 
     private long pausedAt;

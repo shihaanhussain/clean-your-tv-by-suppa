@@ -13863,6 +13863,16 @@ public final class RefreshRegression {
         truth(code(readSource("WideRowView.java")).contains("(WideRow.RIGHT - 20) * z - half"), "the last name keeps clear of the VPN badge");
 
         truth(ordered(cut(readSource("HomeActivity.java"), "private void fillIcons() {", "\n    }\n"), "if (count >= Apps.DOCK_ICONS) break;"), "the row of icons can't slide: it shows the first ten");
+        // smooth on a modest graphics chip: the backdrop is painted once while you move (Epson HB79: 43 frames a second before, 60 after)
+        {
+            String back = readSource("Backdrop.java"), h = readSource("HomeActivity.java"), wallSrc = readSource("HeroWall.java");
+            truth(back.contains("static final int HOLD_MS = 420;") && 420 > WideRowView.MOVE_MS, "it's held for longer than a move takes");
+            truth(ordered(back, "removeCallbacks(letGo);", "hold(true);", "postDelayed(letGo, HOLD_MS);"), "every press holds it again");
+            truth(back.contains("on ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE") && back.contains("onDetachedFromWindow"), "and its memory goes afterwards");
+            truth(h.contains("        if (backdrop != null && e.getAction() == KeyEvent.ACTION_DOWN) backdrop.stir();\n        okHeld = okHeldAfter("), "any button starts it, but the welcome's own");
+            for (String v : new String[] {"wall", "shade", "heroScrim", "topScrim", "wideShade"}) truth(h.contains("backdrop.addView(" + v + ",") && !h.contains("root.addView(" + v + ","), v + " is in it");
+            truth(wallSrc.contains("if (!paused) driftStart += now - heldAt;"), "the drift goes on from where it was");
+        }
         // seen on the TV
         equal(640, AppPage.SHOWS_LEFT, "beside the names there is room for a whole line: the episode, what's left, when you'd be done");
         truth(readSource("PicturesActivity.java").contains("grid.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30));"), "Pictures: the room for the ring is inside what scrolls, so the rows fade at the real edge");
@@ -14058,7 +14068,7 @@ public final class RefreshRegression {
         String panel = code(readSource("WidePanel.java"));
         truth(home.contains("AppArt.themed(V.themeAccent)"), "All apps is in the theme's colour");
         truth(cut(home, "private void toneShade(", "\n    }\n").contains("V.BG"), "the shade leans to the theme's background");
-        truth(home.contains("root.addView(wideShade, root.indexOfChild(atmosphere)"), "snow, rain and the rest fall in front of the shade");
+        truth(ordered(home, "root.addView(backdrop,", "root.addView(atmosphere,", "backdrop.addView(wideShade,"), "snow, rain and the rest fall in front of the shade");
         truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("wideShade.animate().alpha(0f)"), "Ambient has the whole picture");
         truth(strip.contains("V.accent()") && strip.contains("progress()"), "how far you are in a show, in the accent colour");
         truth(cut(home, "private void setAccent(Integer raw, Bitmap prebakedGlow) {", "\n    }\n").contains("strip.recolour()"), "it follows the picture's colours");
