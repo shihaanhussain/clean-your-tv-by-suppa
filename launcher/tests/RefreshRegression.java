@@ -13862,6 +13862,10 @@ public final class RefreshRegression {
         truth(cut(shade, "void low(boolean on, int ms) {", "\n    }\n").contains("if (on == lowOn) return;"), "nothing is drawn again for a shade that is already there");
         truth(code(readSource("WideRowView.java")).contains("(WideRow.RIGHT - 20) * z - half"), "the last name keeps clear of the VPN badge");
 
+        // seen on the TV
+        equal(640, AppPage.SHOWS_LEFT, "beside the names there is room for a whole line: the episode, what's left, when you'd be done");
+        truth(readSource("PicturesActivity.java").contains("grid.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30));"), "Pictures: the room for the ring is inside what scrolls, so the rows fade at the real edge");
+
         // drawn with care
         equal(148f, AppPage.icon(192, 148), "a sharp icon fills its tile");
         equal(148f, AppPage.icon(0, 148), "a drawn one too");

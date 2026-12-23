@@ -77,12 +77,12 @@ public class PicturesActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.setClipToPadding(false);
-        sv.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30)); // room for the ring around the first and last in a row
         sv.setVerticalFadingEdgeEnabled(true); // rows fade out under the title
         sv.setFadingEdgeLength(V.dp(18));
         grid = U.col(this);
         grid.setClipChildren(false);
         grid.setClipToPadding(false);
+        grid.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30)); // room for the ring around the first and last in a row
         sv.addView(grid, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(U.MATCH, 0, 1);
         sp.leftMargin = sp.rightMargin = -V.dp(14);

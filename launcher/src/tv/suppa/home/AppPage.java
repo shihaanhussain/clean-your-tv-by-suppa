@@ -19,7 +19,7 @@ final class AppPage {
     /** How wide the list is; a longer name ends in dots. */
     static final int LIST_WIDTH = 1080;
     /** The quiet row goes up this far for the shows; beside the names they start here. */
-    static final int UP = 150, SHOWS_LEFT = 820;
+    static final int UP = 150, SHOWS_LEFT = 640;
 
     private AppPage() {}
 
