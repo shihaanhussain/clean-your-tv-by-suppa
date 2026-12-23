@@ -1,0 +1,328 @@
+# package	never, ask or off	name	why. A * at the end means every name that starts like that; the longest match counts.
+# Our own wording and choices, checked against the lists of cleanyourtv and tv-detox (both MIT), and on a Sony BRAVIA 8 and an Epson projector.
+# The TV needs these: it may not start, or loses its remote, inputs, sound, network or store without them
+android	never	Android itself	the TV needs it to start and run
+com.android.systemui*	never	System UI	the TV needs it to start and run
+com.android.shell	never	Android shell	the TV needs it to start and run
+com.android.phone	never	Android phone service	the TV needs it to start and run
+com.android.settings*	never	Settings	the TV needs it to start and run
+com.android.tv.settings*	never	TV settings	the TV needs it to start and run
+com.google.android.tv.settings*	never	TV settings	the TV needs it to start and run
+com.android.providers.*	never	Android storage	the TV needs it to start and run
+com.google.android.providers.*	never	Android storage	the TV needs it to start and run
+com.android.permissioncontroller	never	Permissions	the TV needs it to start and run
+com.google.android.permissioncontroller	never	Permissions	the TV needs it to start and run
+com.android.packageinstaller	never	App installer	the TV needs it to start and run
+com.google.android.packageinstaller	never	App installer	the TV needs it to start and run
+android.ext.*	never	Android extension	the TV needs it to start and run
+com.android.ext.*	never	Android extension	the TV needs it to start and run
+com.google.android.ext.*	never	Android extension	the TV needs it to start and run
+com.android.modulemetadata	never	Android module list	the TV needs it to start and run
+com.google.android.modulemetadata	never	Android module list	the TV needs it to start and run
+com.google.android.overlay.*	never	Android settings overlay	the TV needs it to start and run
+com.android.sdksandbox	never	Android sandbox	the TV needs it to start and run
+com.google.android.sdksandbox	never	Android sandbox	the TV needs it to start and run
+com.google.android.gms	never	Google Play services	most apps need it, and the Play Store
+com.google.android.gsf*	never	Google services framework	the Play Store needs it
+com.android.vending	never	Google Play Store	installs and updates your apps
+com.google.android.webview	never	Android System WebView	apps draw their sign-in and settings screens with it
+com.android.webview	never	Android System WebView	apps draw their sign-in and settings screens with it
+com.tcl.android.webview	never	Android System WebView	apps draw their sign-in and settings screens with it
+com.android.bluetooth*	never	Bluetooth	the remote pairs through it
+com.google.android.bluetooth*	never	Bluetooth	the remote pairs through it
+com.android.networkstack*	never	Network	the TV needs it to start and run
+com.google.android.networkstack*	never	Network	the TV needs it to start and run
+com.android.wifi*	never	Wi-Fi	the TV needs it to start and run
+com.google.android.wifi*	never	Wi-Fi	the TV needs it to start and run
+com.android.connectivity*	never	Network	the TV needs it to start and run
+com.android.captiveportallogin	never	Wi-Fi sign-in	hotel and guest Wi-Fi need it
+com.google.android.captiveportallogin	never	Wi-Fi sign-in	hotel and guest Wi-Fi need it
+com.android.certinstaller	never	Certificates	the TV needs it to start and run
+com.android.keychain	never	Keys	the TV needs it to start and run
+com.android.inputdevices	never	Remotes and keyboards	the TV needs it to start and run
+com.android.location.fused	never	Location	the TV needs it to start and run
+com.android.se	never	Secure element	the TV needs it to start and run
+com.android.externalstorage	never	USB storage	the TV needs it to start and run
+com.android.vpndialogs	never	VPN permission	VPN apps need it
+com.android.proxyhandler	never	Network	the TV needs it to start and run
+com.android.pacprocessor	never	Network	the TV needs it to start and run
+com.android.companiondevicemanager	never	Device pairing	the TV needs it to start and run
+com.google.android.tungsten.setupwraith	never	Google TV setup	it can take the Home button or hold the Wi-Fi: turning it off needs care this tool does not take
+com.google.android.onetimeinitializer	never	First setup	the TV needs it to start and run
+com.android.provision	never	First setup	the TV needs it to start and run
+com.android.tv.provision	never	First setup	the TV needs it to start and run
+com.android.managedprovisioning	never	First setup	the TV needs it to start and run
+com.dolby.*	never	Dolby	the sound goes through it
+com.dts.*	never	DTS	the sound goes through it
+# The makers' own inputs, remote and TV parts
+com.mediatek.*	never	MediaTek TV part	HDMI, the tuner or the remote go through it
+mediatek.*	never	MediaTek TV part	HDMI, the tuner or the remote go through it
+com.realtek.*	never	Realtek TV part	HDMI, the tuner or the remote go through it
+com.mstar.*	never	MStar TV part	HDMI, the tuner or the remote go through it
+com.cltv.mal	never	TV middleware	HDMI, the tuner or the remote go through it
+com.droidlogic.*	never	Amlogic TV part	HDMI, the tuner or the remote go through it
+com.cvte.*	never	CVTE board part	HDMI, the tuner or the remote go through it
+com.sony.dtv.tvx*	never	Sony TV and inputs	HDMI, the tuner or the remote go through it
+com.sony.dtv.tvinput*	never	Sony inputs	HDMI, the tuner or the remote go through it
+com.sony.dtv.bravialifehack*	never	Sony settings part	HDMI, the tuner or the remote go through it
+com.sony.dtv.b2b.vendorprotocol	never	Sony device control	HDMI, the tuner or the remote go through it
+com.tcl.tv	never	TCL TV and HDMI	HDMI, the tuner or the remote go through it
+com.tcl.tvinput	never	TCL inputs	HDMI, the tuner or the remote go through it
+com.tcl.suspension	never	TCL input picker	HDMI, the tuner or the remote go through it
+com.tcl.providers.config	never	TCL settings store	HDMI, the tuner or the remote go through it
+com.tcl.settings	never	TCL settings	HDMI, the tuner or the remote go through it
+com.tcl.tcl_bt_rcu_service	never	TCL remote	HDMI, the tuner or the remote go through it
+com.tcl.useragreement	never	TCL privacy switches	HDMI, the tuner or the remote go through it
+com.tcl.inputmethod.*	never	TCL keyboard	HDMI, the tuner or the remote go through it
+org.droidtv.homeintentresolver	never	Philips Home key	HDMI, the tuner or the remote go through it
+org.droidtv.GlobalKey	never	Philips remote	HDMI, the tuner or the remote go through it
+org.droidtv.playtv	never	Philips TV	HDMI, the tuner or the remote go through it
+org.droidtv.hdmiservice	never	Philips HDMI	HDMI, the tuner or the remote go through it
+org.droidtv.channels	never	Philips channels	HDMI, the tuner or the remote go through it
+org.droidtv.tvsystemui	never	Philips system UI	HDMI, the tuner or the remote go through it
+org.droidtv.tvpowermanagerservice	never	Philips power	HDMI, the tuner or the remote go through it
+org.droidtv.tv.tptvservice	never	Philips TV service	HDMI, the tuner or the remote go through it
+org.droidtv.lkb	never	Philips	HDMI, the tuner or the remote go through it
+org.droidtv.xtv	never	Philips	HDMI, the tuner or the remote go through it
+org.droidtv.settings	never	Philips settings	HDMI, the tuner or the remote go through it
+org.droidtv.menudataapp	never	Philips menus	HDMI, the tuner or the remote go through it
+org.droidtv.eum	never	Philips	HDMI, the tuner or the remote go through it
+org.droidtv.aurora	never	Philips Ambilight	HDMI, the tuner or the remote go through it
+com.heytap.tv.livetv	never	OnePlus Live TV and inputs	HDMI, the tuner or the remote go through it
+com.oneplus.tv.remote	never	OnePlus remote	HDMI, the tuner or the remote go through it
+com.oneplus.tv.factory	never	OnePlus factory part	HDMI, the tuner or the remote go through it
+epson.*	never	Epson projector part	HDMI, the tuner or the remote go through it
+com.epson.*	never	Epson projector part	HDMI, the tuner or the remote go through it
+sdmc.*	never	Projector board part	HDMI, the tuner or the remote go through it
+com.sdmc.*	never	Projector board part	HDMI, the tuner or the remote go through it
+# Useful to some: ask first
+com.google.android.apps.mediashell	ask	Google Cast	casting from a phone stops working
+com.google.android.katniss	ask	Google search and voice	the voice button and Google's search stop working
+com.google.android.tv.assistant	ask	Google Assistant	the voice button stops working
+com.google.android.marvin.talkback	ask	TalkBack	reads the screen aloud for people who can't see it
+com.google.android.tts	ask	Text to speech	spoken menus and some voice answers stop
+com.google.android.tv.remote.service	ask	Phone as a remote	the remote in the Google Home app stops working
+com.google.android.apps.nbu.smartconnect.tv	ask	Phone pairing	pairing your phone with the TV stops
+com.google.android.sss.authbridge	ask	Set up from a phone	only used while adding accounts from a phone
+com.google.android.apps.tv.dreamx	ask	Google TV screensaver	the TV needs another screensaver first
+com.android.dreams.basic	ask	Basic screensaver	the TV needs another screensaver first
+com.google.android.backdrop	ask	Google ambient screensaver	the TV needs another screensaver first
+com.google.android.inputmethod.*	ask	Google keyboard	the keyboard on screen
+com.android.inputmethod.*	ask	Android keyboard	the keyboard on screen
+com.google.android.leanback.ime	ask	TV keyboard	the keyboard on screen
+com.google.android.apps.tv.launcherx	never	Google TV home screen	your way back if the new home screen ever fails, and some remotes\' app buttons go through it
+com.google.android.tvlauncher	never	Android TV home screen	your way back if the new home screen ever fails, and some remotes\' app buttons go through it
+com.google.android.leanbacklauncher	never	Android TV home screen	your way back if the new home screen ever fails, and some remotes\' app buttons go through it
+com.google.android.youtube.tv	ask	YouTube	do you watch it?
+com.google.android.youtube.tvmusic	ask	YouTube Music	do you listen to it?
+com.google.android.youtube.tvunplugged	ask	YouTube TV	do you watch it?
+com.google.android.videos	ask	Google TV films	films you bought from Google play here
+com.google.android.play.games	ask	Play Games	do you play games on the TV?
+com.netflix.ninja	ask	Netflix	do you watch it?
+com.amazon.amazonvideo.livingroom	ask	Prime Video	do you watch it?
+com.disney.disneyplus	ask	Disney+	do you watch it?
+com.spotify.tv.android	ask	Spotify	do you listen to it?
+com.google.android.syncadapters.*	ask	Contacts and calendar sync	nothing on most TVs uses it
+com.sony.dtv.networkapp.wifidirect	ask	Screen mirroring	mirroring a phone or laptop stops
+com.sony.huey.dlna.*	ask	Play from a computer	films from a computer or NAS on your network
+com.sonyericsson.dlna	ask	Play from a computer	films from a computer or NAS on your network
+com.sony.dtv.osat.*	ask	Play from USB	music, photos and films from a USB stick
+com.sony.dtv.gestureapp	ask	Camera gestures	only with a BRAVIA CAM
+com.sony.dtv.calibrationmonitor	ask	Picture calibration	only for calibrating the picture
+com.sony.dtv.imanual	ask	Sony manual	the manual on the TV
+com.sony.dtv.b2b.*	ask	Sony for hotels and shops	only for TVs in hotels and shops
+com.tcl.micmanager	ask	TCL microphone	the voice button may need it
+com.tcl.browser	ask	TCL browser	do you browse on the TV?
+com.tcl.gallery	ask	TCL gallery	photos from a USB stick
+com.tcl.imageplayer	ask	TCL picture player	photos from a USB stick
+com.tcl.audioplayer	ask	TCL music player	music from a USB stick
+com.tcl.miracast	ask	TCL screen mirroring	mirroring a phone or laptop stops
+com.xiaomi.mitv.smartshare	ask	Xiaomi mirroring	mirroring a phone stops
+com.epson.onlinemeetings	ask	Epson meetings	video calls on the projector
+# Adverts, tracking, shop demos and nags: nothing you use goes with them
+com.google.android.tvrecommendations	off	Google TV sponsored row	adverts on Google's home screen
+com.google.android.leanbacklauncher.recommendations	off	Sponsored rows	adverts on Google's home screen
+com.google.android.feedback	off	Google feedback	sends reports to Google
+com.google.android.tv.bugreportsender	off	Bug report sender	sends reports to Google
+com.android.tv.feedbackconsent	off	Diagnostics prompt	asks to send usage data
+com.google.android.partnersetup	off	Partner tracking	tells app makers where an install came from
+com.android.adservices.api	off	Android ad services	works out your interests for adverts
+com.google.android.adservices.api	off	Android ad services	works out your interests for adverts
+com.android.ondevicepersonalization.services	off	Ad personalisation	learns from what you do, for adverts
+com.android.federatedcompute.services	off	Ad learning	learns from what you do, for adverts
+android.autoinstalls.config.*	off	App auto-installer	installs the maker's partner apps by itself
+com.android.printspooler	off	Printing	a TV has no printer
+com.android.printservice.recommendation	off	Printer finder	a TV has no printer
+com.google.android.music	off	Old Google music	Google closed it
+com.google.android.tvtutorials	off	Google tutorials	shown once
+android.tv.demo	off	Shop demo	for TVs on a shop floor
+fusion.android.tv.demo	off	Shop demo	for TVs on a shop floor
+com.mediatek.MtkDemo	off	Shop demo	for TVs on a shop floor
+com.mediatek.tv.retaildemo	off	Shop demo	for TVs on a shop floor
+com.mediatek.android.leanbacklauncher.partnercustomizer	off	Maker's row on the home screen	adverts on the old home screen
+com.haystack.android	off	Haystack News	preinstalled advert-paid news
+tv.samba.ssm*	off	Samba TV	recognises what's on your screen, for adverts
+tv.anoki.acr.*	off	Anoki	recognises what's on your screen, for adverts
+com.sony.dtv.da.service	off	Sony device agent	remote support and reporting
+com.qterics.da.product	off	Qterics agent	remote support and reporting
+com.sonyericsson.idd.agent	off	Sony usage data	sends how you use the TV
+com.sony.dtv.sonybugreportsys	off	Sony bug reports	sends reports to Sony
+com.sony.dtv.usercontext	off	Sony viewing habits	works out what to recommend
+com.sony.dtv.sonyselect	off	Sony Select	a shop window of apps
+com.sony.dtv.promos	off	My BRAVIA promotions	adverts from Sony
+com.sony.dtv.discovery	off	Sony Discover	a bar of recommendations
+com.sony.dtv.bivlinfo	off	Sony Discover list	feeds the recommendations bar
+com.sony.dtv.sonytab	off	Sony tab	a tab on Google's home screen
+com.sony.dtv.tvlaunchercustomizer	off	Sony row	a row on Google's home screen
+com.sony.dtv.demosupport	off	Sony shop demo	for TVs on a shop floor
+com.sony.dtv.demosystemsupport	off	Sony shop demo	for TVs on a shop floor
+com.sony.dtv.demomode	off	Sony shop demo	for TVs on a shop floor
+com.sony.dtv.multiscreendemo	off	Sony shop demo	for TVs on a shop floor
+com.sony.dtv.smarthelp	off	Sony help	a help tile
+com.sony.dtv.customersupport	off	Sony support	a help tile
+com.sony.dtv.helpguidecontents	off	Sony help pages	the help tile's pages
+com.tcl.waterfall.overseas	off	TCL content feed	recommendations and adverts
+com.tcl.esticker	off	TCL shop sticker	for TVs on a shop floor
+com.tcl.exhibit	off	TCL shop demo	for TVs on a shop floor
+com.tcl.messagebox	off	TCL messages	messages and adverts from TCL
+com.tcl.bi	off	TCL analytics	sends how you use the TV
+com.tcl.logkit	off	TCL logs	sends logs to TCL
+com.tcl.ttvs	off	TCL analytics	sends how you use the TV
+com.tcl.partnercustomizer	off	TCL home screen row	a row on Google's home screen
+com.tcl.dashboard	off	TCL dashboard	TCL's own panel
+com.tcl.usercenter	off	TCL account	TCL's own account
+com.tcl.copydatatotv	off	TCL phone copy	only for the first setup
+com.tcl.smartalexa	off	TCL Alexa	a second voice assistant
+com.tcl.keyhelp	off	TCL key help	tips about the remote
+com.tcl.ocean.instructions	off	TCL manual	the manual on the TV
+com.tcl.guard	off	TCL cleaner	a "cleaner" that runs all the time
+com.tcl.channelplus	off	TCL free channels	channels paid with adverts
+com.tcl.overseasappshow	off	TCL app adverts	promotes apps
+com.miui.tv.analytics	off	Xiaomi analytics	sends how you use the TV
+com.xiaomi.statistic	off	Xiaomi statistics	sends how you use the TV
+com.xm.webcontent	off	Xiaomi promotions	shows promotions
+com.mitv.tvhome.mitvplus	off	Xiaomi free channels	channels paid with adverts
+com.mitv.tvhome.michannel	off	Xiaomi PatchWall channel	recommendations and adverts
+com.hisense.service.ad	off	Hisense adverts	adverts
+com.hisense.service.message	off	Hisense messages	messages and adverts
+org.droidtv.usagelogger	off	Philips usage log	sends how you use the TV
+org.droidtv.demome	off	Philips shop demo	for TVs on a shop floor
+org.droidtv.nettvrecommender	off	Philips recommendations	recommendations and adverts
+com.vestel.vestelreporter	off	Vestel reports	sends how you use the TV
+com.smartdevice.recommendation	off	Coocaa recommendations	recommendations and analytics
+com.smartdevice.aftersale	off	Coocaa after-sales	can install apps by itself
+com.homwee.store	off	Maker's app shop	a second app shop with shop demos
+com.amazon.tv.acr	off	Amazon screen recognition	recognises what's on your screen, for adverts
+com.amazon.client.metrics.api	off	Amazon metrics	sends how you use the TV
+com.amazon.wirelessmetrics.service	off	Amazon metrics	sends how you use the TV
+com.amazon.perfcollection	off	Amazon metrics	sends how you use the TV
+com.amazon.dp.logger	off	Amazon logs	sends logs to Amazon
+com.amazon.hybridadidservice	off	Amazon advert number	follows you between adverts
+com.amazon.media.recommendations	off	Amazon recommendations	recommendations and adverts
+com.amazon.sneakpeek	off	Amazon previews	plays adverts by itself
+# More of the same, from the lists other owners published
+com.google.android.tv.inputplayer	never	TV and HDMI player	HDMI and live TV are shown by it
+com.android.tv.inputplayer*	never	TV and HDMI player	HDMI and live TV are shown by it
+com.google.android.tv.googletvremotepairer*	never	Remote pairing	the remote pairs through it
+com.android.localtransport	never	Android backup	the TV needs it to start and run
+com.android.statementservice	never	App links	the TV needs it to start and run
+com.android.intentresolver	never	App chooser	the TV needs it to start and run
+com.android.overlay.*	never	Android settings overlay	the TV needs it to start and run
+com.android.tv.overlay.*	never	Android settings overlay	the TV needs it to start and run
+com.netflix.tokenmanager	ask	Netflix button	the Netflix button on the remote may need it
+com.wbd.stream	ask	HBO Max	do you watch it?
+tv.pluto.android	ask	Pluto TV	do you watch it?
+tv.wuaki.apptv	ask	Rakuten TV	do you watch it?
+com.tcl.ui_mediaCenter	ask	TCL USB player	films, photos and music from a USB stick
+com.tcl.videoplayer	ask	TCL video player	films from a USB stick
+com.tcl.t_solo	ask	TCL listen alone	sound to your headphones only
+com.tcl.hearaid	ask	TCL hearing test	sound fitted to your hearing
+com.tcl.gamebar	ask	TCL game bar	the panel over games
+com.tcl.magiconnectfree	ask	TCL phone mirroring	mirroring a phone stops
+com.tcl.MultiScreenInteraction_TV	ask	TCL phone mirroring	mirroring a phone stops
+com.tcl.UpdatePeripheral	ask	TCL soundbar updates	only with a TCL soundbar
+com.tcl.assistant	ask	TCL voice	the voice button may need it
+com.xiaomi.wfdsinkhelperservice	ask	Xiaomi mirroring	mirroring a phone stops
+com.mitv.milinkservice	ask	Xiaomi cast	casting from a Xiaomi phone stops
+com.mitv.videoplayer	ask	Xiaomi video player	films from a USB stick
+com.mitv.gallery	ask	Xiaomi gallery	photos from a USB stick
+com.mitv.dream	ask	Xiaomi screensaver	the TV needs another screensaver first
+com.sony.dtv.smartmediaapp	ask	Sony media player	films, photos and music from a USB stick
+com.sony.dtv.livingfit	ask	Sony ambient pictures	the pictures while the TV rests
+com.sonypicturescore	ask	Sony Pictures Core	films that came with a new BRAVIA
+com.amazon.bueller.music	ask	Amazon Music	do you listen to it?
+com.amazon.bueller.photos	ask	Amazon Photos	do you use it?
+com.amazon.cloud9	ask	Silk browser	do you browse on the TV?
+com.amazon.tahoe	ask	Amazon Kids	profiles for children
+com.amazon.audiohome	ask	Alexa home theatre	only with Echo speakers
+org.droidtv.amazonalexa	ask	Alexa on Philips	only with Alexa
+com.apps.wifihotspot	ask	Wi-Fi hotspot	the TV as a Wi-Fi hotspot
+com.android.bips	off	Printing	a TV has no printer
+com.android.healthconnect.controller	off	Health Connect	step counts and heart rates: a TV has none
+com.android.health.connect.backuprestore	off	Health Connect backup	step counts and heart rates: a TV has none
+com.google.android.leanbacklauncher.partnercustomizer	off	Maker's row on the home screen	adverts on the old home screen
+com.smartdevice.leanbacklauncher.customizer	off	Maker's row on the home screen	adverts on the old home screen
+com.realtek.leanbacklauncher.partnercustomizer	off	Maker's row on the home screen	adverts on the old home screen
+com.mediatek.tv.launcher.partner	off	Maker's row on the home screen	adverts on the old home screen
+com.cltv.fast	off	Free channels	channels paid with adverts
+com.sony.dtv.touchpad.tutorial	off	Sony remote tutorial	shown once
+com.tcl.tv.tclhome_passive	off	TCL content	puts TCL's content on the home screen
+com.tcl.tv.plus	off	TCL TV+	channels paid with adverts
+com.tcl.bootadservice	off	TCL start-up advert	a full-screen advert before Home
+com.tcl.smartlink.core	off	TCL app installer	installs apps without asking
+com.tcl.xian.StartandroidService	off	TCL reports	sends how you use the TV
+com.tcl.cyberui	off	TCL content	TCL's own content page
+com.tcl.interactive	off	TCL background service	TCL's own content service
+com.tcl.repairguide	off	TCL repair guide	a help app
+com.tcl.hotelmenu	off	TCL hotel menu	for TVs in hotels
+com.tcl.tvweishi	off	TCL cleaner	a "cleaner" that runs all the time
+com.tcl.appmarket2	off	TCL app shop	a second app shop; the Play Store stays
+com.tcl.notereminder	off	TCL notes	notes and reminders on the TV
+com.mitv.tvhome.oemtab	off	Xiaomi advert row	adverts on the home screen
+com.mitv.shoplugin	off	Xiaomi shopping	shopping on the TV
+com.mitv.cloudcontrol	off	Xiaomi remote control	lets the maker push apps to the TV
+com.xiaomi.floatingframe	off	Xiaomi pop-ups	promotions over what you watch
+com.xiaomi.mitv.tvmanager	off	Xiaomi cleaner	a "cleaner" that runs all the time
+com.xiaomi.mitv.handbook	off	Xiaomi manual	the manual on the TV
+com.xiaomi.tvqs	off	Xiaomi reports	sends how the TV performs
+com.xiaomi.gamecenter.sdk.service.mibox	off	Xiaomi games	a games service
+com.hisense.business.ad	off	Hisense adverts	adverts
+com.hisense.logupload	off	Hisense logs	sends logs to Hisense
+com.hisense.hitv.das	off	Hisense reports	sends how you use the TV
+com.hisense.demonstrate	off	Hisense shop demo	for TVs on a shop floor
+com.hisense.hotelmenu	off	Hisense hotel menu	for TVs in hotels
+com.vt.tv.evservice	off	Screen recognition	recognises what's on your screen, for adverts
+com.vt.storemode	off	Shop demo	for TVs on a shop floor
+com.apps.esticker	off	Shop sticker	for TVs on a shop floor
+com.apps.eshow	off	Shop demo	for TVs on a shop floor
+com.smartdevice.epopplayer	off	Shop demo	for TVs on a shop floor
+com.smartdevice.recordactivation	off	Activation record	tells the maker when the TV was first used
+com.smartdevice.dailymanage	off	TV cleaner	a "cleaner" that runs all the time
+com.Smartdevice.emanual	off	Manual	the manual on the TV
+com.coocaa.demonow.lightining	off	Shop demo	for TVs on a shop floor
+com.tianci.ad	off	Coocaa adverts	adverts when it starts and rests
+com.homwee.aipont	off	Maker's portal	recommendations and adverts
+com.homwee.help	off	Manual	the manual on the TV
+com.haier.tvhousekeeper	off	Haier cleaner	a "cleaner" that runs all the time
+com.haier.apps	off	Haier promotions	promotes apps
+com.vestel.tv.speedup	off	Vestel cleaner	a "cleaner" that runs all the time
+com.xgimi.bugreportsender	off	XGIMI bug reports	sends reports to XGIMI
+org.droidtv.candeebug	off	Philips analytics	sends how you use the TV
+org.droidtv.gel	off	Philips metrics	sends how you use the TV
+org.droidtv.tv.frameworklogger	off	Philips logs	sends logs to Philips
+org.droidtv.nettv.market	off	Philips app shop	a shop window of apps
+com.amazon.tmm.tutorial	off	Amazon tutorial	shown once
+com.amazon.storm.lightning.tutorial	off	Amazon tutorial	shown once
+com.amazon.shoptv.client	off	Amazon shopping	shopping on the TV
+com.amazon.shoptv.firetv.client	off	Amazon shopping	shopping on the TV
+com.amazon.gamehub	off	Amazon games	games and Luna adverts
+com.amazon.perfc	off	Amazon metrics	sends how you use the TV
+com.amazon.tv.fw.metrics	off	Amazon metrics	sends how you use the TV
+com.amazon.neo.minerva*	off	Amazon metrics	sends how you use the TV
+com.amazon.ceviche	off	Amazon data collection	sends how you use the TV
+com.amazon.wifilocker	off	Amazon Wi-Fi locker	keeps your Wi-Fi password at Amazon
+com.amazon.kso.blackbird	off	Amazon adverts	fetches the adverts on the home screen
+com.amazon.tv.easyupgrade	off	Amazon upgrade offers	promotes a new Fire TV
+com.amazon.tv.releasenotes	off	Amazon what's new	shown after updates
+com.amazon.tv.democontent.provider	off	Amazon shop demo	for TVs on a shop floor
+com.amazon.minitv.android.app	off	Amazon miniTV	a stub
