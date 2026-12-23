@@ -911,6 +911,7 @@
     <string name="hm_quick_recents">Recent apps</string>
     <!-- An app's menu on Home -->
     <string name="hm_app_move">Move left or right</string>
+    <string name="hm_app_move_list">Move up or down</string>
     <string name="hm_app_dock_remove">Remove from dock</string>
     <string name="hm_app_unpin">Unpin from Home</string>
     <string name="hm_app_dock_add">Add to dock</string>

@@ -17,7 +17,7 @@ import android.view.View;
 /**
  * The page's shade (2.0.0): where words and icons stand the picture sinks into a dark tone of its own, so they read on
  * any picture, and the rest of it stays as it is. The panels: the lower half, and the top right corner a little. The
- * quiet row: its bottom, and softly behind the time. The names: the left side and the time's corner, and the bottom while the shows are there.
+ * quiet row: its bottom, and softly behind the time. The names: the left side (the time's corner is under the time, in {@link DepthImage}), and the bottom while the shows are there.
  */
 final class WideShade extends View {
     static final int NONE = 0xFF101218;
@@ -26,6 +26,7 @@ final class WideShade extends View {
     private final int page;
     /** The names: how much of the bottom's shade is there. */
     private float low;
+    private boolean lowOn;
     private ValueAnimator lowRun;
     private int tone = NONE;
     private ValueAnimator run;
@@ -34,6 +35,8 @@ final class WideShade extends View {
 
     /** The shows come up beside the names, or go. */
     void low(boolean on, int ms) {
+        if (on == lowOn) return;
+        lowOn = on;
         if (lowRun != null) lowRun.cancel();
         lowRun = ValueAnimator.ofFloat(low, on ? 1f : 0f);
         lowRun.setDuration(Math.max(0, ms));
@@ -93,7 +96,6 @@ final class WideShade extends View {
             corner.setShader(new RadialGradient(w, 0, w * .34f, black(.72f), 0, end));
         } else {
             down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.5f), black(.88f)}, new float[] {.48f, .74f, .96f}, end));
-            corner.setShader(new RadialGradient(w, 0, w * .44f, black(.8f), 0, end));
             RadialGradient soft = new RadialGradient(0, 0, 1, new int[] {black(.66f), black(.5f), 0}, new float[] {0, .45f, 1f}, end);
             android.graphics.Matrix oval = new android.graphics.Matrix(); // 1050 x 560 of 1920 x 1080, round the time's middle
             oval.setScale(w * .547f, h * .519f);
@@ -111,6 +113,6 @@ final class WideShade extends View {
         if (!names || low > 0) c.drawRect(0, h * .34f, w, h, down);
         if (names) c.drawRect(0, 0, w * .6f, h, side);
         if (page == AppPage.QUIET) c.drawRect(0, 0, w * .63f, h * .62f, clock);
-        else c.drawRect(w * .56f, 0, w, w * .44f, corner);
+        else if (!names) c.drawRect(w * .56f, 0, w, w * .44f, corner);
     }
 }

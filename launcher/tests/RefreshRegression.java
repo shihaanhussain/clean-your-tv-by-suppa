@@ -4691,7 +4691,7 @@ public final class RefreshRegression {
         while (id.find()) handled.add(id.group(1));
         handled.add("hm_app_info"); // the last else: App info
         equal(offered.toString(), handled.toString(), "every item of an app's menu does what it says, and nothing else is handled");
-        equal(8, offered.size(), "the eight items");
+        equal(9, offered.size(), "the nine items");
         equal(2, count(home, "Tr.s(R.string.hm_live_guide)"), "Live TV's dock name and the check that it's focused read the same text");
         String guide = readSource("GuideActivity.java");
         truth(settings.contains("Tr.datePattern(java.util.Locale.getDefault(), \"d MMM\", \"dMMM\")")
@@ -13848,6 +13848,19 @@ public final class RefreshRegression {
         truth(shade.contains("if (page == AppPage.QUIET) c.drawRect(0, 0, w * .63f, h * .62f, clock);"), "only that corner, as in the picture the owner picked");
         truth(home.contains("if (page == AppPage.WIDE) ink = DepthImage.inkFor("), "and the line under it goes with it");
         truth(code(readSource("Wallpapers.java")).contains("DepthImage.home(cut, picture, U.page(c))"), "your pictures too");
+
+        // from the second review
+        String fill = cut(home, "private void fillRows() {", "\n    }\n");
+        truth(fill.contains("boolean hadFocus = switchedOn != null || (getCurrentFocus() != null && ui.hasFocus());"), "after the switch the highlight stays on that app: Home doesn't go to its first one");
+        truth(ordered(cut(home, "private void fillDock() {", "private void fillWide() {"), "findViewWithTag(switchedOn)", "if (t == null && wideRow != null) t = wideRow.openPanel();"), "an app gone meanwhile: the highlight still lands on the page");
+        truth(ordered(cut(depth, "protected void onDraw(Canvas c) {", "\n    }\n"), "if (s.end)", "corner", "c.drawText("), "beside the names the corner's shade lies under the time, never over it");
+        truth(shade.contains("else if (!names) c.drawRect(w * .56f, 0, w, w * .44f, corner);"), "so the shade over the picture leaves that corner alone");
+        truth(ordered(cut(code(readSource("WideRowView.java")), "protected void dispatchDraw(Canvas c) {", "\n    }\n"), "if (page != AppPage.NAMES)", "c.clipRect(0, (AppPage.LIST_TOP - 6) * z", "row(c);"), "a long list ends below the small clock");
+        truth(ordered(cut(home, "private void placeTime() {", "\n    }\n"), "if (suppa() && !ambient) wall.place(DepthImage.home(null, bm, page));", "U.ART.execute("), "the big time never stands on the names while a cut-out is read");
+        truth(cut(home, "private void appMenu(final Apps.App a) {", "\n    }\n").contains("page == AppPage.NAMES && suppa() ? R.string.hm_app_move_list : R.string.hm_app_move"), "the menu names the keys that move it");
+        truth(ordered(cut(home, "private void build(boolean restyle) {", "\n    private void "), "menuOnStrip = false;", "buildCinemaDock("), "a menu that went with the old page no longer holds the shows up");
+        truth(cut(shade, "void low(boolean on, int ms) {", "\n    }\n").contains("if (on == lowOn) return;"), "nothing is drawn again for a shade that is already there");
+        truth(code(readSource("WideRowView.java")).contains("(WideRow.RIGHT - 20) * z - half"), "the last name keeps clear of the VPN badge");
 
         // drawn with care
         equal(148f, AppPage.icon(192, 148), "a sharp icon fills its tile");

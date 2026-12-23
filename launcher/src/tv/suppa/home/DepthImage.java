@@ -98,6 +98,8 @@ final class DepthImage extends ImageView {
     private final android.graphics.Matrix still = new android.graphics.Matrix();
 
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    /** Beside the names: the dark corner the small time stands on, under it. */
+    private final Paint corner = new Paint();
     private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF full = new RectF(0, 0, 1920, 1080);
     private Depth depth;
@@ -108,6 +110,7 @@ final class DepthImage extends ImageView {
         super(c);
         text.setTypeface(V.font(c, 700));
         text.setLetterSpacing(-0.045f);
+        corner.setShader(new android.graphics.RadialGradient(1920, 0, 845, 0xCC101218, 0x00101218, android.graphics.Shader.TileMode.CLAMP));
     }
 
     /** Dark digits only on a really bright place: white is the look, and it stays readable at this size up to here. */
@@ -158,6 +161,10 @@ final class DepthImage extends ImageView {
         if (depth.cut == null && depth.color == LIGHT) text.setShadowLayer(s.size * 0.10f, 0, s.size * 0.015f, 0x66000000);
         else text.clearShadowLayer();
         float dx = SWAY * shift;
+        if (s.end) {
+            corner.setAlpha(Math.round(255 * level));
+            c.drawRect(1075, 0, 1920, 845, corner);
+        }
         if (s.x2 < 0) {
             String time = hours + ":" + minutes;
             c.drawText(time, s.x1 + dx - (s.end ? text.measureText(time) : 0f), s.y, text);

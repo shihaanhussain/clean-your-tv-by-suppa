@@ -2407,6 +2407,9 @@
     <!-- en: Move left or right -->
     <string name="hm_app_move">Links of rechts verplaatsen</string>
 
+    <!-- en: Move up or down -->
+    <string name="hm_app_move_list">Omhoog of omlaag verplaatsen</string>
+
     <!-- en: Remove from dock -->
     <string name="hm_app_dock_remove">Uit dock verwijderen</string>
 

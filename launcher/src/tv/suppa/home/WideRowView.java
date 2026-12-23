@@ -41,7 +41,7 @@ final class WideRowView extends LinearLayout {
         this.page = page;
         thick = page == AppPage.WIDE ? 7 : 6;
         around = page == AppPage.WIDE ? 14 : 13;
-        round = (page == AppPage.WIDE ? WideRow.RADIUS : page == AppPage.NAMES ? AppPage.LOGO_R : AppPage.TILE_R) + around;
+        round = (page == AppPage.WIDE ? WideRow.RADIUS : page == AppPage.NAMES ? AppPage.LOGO_R : AppPage.TILE_R) + around - (page == AppPage.WIDE ? 1 : 0);
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(thick * z);
         name.setTypeface(V.font(c, 650));
@@ -87,7 +87,7 @@ final class WideRowView extends LinearLayout {
 
     /** The snow on one panel: a little above its top, a little over its front, round its corners. */
     private void heap(Canvas c, float x, float y0, float w, int seed) {
-        final float r = round - around - 1;
+        final float r = round - around - (page == AppPage.WIDE ? 0 : 1);
         heap.rewind();
         for (int pass = 0; pass < 2; pass++) for (float k = 0; k <= w; k += 6) {
             float px = pass == 0 ? k : w - k, in = Math.min(px, w - px), corner = in >= r ? 0 : r - (float) Math.sqrt(r * r - (r - in) * (r - in));
@@ -170,6 +170,14 @@ final class WideRowView extends LinearLayout {
     }
 
     @Override protected void dispatchDraw(Canvas c) {
+        if (page != AppPage.NAMES) { row(c); return; }
+        c.save(); // a long list ends below the small clock and the buttons
+        c.clipRect(0, (AppPage.LIST_TOP - 6) * z, getWidth(), getHeight());
+        row(c);
+        c.restore();
+    }
+
+    private void row(Canvas c) {
         super.dispatchDraw(c);
         final int n = getChildCount(), k = 4 * n;
         if (n == 0 || now.length != k + 4) return;
@@ -194,7 +202,7 @@ final class WideRowView extends LinearLayout {
         if (s == null) return;
         s = android.text.TextUtils.ellipsize(s, name, 620 * z, android.text.TextUtils.TruncateAt.END);
         float half = name.measureText(s, 0, s.length()) / 2f, edge = (AppPage.LEFT - around) * z;
-        float x = Math.max(edge + half, Math.min(getWidth() - edge - half, (now[k] + now[k + 2] / 2) * z));
+        float x = Math.max(edge + half, Math.min((WideRow.RIGHT - 20) * z - half, (now[k] + now[k + 2] / 2) * z));
         c.drawText(s, 0, s.length(), x, (now[k + 1] + now[k + 3] + 56) * z, name);
     }
 }

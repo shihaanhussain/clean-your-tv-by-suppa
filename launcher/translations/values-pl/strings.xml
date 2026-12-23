@@ -2427,6 +2427,9 @@
     <!-- en: Move left or right -->
     <string name="hm_app_move">Przesuń w lewo lub w prawo</string>
 
+    <!-- en: Move up or down -->
+    <string name="hm_app_move_list">Przesuń w górę lub w dół</string>
+
     <!-- en: Remove from dock -->
     <string name="hm_app_dock_remove">Usuń z doku</string>
 

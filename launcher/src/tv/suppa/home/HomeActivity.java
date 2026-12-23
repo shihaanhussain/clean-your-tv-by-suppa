@@ -1392,6 +1392,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         wideShade = null;
         wideLine = null;
+        menuOnStrip = false; // its menu went with the page before
         if (suppa()) {
             wideShade = new WideShade(this, page); // over the picture, behind the rain, the snow and everything else
             root.addView(wideShade, root.indexOfChild(atmosphere), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -3752,7 +3753,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void fillRows() {
         if (cwRow == null) return;
-        boolean hadFocus = getCurrentFocus() != null && ui.hasFocus();
+        boolean hadFocus = switchedOn != null || (getCurrentFocus() != null && ui.hasFocus());
         // Continue watching, the services and the classic apps row don't keep focus themselves while refilled (the
         // Watchlist and the dock do): hold it, so it isn't dropped on Search (1.6.1)
         HeldFocus held = holdFocus(cwRow, svcRow, cinemaDock ? null : appsRow);
@@ -5463,6 +5464,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (switchedOn != null && dockRow.getChildCount() > 0) {
             View t = dockRow.findViewWithTag(switchedOn);
             switchedOn = null;
+            if (t == null && wideRow != null) t = wideRow.openPanel();
             if (t != null) t.requestFocus();
         }
         if (keepFocus && dockRow.getChildCount() > 0) {
@@ -5974,7 +5976,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean canMove = cinemaDock && inDock && dock.size() > 1;
         final List<String> items = new ArrayList<>();
         final List<Integer> ids = new ArrayList<>(); // what each item does, by its text: the label is in the TV's language
-        if (canMove) ids.add(R.string.hm_app_move);
+        if (canMove) ids.add(page == AppPage.NAMES && suppa() ? R.string.hm_app_move_list : R.string.hm_app_move); // the keys that do it
         ids.add(inDock ? (cinemaDock ? R.string.hm_app_dock_remove : R.string.hm_app_unpin)
                 : (cinemaDock ? R.string.hm_app_dock_add : R.string.hm_app_pin));
         if (Apps.hasCustomIcon(this, a.pkg)) ids.add(R.string.reset_icon);
@@ -5983,7 +5985,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (int id : ids) items.add(Tr.t(id));
         glassMenu.show(a.label, items.toArray(new String[0]), which -> {
             final int pick = ids.get(which);
-            if (pick == R.string.hm_app_move) {
+            if (pick == R.string.hm_app_move || pick == R.string.hm_app_move_list) {
                 startDockMove(a.pkg);
             } else if (pick == R.string.hm_app_dock_remove || pick == R.string.hm_app_unpin) {
                 int at = dock.indexOf(a.pkg);
@@ -6904,6 +6906,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             syncSuppa(false);
             return;
         }
+        if (suppa() && !ambient) wall.place(DepthImage.home(null, bm, page)); // at once; behind who's in it when that's read
         final String id = wpShownId;
         U.ART.execute(() -> {
             final DepthImage.Depth depth = Wallpapers.depth(this, id, bm);

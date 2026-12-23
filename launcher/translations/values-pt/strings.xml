@@ -2407,6 +2407,9 @@
     <!-- en: Move left or right -->
     <string name="hm_app_move">Mover para os lados</string>
 
+    <!-- en: Move up or down -->
+    <string name="hm_app_move_list">Mover para cima ou para baixo</string>
+
     <!-- en: Remove from dock -->
     <string name="hm_app_dock_remove">Remover do dock</string>
 
