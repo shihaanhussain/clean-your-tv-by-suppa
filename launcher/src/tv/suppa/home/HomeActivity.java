@@ -1412,7 +1412,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         vpnBadge.setContentDescription(Tr.s(R.string.pic_vpn));
         vpnBadge.setVisibility(View.GONE);
         ui.addView(vpnBadge, U.flp(V.dp(20), V.dp(20), Gravity.BOTTOM | Gravity.END, 0, 0, EDGE / 2f, 34));
-        U.MAIN.post(() -> syncSuppa(false)); // once the rest of Home is there
+        U.MAIN.post(() -> { // once the rest of Home is there
+            final int look = suppa() ? 1 : pills() ? 2 : 0;
+            if (keep && look != lookWas) placeTime();
+            lookWas = look;
+            syncSuppa(false);
+        });
 
         buildAmbientOverlay();
         showSong(); // a rebuilt Home keeps the song that's playing (1.9.0)
@@ -2187,6 +2192,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (profileBtn == null || profileAvatarView == null) return;
         boolean multi = Profiles.isMultiProfile(this);
         profileBtn.setVisibility(multi ? View.VISIBLE : View.GONE);
+        if (suppa()) { // its buttons stand in another order: Left and Right go to the one beside it
+            for (View b : new View[] {profileBtn, searchBtn, sleepChip}) {
+                if (b == null) continue;
+                b.setNextFocusLeftId(View.NO_ID);
+                b.setNextFocusRightId(View.NO_ID);
+            }
+            if (multi) {
+                Profiles.Profile me = Profiles.active(this);
+                profileAvatarView.bind(this, me);
+                profileBtn.setContentDescription(Tr.s(R.string.hm_profile_desc, me == null ? "" : me.name));
+            }
+            return;
+        }
         if (multi) {
             Profiles.Profile active = Profiles.active(this);
             profileAvatarView.bind(this, active);
@@ -2636,11 +2654,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 final Integer rawColor = useArtColours ? ArtColor.extract(bm) : null;
                 final Bitmap glowBm = rawColor == null ? null : Shade.bakeGlow(Shade.GLOW_W, Shade.GLOW_H, ArtColor.asGlow(rawColor));
                 final Tone.Levels t = sampleTone(bm);
-                final DepthImage.Depth depth = suppa() ? Wallpapers.depth(this, id, bm) : null;
+                final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;
                 U.MAIN.post(() -> {
                     if (token != wpToken || wall == null || !wallpaperMode() || isDestroyed() || picturesAway()) return;
                     if (ambient && ambientArtShown) return; // the Art-Frame has the backdrop
-                    wall.setDepth(bm, depth == null || ambient ? depth : depth.home); // its own place for the time is Ambient's
+                    wall.setDepth(bm, timeIn(depth));
                     showOnWall(bm, 0, null);
                     wpActive = true;
                     wpAsked = false;
@@ -2671,6 +2689,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if (leavingWallpapers(false, wpActive, wpAsked)) {
             leaveWallpapers();
         }
+        if (dockPills != pills()) fillDock();
         syncSuppa(true);
     }
 
@@ -5110,6 +5129,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         livePlaying = true;
         if (wall != null) wall.animate().alpha(0f).setDuration(900).setInterpolator(new DecelerateInterpolator()).start();
         refreshDockCaption();
+        syncSuppa(true); // the big time goes with the picture
     }
 
     private void stopLivePreview() {
@@ -5122,7 +5142,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             liveVideo.setVisibility(View.GONE);
         }
         if (wall != null && wall.getAlpha() < 1f) wall.animate().alpha(1f).setDuration(was ? 350 : 0).start();
-        if (was) refreshDockCaption();
+        if (!was) return;
+        refreshDockCaption();
+        syncSuppa(true);
     }
 
     /**
@@ -5425,6 +5447,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Object keepTag = keepFocus ? had.getTag() : null;
         int keepIndex = keepFocus ? dockRow.indexOfChild(had) : -1;
         dockRow.removeAllViews();
+        dockPills = pills();
         if (wideRow != null) fillWide();
         else fillIcons();
         if (keepFocus && dockRow.getChildCount() > 0) {
@@ -5445,7 +5468,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (count >= Apps.DOCK_MAX) break;
             count++;
             boolean named = NAMED_LOGO.contains(a.pkg) && !a.packed && !Apps.hasCustomIcon(this, a.pkg);
-            WidePanel p = wideTile(a.art != null ? a.art : AppArt.of(a.icon), a.label, !named, DOCK_TAG + a.pkg, this::restoreSpotlightIfNeeded, null);
+            if (a.art == null) a.art = AppArt.of(this, a, Apps.hasCustomIcon(this, a.pkg)); // just added to the row
+            WidePanel p = wideTile(a.art, a.label, !named, DOCK_TAG + a.pkg, this::restoreSpotlightIfNeeded, null);
             if (a.pkg.equals(movingPkg)) movingFound = true;
             p.setOnClickListener(v -> Apps.launch(this, a));
             p.setOnLongClickListener(v -> { appMenu(a); return true; });
@@ -5812,7 +5836,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
+        final TextView name = V.text(this, label, 15, 700, 0xFF10161D);
+        if (pills()) {
+            ((FrameLayout.LayoutParams) inner.getLayoutParams()).gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            ((FrameLayout.LayoutParams) glassCap.getLayoutParams()).gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            ((FrameLayout.LayoutParams) inner.getLayoutParams()).leftMargin = pad;
+            ((FrameLayout.LayoutParams) glassCap.getLayoutParams()).leftMargin = pad;
+            inner.setAlpha(1f);
+            name.setSingleLine(true);
+            name.setAlpha(0f);
+            wrap.setClipChildren(true);
+            FrameLayout.LayoutParams np = U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL);
+            np.leftMargin = sz + pad * 2 + V.dp(6);
+            wrap.addView(name, np);
+        }
+
         wrap.setOnFocusChangeListener((v, has) -> {
+            if (name.getParent() != null) {
+                pillFocus(wrap, name, has);
+                if (has) {
+                    updateDockCaption(label);
+                    if (extraOnFocus != null) extraOnFocus.run();
+                } else if (onBlur != null) onBlur.run();
+                return;
+            }
             wrap.animate().scaleX(cardZoom(wrap, has)).scaleY(cardZoom(wrap, has))
                     .translationY(has ? -V.dpf(2) : 0f)
                     .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
@@ -5829,6 +5876,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         return wrap;
+    }
+
+    /** The app in focus among the pills: its tile becomes a white pill with its name. */
+    private void pillFocus(final FrameLayout wrap, final TextView name, final boolean has) {
+        final int small = V.dp(44), wide = has ? small + V.dp(6) + Math.round(name.getPaint().measureText(name.getText().toString())) + V.dp(16) : small;
+        wrap.setBackground(has ? V.shape(0xFFFFFFFF, 13, 0) : null);
+        name.animate().alpha(has ? 1f : 0f).setDuration(has ? focusMs() : 60).start();
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(wrap.getLayoutParams().width, wide);
+        a.setDuration(reducedMotion ? 0 : 200);
+        a.setInterpolator(new DecelerateInterpolator(1.6f));
+        a.addUpdateListener(x -> {
+            if (wrap.hasFocus() != has) return; // focus moved on meanwhile: the newer one sets the width
+            wrap.getLayoutParams().width = (Integer) x.getAnimatedValue();
+            wrap.requestLayout();
+        });
+        a.start();
     }
 
     /** A card in one of the shelf rows (Continue watching, Watchlist / For you, services, apps). */
@@ -5851,6 +5914,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** A short sideways bump on the focused card when its row has nothing further that way. */
     private void nudge(final View v, boolean right) {
         if (reducedMotion) return;
+        final View row = v.getParent() instanceof WideRowView ? (View) v.getParent() : null; // it draws the panel's ring
+        v.animate().setUpdateListener(row == null ? null : a -> row.invalidate());
         v.animate().translationX(V.dpf(right ? 3 : -3)).setDuration(70).setInterpolator(new DecelerateInterpolator())
                 .withEndAction(() -> v.animate().translationX(0f).setDuration(140)
                         .setInterpolator(new DecelerateInterpolator()).start())
@@ -5942,6 +6007,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View t = dockRow == null ? null : dockRow.findViewWithTag(DOCK_TAG + pkg);
         if (t != null) t.post(t::requestFocus);
         refreshDockCaption();
+        syncWideLine();
+        syncSuppa(true);
     }
 
     private void stopDockMove() {
@@ -5949,6 +6016,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         movingPkg = null;
         fillDock();
         refreshDockCaption();
+        syncWideLine();
+        syncSuppa(true);
     }
 
     /** Handles a key while an app is being moved. Returns true when the key was used. */
@@ -5958,6 +6027,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false;
         if (f == null || f.getParent() != dockRow || !(DOCK_TAG + movingPkg).equals(f.getTag())) {
             movingPkg = null; // focus went elsewhere (a menu, an app): moving ends
+            if (wideRow != null) wideRow.moving(null);
+            syncWideLine();
             return false;
         }
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -5996,6 +6067,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         appsSeen = Apps.changeCount(this); // before reading: a change while it reads is seen again
         U.IO.execute(() -> {
             final List<Apps.App> list = Apps.load(getApplicationContext());
+            for (Apps.App a : Apps.dock(getApplicationContext(), list)) a.art = AppArt.of(getApplicationContext(), a, Apps.hasCustomIcon(getApplicationContext(), a.pkg));
             final String sig = Apps.signature(list);
             U.MAIN.post(() -> {
                 if (gen != appsGen) return;
@@ -6317,7 +6389,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     };
 
     /** With the film's words away (SuppA at rest), Up goes to the buttons. */
-    private boolean spotReady() { return !(suppa() && !shelvesOpen) && spotBtn != null && !trend.isEmpty(); }
+    private boolean spotReady() { return !(inPicture() && !shelvesOpen) && spotBtn != null && !trend.isEmpty(); }
 
     private Nuvio.Item becausePick;
 
@@ -6786,6 +6858,38 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean menuOnStrip;
 
     private boolean suppa() { return widePage; }
+    /** The wide page switched off, with your own pictures: the time in the picture and one row of icons, as in 1.9.1. */
+    private boolean pills() { return cinemaDock && !widePage && wallpaperMode(); }
+    /** Nothing but the picture with the time in it and your apps, until you press a key. */
+    private boolean inPicture() { return widePage || pills(); }
+    /** The dock as filled last: pills or Classic's rings. */
+    private boolean dockPills;
+    /** Home's look when it was built last (wide page, pills, neither); and whether syncSuppa last had the time in the picture. */
+    private int lookWas;
+    private boolean wasInPicture;
+
+    /** Your picture's own place for the time is Ambient's and the pills'; the wide page has the same corner on every one. */
+    private DepthImage.Depth timeIn(DepthImage.Depth own) { return own == null || ambient || !suppa() ? own : own.home; }
+
+    /** The picture stays up through a switched setting: the time goes where the new look has it, or out of it. */
+    private void placeTime() {
+        final Bitmap bm = wall == null ? null : wall.current();
+        if (bm == null) return;
+        if (!wpActive || !wallpaperMode() || !inPicture()) {
+            wall.place(suppa() ? DepthImage.home(null, bm) : null);
+            syncSuppa(false);
+            return;
+        }
+        final String id = wpShownId;
+        U.ART.execute(() -> {
+            final DepthImage.Depth depth = Wallpapers.depth(this, id, bm);
+            U.MAIN.post(() -> {
+                if (wall == null || wall.current() != bm || isDestroyed()) return;
+                wall.place(timeIn(depth));
+                syncSuppa(true);
+            });
+        });
+    }
 
     /** The panel you were last on: where focus goes from anywhere else on the page. */
     private View wideHome() {
@@ -6910,6 +7014,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void syncWideLine() {
         if (wideLine == null) return;
+        View moved = movingPkg == null || dockRow == null ? null : dockRow.findViewWithTag(DOCK_TAG + movingPkg);
+        if (movingPkg != null && moved != null) { // what the buttons do until OK
+            wideLineIcon.setVisibility(View.GONE);
+            wideLineText.setText("\u25c0  \u25b6  " + Tr.s(R.string.hm_move_app, moved.getContentDescription()) + "  \u00b7  " + Tr.s(R.string.hm_ok_done));
+            return;
+        }
         String day = AtmosphereView.specialGreeting(prefs.getInt(U.P_ATMOSPHERE, AtmosphereView.MODE_OFF));
         if (TextUtils.isEmpty(day)) day = DateFormat.format(Tr.datePattern(Locale.getDefault(), "EEEE, d MMMM", "EEEEdMMMM"), new Date()).toString();
         boolean wx = prefs.getBoolean("weather", true) && prefs.contains("wx_temp");
@@ -6921,12 +7031,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The buttons at the top come with Up, the film's words with the shelves; at rest there is only the picture. */
     private void syncSuppa(boolean animate) {
         if (hero == null || topLeft == null || topRight == null || wall == null || isDestroyed()) return;
-        final boolean on = suppa(), rest = on && !shelvesOpen, clock = rest && wall.clockUp();
+        final boolean on = inPicture(), rest = on && !shelvesOpen, clock = rest && wall.clockUp() && !livePlaying;
         final int ms = animate && !reducedMotion ? 260 : 0;
         hero.setVisibility(rest ? View.INVISIBLE : View.VISIBLE);
         for (View b : topExtras) b.animate().alpha(rest && !topFocused ? 0f : 1f).setDuration(ms).start();
         if (wideShade != null) wideShade.animate().alpha(rest && !ambient ? 1f : 0f).setDuration(ms).start();
-        if (wideLine != null) wideLine.animate().alpha(clock && !topFocused ? 1f : 0f).setDuration(ms).start();
+        topRight.animate().alpha(pills() && rest && !topFocused ? 0f : 1f).setDuration(ms).start();
+        if (wideLine != null) wideLine.animate().alpha((clock && !topFocused) || (rest && movingPkg != null) ? 1f : 0f).setDuration(ms).start();
         if (topLabel != null) {
             View b = getCurrentFocus();
             boolean named = rest && topFocused && b != sleepChip && topBarBtns.contains(b);
@@ -6941,7 +7052,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!ambient) wall.setClockLevel(on && (shelvesOpen || topFocused) ? 0f : 1f, ms);
         if (vpnBadge != null) vpnBadge.setVisibility(vpnOn && !shelvesOpen ? View.VISIBLE : View.GONE);
         if (dockCaption != null) dockCaption.setVisibility(on ? View.GONE : View.VISIBLE);
-        if (!on || ambient) return;
+        if (ambient) return;
+        if (!on && !wasInPicture) return;
+        wasInPicture = on;
         if (shade != null) { shade.animate().cancel(); shade.animate().alpha(rest ? 0f : shadeLevel).setDuration(ms).start(); }
         if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(rest ? 0f : heroScrimAlpha()).setDuration(ms).start(); }
         if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(rest ? (topFocused ? 0.7f : 0f) : tone.top).setDuration(ms).start(); }
@@ -6950,7 +7063,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Reads where the time goes on Ambient's next picture, then runs {@code then}, unless a newer turn began. */
     private void withDepth(final String id, final Bitmap bm, final int turn, final Runnable then) {
         U.ART.execute(() -> {
-            final DepthImage.Depth depth = suppa() ? Wallpapers.depth(this, id, bm) : null;
+            final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;
             U.MAIN.post(() -> {
                 if (!ambient || turn != ambientTurn || wall == null) return;
                 wall.setDepth(bm, depth);
@@ -7219,8 +7332,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(0f).setDuration(900).start(); }
         if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(0f).setDuration(900).start(); }
         fadeFor(wall != null ? wall.current() : null, 900); // the picture already up gets its fade too, as Ambient comes in
-        if (suppa() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0); // the overlay has the time, for all of Ambient
-        if (suppa() && wall != null && wall.clockUp()) {
+        if (inPicture() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0); // the overlay has the time, for all of Ambient
+        if (inPicture() && wall != null && wall.clockUp()) {
             wall.setClockLevel(prefs.getBoolean(U.P_AMBIENT_CLOCK, true) ? 0.72f : 0f, 900); // dimmer while nobody is choosing
         } else if (ambientOverlay != null && prefs.getBoolean(U.P_AMBIENT_CLOCK, true)) {
             updateClock();
@@ -7291,7 +7404,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** {@code need}: Ambient's corners' fade for it (null outside Ambient), with the picture's own fade (HeroWall's 700 ms when none is asked). */
     private void putOnWall(Bitmap picture, int fadeMs, Nuvio.Item title, float[] need) {
         if (suppa() && picture != null && !wall.knows(picture)) wall.setDepth(picture, DepthImage.home(null, picture));
+        final boolean timed = inPicture() && wall.clockUp();
         wall.show(picture, fadeMs);
+        if (inPicture() && !ambient && timed != wall.clockUp()) syncSuppa(true);
         toneShade(picture);
         wallTitle = title;
         if (ambient) {
@@ -7485,7 +7600,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else { ambientCredit.setAlpha(0f); ambientCredit.setVisibility(View.GONE); }
         }
         if (started && wall != null) Glass.start();
-        if (wall != null) wall.homeTime();
+        if (wall != null && suppa()) wall.homeTime();
         int d = animate ? 420 : 0;
         ui.animate().cancel();
         ui.animate().alpha(settingsOver ? 0f : 1f).setDuration(d).withLayer().start(); // still out of Settings' way

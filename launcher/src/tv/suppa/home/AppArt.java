@@ -12,7 +12,7 @@ import android.util.DisplayMetrics;
 
 /**
  * What an app's wide panel is made of (2.0.0): the colours at its icon's left and right edge carry on across the panel,
- * and its logo stands on them. Read once with the app list, off the main thread.
+ * and its logo stands on them. Read with the app list for the apps on the row, off the main thread.
  */
 final class AppArt {
     static final int GREY = 0xFF2A2F3A;
@@ -20,6 +20,9 @@ final class AppArt {
     static final int LOGO_OPEN = 390, LOGO_CLOSED = 156;
     /** An adaptive icon's layers are 108 wide, of which the middle 72 are seen. */
     private static final float LAYER = 108f / 72f;
+
+    /** The TV's own Settings: a grey gear on grey, hard to see from the sofa. It gets SuppA's gear. */
+    private static final java.util.List<String> SETTINGS = java.util.Arrays.asList("com.android.tv.settings", "com.sony.dtv.settings");
 
     final int left, right;
     final Drawable logo;
@@ -40,6 +43,7 @@ final class AppArt {
     }
 
     static AppArt of(Context c, Apps.App a, boolean custom) {
+        if (!custom && !a.packed && SETTINGS.contains(a.pkg)) return new AppArt(0xFF4B5563, 0xFF2A313B, Icon.drawable(c, Icon.GEAR, 0xFFFFFFFF, 0.5f), 0, 1f);
         try {
             return of(custom ? a.icon : sharpest(c, a));
         } catch (Throwable t) { // a broken icon: the name on quiet grey

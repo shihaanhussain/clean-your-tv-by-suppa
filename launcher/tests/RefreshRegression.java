@@ -34,6 +34,7 @@ public final class RefreshRegression {
         wideSetup();
         lettering();
         wideLooks();
+        wideGaps();
         pickForMe();
         equal(2, HomeActivity.preservedIndex(Arrays.asList("b", "c", "a"), "a", 0), "reordered CW keeps program");
         equal(1, HomeActivity.preservedIndex(Arrays.asList("a", "c", "d"), "b", 1), "removed middle uses next neighbor");
@@ -13772,7 +13773,7 @@ public final class RefreshRegression {
         equal(1, count(code, "prefs.getBoolean(U.P_WIDE"), "Home reads it once, as it builds");
         truth(cut(code, "@Override public void onSharedPreferenceChanged(", "} else if (U.P_BRIGHT_SVC.equals(key))").contains("|| U.P_WIDE.equals(key)"), "switching it builds Home again");
         truth(code.contains("private boolean suppa() { return widePage; }"), "whatever is behind it: films or your own pictures");
-        truth(code.contains("private boolean spotReady() { return !(suppa() && !shelvesOpen) &&"), "no More info on the page at rest");
+        truth(code.contains("private boolean spotReady() { return !(inPicture() && !shelvesOpen) &&"), "no More info on the page at rest, nor under the row of pills");
         equal("b", Backup.Policy.expectedType("wide_page"), "a backup holds it as a switch");
         truth(Backup.Policy.shouldExportSharedKey("wide_page", false), "and takes it along");
         String page = cut(settings, "private void buildLayoutWeather() {", "private void buildSources() {");
@@ -13790,7 +13791,7 @@ public final class RefreshRegression {
         String row = code(readSource("WideRowView.java"));
         equal(1, count(row, "ValueAnimator.ofFloat("), "one animator moves all the panels");
         truth(row.contains("WideRow.place(") && row.contains("WideRow.scroll("), "their places come from WideRow");
-        truth(!code.contains("pillFocus"), "the white pill is gone");
+        truth(row.contains("carry("), "an app that swaps places slides from where it was");
 
         String keys = cut(code, "private boolean wideKey(int code, View f) {", "\n    }\n");
         truth(ordered(keys, "f.getParent() == dockRow", "KEYCODE_DPAD_UP", "searchBtn.requestFocus()", "KEYCODE_DPAD_DOWN", "strip.has()", "strip.focus()", "setShelvesOpen(true, true)"),
@@ -13823,7 +13824,7 @@ public final class RefreshRegression {
         truth(pics.contains("DepthImage.home("), "every picture of yours gets the page's place too, beside its own for Ambient");
         truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "if (suppa()", "DepthImage.home(null, picture)", "wall.show(picture, fadeMs);"), "a film's backdrop gets the time as well");
         truth(wall.contains("void homeTime()") && cut(home, "private void exitAmbient(boolean animate) {", "\n    }\n").contains("wall.homeTime()"), "back from Ambient the time goes back to its corner");
-        truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("if (suppa() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0);"), "never two clocks in Ambient");
+        truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("if (inPicture() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0);"), "never two clocks in Ambient");
 
         for (int c : new int[] {0xFFFFFFFF, 0xFF808080, 0xFFFF2010, 0xFF2040FF, 0xFFFFE070, 0xFF000000}) {
             int[] px = new int[64];
@@ -13860,6 +13861,54 @@ public final class RefreshRegression {
         truth(greet.contains("if (needsSetup() && spotBtn != null && !firstKeyDone && !suppa())"), "the greeting's button is never focused on the wide page");
         String films = cut(home, "    private void applyTrending(List<Nuvio.Item> list) {", "\n    }\n");
         truth(films.contains("if (!suppa()) defaultFocusId = spotBtn.getId();"), "nor the films' button");
+    }
+
+    /** What the fresh review of the wide page found, and the first look at it on a real TV. */
+    private static void wideGaps() throws Exception {
+        String home = code(readSource("HomeActivity.java")), wall = code(readSource("HeroWall.java")), strip = code(readSource("ShowStrip.java"));
+        // 1: the picture stays up when a setting is switched; the time moves to where the new look has it
+        truth(wall.contains("void place(DepthImage.Depth d)"), "the time can be moved in the picture that's up");
+        String place = cut(home, "private void placeTime() {", "\n    }\n");
+        truth(place.contains("wall.place(") && place.contains("syncSuppa("), "and the small clock follows");
+        truth(home.contains("if (keep && look != lookWas) placeTime();"), "when the look changed and the picture stayed");
+        String sync = cut(home, "private void syncSuppa(boolean animate) {", "\n    }\n");
+        truth(sync.contains("if (!on && !wasInPicture) return;"), "leaving it, the shades that were away at rest come back");
+        // 2: pictures let go while Home was away
+        truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "boolean timed = inPicture() && wall.clockUp();", "wall.show(picture, fadeMs);", "if (inPicture() && !ambient && timed != wall.clockUp()) syncSuppa(true);"), "never two clocks once a film's picture is back");
+        // 3: Live TV's preview fades the picture out, and the time with it
+        truth(sync.contains("clock = rest && wall.clockUp() && !livePlaying"), "the small clock is there over a channel");
+        truth(cut(home, "private void revealLive() {", "\n    }\n").contains("syncSuppa(true);") && cut(home, "private void stopLivePreview() {", "\n    }\n").contains("syncSuppa(true);"), "from the moment it plays until it stops");
+        // 4: a poster
+        truth(DepthImage.wide(1920, 1080) && DepthImage.wide(1280, 720) && DepthImage.wide(3840, 2160) && DepthImage.wide(1280, 717), "a backdrop has the time in it");
+        truth(!DepthImage.wide(500, 750) && !DepthImage.wide(1000, 1000) && !DepthImage.wide(2560, 1080) && !DepthImage.wide(0, 0), "a poster hasn't: its top is off the screen");
+        truth(cut(code(readSource("DepthImage.java")), "static Depth home(", "\n    }\n").contains("if (!wide("), "asked before the time goes in");
+        // 5: the switch off is the row of pills as it was in 1.9.1
+        truth(home.contains("private boolean pills() { return cinemaDock && !widePage && wallpaperMode(); }") && home.contains("private boolean inPicture() { return widePage || pills(); }"), "your own pictures keep the time in them");
+        equal(2, count(home, "final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;"), "on Home and in Ambient");
+        truth(ordered(cut(home, "private FrameLayout dockIconWrap(final View inner, final String label, final Runnable extraOnFocus, final Runnable onBlur) {", "\n        return wrap;"), "if (pills()) {", "wrap.addView(name, np);", "pillFocus(wrap, name, has);"), "the app you're on is a white pill with its name");
+        truth(cut(home, "private void wallpapersChanged() {", "\n    }\n").contains("if (dockPills != pills()) fillDock();"), "and a row of icons again without pictures");
+        // 6: moving an app says how
+        String line = cut(home, "private void syncWideLine() {", "\n    }\n");
+        truth(line.contains("movingPkg != null") && line.contains("R.string.hm_move_app") && line.contains("R.string.hm_ok_done"), "the line under the time says what the buttons do");
+        for (String m : new String[] {"private void startDockMove(String pkg) {", "private void stopDockMove() {", "private boolean dockMoveKey(int code, View f) {"})
+            truth(cut(home, m, "\n    }\n").contains("syncWideLine();"), "it comes and goes with the move: " + m);
+        // 7: two apps swapped
+        float[] was = {0, 588, 608, 206, 834, 206, 0, 588};
+        java.util.List<Object> a = java.util.Arrays.asList((Object) "x", "y", "z"), b = java.util.Arrays.asList((Object) "y", "x", "z");
+        truth(java.util.Arrays.equals(new float[] {608, 206, 0, 588, 834, 206, 0, 588}, WideRow.carry(was, a, b)), "each panel starts from its own place, the ring from where it is");
+        truth(java.util.Arrays.equals(was, WideRow.carry(was, a, a)), "nothing swapped: as it was");
+        truth(WideRow.carry(was, a, java.util.Arrays.asList((Object) "x", "y", "q")) == null, "another app: no slide");
+        truth(WideRow.carry(was, a, java.util.Arrays.asList((Object) "x", "y")) == null, "one fewer: no slide");
+        // 8, 9
+        truth(cut(home, "private void nudge(final View v, boolean right) {", "\n    }\n").contains("setUpdateListener("), "the ring goes along with the bump at the end");
+        truth(cut(strip, "void refresh() {", "\n    }\n").contains("paint("), "a picture that couldn't be had is asked for again");
+        // 10
+        truth(!code(readSource("Apps.java")).contains("a.art = AppArt.of("), "a panel's art isn't made for every app on the TV");
+        truth(cut(home, "private void loadApps(boolean onlyIfChanged) {", "\n    }\n").contains("for (Apps.App a : Apps.dock(getApplicationContext(), list)) a.art = "), "only for the row's, off the main thread");
+        // 11
+        truth(cut(home, "private void refreshProfileChip() {", "\n    }\n").contains("if (suppa()) {"), "Left from Search is the button beside it");
+        // seen on the TV: Android's own Settings icon is a grey gear on grey
+        truth(code(readSource("AppArt.java")).contains("com.android.tv.settings") && code(readSource("AppArt.java")).contains("Icon.GEAR"), "Settings has a gear you can see");
     }
 
     /** Themes, finishes, weather and vibes on the wide page (the owner: keep them all, and make them better). */

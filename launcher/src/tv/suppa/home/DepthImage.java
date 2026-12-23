@@ -63,8 +63,12 @@ final class DepthImage extends ImageView {
         return solid > 0.18 * (r - l) * (b - t);
     }
 
+    /** About as wide as the screen: anything else (a poster) is cropped, and the time's corner with it. */
+    static boolean wide(int w, int h) { return h > 0 && Math.abs(w * 9f / (h * 16f) - 1f) < 0.06f; }
+
     /** The time on the wide page: behind the picture's cut-out ({@code cut}, may be null) unless that hides too much of it. */
     static Depth home(Bitmap cut, Bitmap picture) {
+        if (!wide(picture.getWidth(), picture.getHeight())) return null;
         if (cut != null) {
             Bitmap s = Bitmap.createScaledBitmap(cut, 192, 108, true);
             int[] px = new int[192 * 108];

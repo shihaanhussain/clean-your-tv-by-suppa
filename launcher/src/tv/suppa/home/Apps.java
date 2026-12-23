@@ -211,7 +211,6 @@ final class Apps {
         a.category = prefs.getString("cat_" + pkg, null);
         if (a.category == null) a.category = guess(ri.activityInfo.applicationInfo, pkg);
         a.color = dominant(a.icon);
-        a.art = AppArt.of(c, a, custom != null);
         map.put(pkg, a);
     }
 

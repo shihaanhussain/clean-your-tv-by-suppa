@@ -132,9 +132,13 @@ final class ShowStrip extends FrameLayout {
         LayoutParams p = new LayoutParams(Math.round(ON_W * z), Math.round(ON_H * z), Gravity.TOP | Gravity.START);
         p.topMargin = Math.round((BOTTOM - ON_H) * z);
         addView(v, p);
+        paint(v, it);
+        return v;
+    }
+
+    private void paint(final ImageView v, Nuvio.Item it) {
         String art = Img.sized(it.cardArt(), "w500");
         if (!TextUtils.isEmpty(art)) Img.load(getContext(), art, Math.round(ON_H * z * 16 / 9), b -> { if (b != null) v.setImageBitmap(b); });
-        return v;
     }
 
     /** The cards you're not on: a little greyer and darker. */
@@ -206,6 +210,7 @@ final class ShowStrip extends FrameLayout {
     /** The name and the line again: when it ends moves with the clock. */
     void refresh() {
         if (!has()) return;
+        for (int i = 0; i < cards.size(); i++) if (cards.get(i).getDrawable() == null) paint(cards.get(i), items.get(i)); // no answer last time
         Nuvio.Item it = items.get(at);
         title.setText(it.title);
         line.setText(about.apply(it));

@@ -36,4 +36,17 @@ final class WideRow {
         }
         return Math.max(0, Math.min(to, end));
     }
+
+    /** Filled again with the same apps in another order: each one's place goes along with it. Null: they aren't the same. */
+    static float[] carry(float[] now, java.util.List<Object> was, java.util.List<Object> is) {
+        if (was.size() != is.size() || now.length != 2 * is.size() + 2) return null;
+        float[] out = now.clone();
+        for (int i = 0; i < is.size(); i++) {
+            int j = was.indexOf(is.get(i));
+            if (j < 0) return null;
+            out[2 * i] = now[2 * j];
+            out[2 * i + 1] = now[2 * j + 1];
+        }
+        return out;
+    }
 }

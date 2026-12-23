@@ -27,6 +27,8 @@ final class WideRowView extends LinearLayout {
     private float[] now = {}, from = {}, to = {};
     private int slid, openAt;
     private Object openTag, movingTag;
+    /** The panels {@link #now} is about, by their tags. */
+    private java.util.List<Object> tags = new java.util.ArrayList<>();
     private boolean snow;
     private ValueAnimator run;
 
@@ -76,6 +78,14 @@ final class WideRowView extends LinearLayout {
     private void aim(boolean animate) {
         find();
         int n = getChildCount();
+        java.util.List<Object> is = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) is.add(getChildAt(i).getTag());
+        if (!is.equals(tags)) {
+            float[] moved = WideRow.carry(now, tags, is);
+            now = moved != null ? moved : new float[0];
+            tags = is;
+            to = new float[0]; // what was running was for the old order
+        }
         slid = WideRow.scroll(n, openAt, slid);
         int[][] at = WideRow.place(n, openAt);
         float[] goal = new float[2 * n + 2];

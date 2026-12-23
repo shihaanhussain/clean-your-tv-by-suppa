@@ -99,6 +99,13 @@ class HeroWall extends FrameLayout implements Glass.Source {
     /** Its place is known already. */
     boolean knows(Bitmap picture) { return picture != null && depthOf == picture; }
 
+    /** The time's place in the picture that's up changed with a setting; null: it isn't in there any more. */
+    void place(DepthImage.Depth d) {
+        setDepth(currentBitmap, d);
+        if (front >= 0) ((DepthImage) iv[front]).setDepth(d);
+        Glass.markDirty();
+    }
+
     /** Back from Ambient: the picture that's up shows the time where the wide page has it. */
     void homeTime() {
         if (front < 0) return;
