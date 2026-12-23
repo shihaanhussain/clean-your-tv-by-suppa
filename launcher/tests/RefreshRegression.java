@@ -28,6 +28,12 @@ public final class RefreshRegression {
         Tr.use(HostText.read("launcher/res/values/strings.xml")); // the English the TV would show
         wideRow();
         appArt();
+        widePage();
+        wideTime();
+        showStrip();
+        wideSetup();
+        wideLooks();
+        pickForMe();
         equal(2, HomeActivity.preservedIndex(Arrays.asList("b", "c", "a"), "a", 0), "reordered CW keeps program");
         equal(1, HomeActivity.preservedIndex(Arrays.asList("a", "c", "d"), "b", 1), "removed middle uses next neighbor");
         equal(1, HomeActivity.preservedIndex(Arrays.asList("a", "b"), "c", 2), "removed last uses previous neighbor");
@@ -4690,7 +4696,7 @@ public final class RefreshRegression {
         equal(2, count(home, "Tr.s(R.string.hm_live_guide)"), "Live TV's dock name and the check that it's focused read the same text");
         String guide = readSource("GuideActivity.java");
         truth(settings.contains("Tr.datePattern(java.util.Locale.getDefault(), \"d MMM\", \"dMMM\")")
-                && count(home, "Tr.datePattern(Locale.getDefault(), \"EEEE, d MMMM\", \"EEEEdMMMM\")") == 2
+                && count(home, "Tr.datePattern(Locale.getDefault(), \"EEEE, d MMMM\", \"EEEEdMMMM\")") == 3
                 && guide.contains("new SimpleDateFormat(Tr.datePattern(Locale.getDefault(), \"EEE d MMM\", \"EEEdMMM\"), Locale.getDefault())"),
                 "dates on Home, in Settings and in the guide ask Tr for their pattern");
         for (String f : new String[] {"HomeActivity.java", "SettingsActivity.java", "GuideActivity.java", "AmbientDream.java"}) {
@@ -11500,9 +11506,9 @@ public final class RefreshRegression {
         truth(home.contains("showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this);"),
                 "the top bar decides the same way the check does");
         String bar = code(cut(home, "        showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this);", "settingsGearIcon = new Icon("));
-        truth(ordered(bar, "hdmiBtn = glassIconButton(new Icon(this, Icon.HDMI), \"HDMI\", barH, v -> openHdmi());",
+        truth(ordered(bar, "hdmiBtn = glassIconButton(new Icon(this, Icon.HDMI), \"HDMI\", btnH, v -> openHdmi());",
                 "hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);", "topBarBtns.add(hdmiBtn);",
-                "right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));"),
+                "right.addView(hdmiBtn, lp(V.dp(btnH), V.dp(btnH), 8, 0, 0, 0));"),
                 "always made, in its place among the buttons, shown only where it belongs");
         truth(!bar.contains("if (showHdmi)"), "never left out: the buttons keep their places");
         String onCreate = code(cut(home, "    @Override protected void onCreate(Bundle b) {", "\n    }\n"));
@@ -13786,6 +13792,156 @@ public final class RefreshRegression {
         truth(AppArt.light(0xFFFFFFFF), "white is a light panel");
         truth(!AppArt.light(0xFF0E111F), "near-black isn't");
         truth(!AppArt.light(0xFFE50914), "red isn't");
+    }
+
+    /** The page's switch, its panels and its keys, as Home wires them. */
+    private static void widePage() throws Exception {
+        String home = readSource("HomeActivity.java"), code = code(home), settings = readSource("SettingsActivity.java");
+        equal("wide_page", U.P_WIDE, "the setting's key");
+        truth(code.contains("widePage = prefs.getBoolean(U.P_CINEMA_DOCK, true) && prefs.getBoolean(U.P_WIDE, true);"), "on by default, and only over the Cinema Dock");
+        equal(1, count(code, "prefs.getBoolean(U.P_WIDE"), "Home reads it once, as it builds");
+        truth(cut(code, "@Override public void onSharedPreferenceChanged(", "} else if (U.P_BRIGHT_SVC.equals(key))").contains("|| U.P_WIDE.equals(key)"), "switching it builds Home again");
+        truth(code.contains("private boolean suppa() { return widePage; }"), "whatever is behind it: films or your own pictures");
+        truth(code.contains("private boolean spotReady() { return !(suppa() && !shelvesOpen) &&"), "no More info on the page at rest");
+        equal("b", Backup.Policy.expectedType("wide_page"), "a backup holds it as a switch");
+        truth(Backup.Policy.shouldExportSharedKey("wide_page", false), "and takes it along");
+        String page = cut(settings, "private void buildLayoutWeather() {", "private void buildSources() {");
+        truth(page.contains("final View wide = toggle(SettingsIndex.WIDE, U.P_WIDE, true);") && page.contains("wide.setVisibility(dockNow ? View.VISIBLE : View.GONE);"),
+                "its row stands with the dock's, hidden in Classic");
+
+        String fill = cut(code, "private void fillWide() {", "\n    }\n");
+        truth(ordered(fill, "for (final Apps.App a : pinned()) {", "if (count >= Apps.DOCK_MAX) break;", "wideTile(", "DOCK_TAG + a.pkg", "Apps.launch(this, a)", "appMenu(a)"),
+                "a panel keeps its app's tag, opens it with OK and shows its menu with a long OK");
+        truth(fill.contains("DOCK_TAG + \"live\"") && fill.contains("openLiveGuide()") && fill.contains("liveTileMenu()") && fill.contains("if (liveOnHome())"), "Live TV's panel, when it's on Home");
+        truth(fill.contains("DOCK_TAG + \"all\"") && fill.contains("AllAppsActivity.class"), "All apps is always there: also with no app at all");
+        truth(fill.contains("wideRow.moving(movingPkg == null ? null : DOCK_TAG + movingPkg)"), "an app being moved has its own ring");
+        truth(ordered(cut(code, "private void fillDock() {", "private void fillWide() {"), "dockRow.removeAllViews();", "if (wideRow != null) fillWide();", "else fillIcons();", "if (keepFocus"),
+                "a refill keeps the panel you're on, as on the dock");
+        String row = code(readSource("WideRowView.java"));
+        equal(1, count(row, "ValueAnimator.ofFloat("), "one animator moves all the panels");
+        truth(row.contains("WideRow.place(") && row.contains("WideRow.scroll("), "their places come from WideRow");
+        truth(!code.contains("pillFocus"), "the white pill is gone");
+
+        String keys = cut(code, "private boolean wideKey(int code, View f) {", "\n    }\n");
+        truth(ordered(keys, "f.getParent() == dockRow", "KEYCODE_DPAD_UP", "searchBtn.requestFocus()", "KEYCODE_DPAD_DOWN", "strip.has()", "strip.focus()", "setShelvesOpen(true, true)"),
+                "from the apps: Up to Search, Down to the shows, or to the shelves when there are none");
+        truth(ordered(keys, "strip.holds(f)", "KEYCODE_DPAD_UP", "wideHome()", "KEYCODE_DPAD_DOWN", "setShelvesOpen(true, true)"), "from the shows: Up to the apps, Down to the shelves");
+        truth(ordered(keys, "topBarBtns.contains(f)", "KEYCODE_DPAD_DOWN", "wideHome()"), "from the buttons: Down to the apps");
+        truth(ordered(code, "if (movingPkg != null && dockMoveKey(code, f)) return true;", "if (suppa() && !shelvesOpen && wideKey(code, f)) return true;"), "an app being moved has the keys first");
+        String back = cut(code, "@Override public void onBackPressed() {", "\n    }\n");
+        truth(ordered(back, "if (cinemaDock && shelvesOpen) {", "if (suppa() && f != null && f.getParent() != dockRow", "wideHome()", "startingPoint()"), "Back goes to the apps first");
+        truth(cut(code, "private boolean[] filledShelves() {", "\n    }").contains("cwHas && !suppa()"), "Continue watching is on the page, so not on a shelf as well");
+        truth(!cut(code, "private View detailsReturnTarget() {", "\n    }\n").contains("return spotBtn;"), "Details closing never leaves focus on a button you can't see");
+    }
+
+    /** The time on the wide page: top left, behind what stands there when it stays readable. */
+    private static void wideTime() throws Exception {
+        DepthImage.Spec w = DepthImage.Spec.WIDE;
+        truth(w.x1 == 80 && w.x2 < 0 && w.y == 290 && w.size == 270, "its place on every picture");
+        int n = 192, h = 108;
+        int[] clear = new int[n * h], some = new int[n * h], much = new int[n * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < n; x++) {
+            if (x > 100) clear[y * n + x] = 0xFF000000;
+            if (x < 15) some[y * n + x] = 0xFF000000;
+            if (x < 30) much[y * n + x] = 0xFF000000;
+        }
+        truth(!DepthImage.hides(clear, n, h), "nothing in front of the time: it may go behind");
+        truth(!DepthImage.hides(some, n, h), "a little in front of it: still readable");
+        truth(DepthImage.hides(much, n, h), "a third of it gone: the time comes to the front");
+        truth(!DepthImage.hides(null, 0, 0), "no cut-out hides nothing");
+        String pics = code(readSource("Wallpapers.java")), home = code(readSource("HomeActivity.java")), wall = code(readSource("HeroWall.java"));
+        truth(pics.contains("DepthImage.home("), "every picture of yours gets the page's place too, beside its own for Ambient");
+        truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "if (suppa()", "DepthImage.home(null, picture)", "wall.show(picture, fadeMs);"), "a film's backdrop gets the time as well");
+        truth(wall.contains("void homeTime()") && cut(home, "private void exitAmbient(boolean animate) {", "\n    }\n").contains("wall.homeTime()"), "back from Ambient the time goes back to its corner");
+        truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("if (suppa() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0);"), "never two clocks in Ambient");
+
+        for (int c : new int[] {0xFFFFFFFF, 0xFF808080, 0xFFFF2010, 0xFF2040FF, 0xFFFFE070, 0xFF000000}) {
+            int[] px = new int[64];
+            Arrays.fill(px, c);
+            int tone = WideShade.tone(px);
+            truth((tone >>> 24) == 255 && !AppArt.light(tone) && Math.max(tone >> 16 & 255, Math.max(tone >> 8 & 255, tone & 255)) <= 40, "the shade is dark whatever the picture: " + Integer.toHexString(c));
+        }
+        equal(0xFF101218, WideShade.tone(new int[0]), "no picture: a quiet near-black");
+    }
+
+    /** The small row of shows: five on screen, the one you're on among them. */
+    private static void showStrip() throws Exception {
+        equal(0, ShowStrip.first(3, 2), "three all fit");
+        equal(0, ShowStrip.first(12, 0), "the first five");
+        equal(0, ShowStrip.first(12, 2), "still the first five");
+        equal(4, ShowStrip.first(12, 6), "the one you're on in the middle");
+        equal(7, ShowStrip.first(12, 11), "the last five");
+        equal(0, ShowStrip.first(0, 0), "none");
+        String home = code(readSource("HomeActivity.java")), strip = code(readSource("ShowStrip.java"));
+        truth(cut(home, "private void fillContinue() {", "\n    }\n").contains("if (strip != null) strip.fill(cwItems);"), "filled with Continue watching's titles");
+        truth(ordered(cut(strip, "void fill(", "\n    }\n"), "boolean had = ", "if (had && items.isEmpty()) emptied.run();", "removeViewAt"),
+                "emptied while you're on it: focus is on the apps before the last card goes");
+        truth(home.contains("Nuvio.open(this, it)") && home.contains("this::showContinueMenu"), "OK goes on watching, a long OK shows its menu");
+        truth(cut(home, "private void updateClock() {", "\n    }\n").contains("strip.refresh()"), "when it ends moves with the clock");
+    }
+
+    /** Pick for me: something from your own lists, not the same one twice running. */
+    /** A TV without a key yet: the checklist is a panel of its own, and nothing sends the highlight to the hidden button. */
+    private static void wideSetup() throws Exception {
+        String home = code(readSource("HomeActivity.java"));
+        String fill = cut(home, "    private void fillWide() {", "\n    }\n");
+        truth(fill.contains("if (needsSetup()) {") && fill.contains("DOCK_TAG + \"setup\"") && fill.contains("openSetup()"), "the checklist has a panel until there's a key");
+        String greet = cut(home, "    private void showGreeting(boolean instant) {", "\n    }\n");
+        truth(greet.contains("if (needsSetup() && spotBtn != null && !firstKeyDone && !suppa())"), "the greeting's button is never focused on the wide page");
+        String films = cut(home, "    private void applyTrending(List<Nuvio.Item> list) {", "\n    }\n");
+        truth(films.contains("if (!suppa()) defaultFocusId = spotBtn.getId();"), "nor the films' button");
+    }
+
+    /** Themes, finishes, weather and vibes on the wide page (the owner: keep them all, and make them better). */
+    private static void wideLooks() throws Exception {
+        for (String[] t : V.THEMES) {
+            int accent = 0xFF000000 | Integer.parseInt(t[3].substring(1), 16);
+            int[] two = AppArt.themed(accent);
+            truth(!AppArt.light(two[0]) && !AppArt.light(two[1]), t[1] + ": white words read on the theme's own panel");
+            truth(two[0] != AppArt.themed(0xFF808080)[0], t[1] + ": and it has the theme's colour");
+        }
+        int red = 0xFFE50914, white = 0xFFFFFFFF;
+        equal(red, WidePanel.made(red, Finish.FROST), "Frost: the app's own colour");
+        equal(red, WidePanel.made(red, Finish.CRYSTAL), "Crystal: the same under the glass");
+        int stone = WidePanel.made(red, Finish.BASALT);
+        truth((stone >> 16 & 255) < 0xE5 && (stone >> 16 & 255) > (stone & 255) + 40, "Basalt: darker and quieter, still the app's red");
+        truth((WidePanel.made(white, Finish.BASALT) & 255) < 0xB0, "Basalt: no white slab");
+
+        String home = code(readSource("HomeActivity.java")), strip = code(readSource("ShowStrip.java"));
+        String panel = code(readSource("WidePanel.java"));
+        truth(home.contains("AppArt.themed(V.themeAccent)"), "All apps is in the theme's colour");
+        truth(cut(home, "private void toneShade(", "\n    }\n").contains("V.BG"), "the shade leans to the theme's background");
+        truth(home.contains("root.addView(wideShade, root.indexOfChild(atmosphere)"), "snow, rain and the rest fall in front of the shade");
+        truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("wideShade.animate().alpha(0f)"), "Ambient has the whole picture");
+        truth(strip.contains("V.accent()") && strip.contains("progress()"), "how far you are in a show, in the accent colour");
+        truth(cut(home, "private void setAccent(Integer raw, Bitmap prebakedGlow) {", "\n    }\n").contains("strip.recolour()"), "it follows the picture's colours");
+        String line = cut(home, "private void syncWideLine() {", "\n    }\n");
+        truth(line.contains("specialGreeting(") && line.contains("Tr.datePattern(") && line.contains("U.formatTemp("), "under the time: the weather, and the date or the day's greeting");
+        for (String from : new String[] {"private void updateClock() {", "private void showWeather(int code, boolean day, int temp) {", "private void updateAtmosphere() {"})
+            truth(cut(home, from, "\n    }\n").contains("syncWideLine();"), "kept up to date: " + from);
+        truth(cut(home, "private void updateAtmosphere() {", "\n    }\n").contains("wideRow.snow(AtmosphereView.hasSnowRim(eff))"), "snow lies on the panels");
+        truth(panel.contains("Finish.CRYSTAL") && panel.contains("Finish.BASALT"), "every finish has its own panels");
+    }
+
+    private static void pickForMe() throws Exception {
+        java.util.Random r = new java.util.Random(7);
+        Nuvio.Item a = item("movie", 1, "A"), b = item("movie", 2, "B"), a2 = item("movie", 1, "A");
+        equal(null, PickForMe.next(new ArrayList<>(), new ArrayList<>(), null, r), "nothing to pick from");
+        equal(null, PickForMe.next(null, null, null, r), "no lists yet");
+        equal(a, PickForMe.next(Arrays.asList(a), new ArrayList<>(), HomeActivity.trendKey(a), r), "only one title: that one again");
+        String last = null;
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; i < 60; i++) {
+            Nuvio.Item got = PickForMe.next(Arrays.asList(a, b), Arrays.asList(a2), last, r);
+            String key = HomeActivity.trendKey(got);
+            truth(!key.equals(last), "never the same title twice running");
+            truth(got != a2, "a title on both lists counts once");
+            seen.add(last = key);
+        }
+        equal(2, seen.size(), "every title has its turn");
+        String home = code(readSource("HomeActivity.java"));
+        truth(ordered(cut(home, "private void pickForMe() {", "\n    }\n"), "PickForMe.next(", "R.string.hm_pick_empty", "openDetails("), "it opens the title's page, or says how to fill the Watchlist");
+        truth(ordered(cut(home, "private void buildTopBar() {", "songRoom = -1;"), "pickBtn = ", "topBarBtns.add(pickBtn);"), "a button at the top");
     }
 
     private static void truth(boolean condition, String message) {

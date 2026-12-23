@@ -25,6 +25,9 @@ final class DepthImage extends ImageView {
         /** For a picture that has none of its own: a smaller time, top left, in front. */
         static final Spec PLAIN = new Spec(92, -1, 236, 190, 0);
 
+        /** On the wide page (2.0.0), whatever the picture: top left, above the apps. */
+        static final Spec WIDE = new Spec(80, -1, 290, 270, 0);
+
         /** "x1 x2 y size [aarrggbb]"; null when it isn't that. */
         static Spec parse(String s) {
             try {
@@ -44,7 +47,34 @@ final class DepthImage extends ImageView {
         /** The part in front of the time; null: the time is in front of everything. */
         final Bitmap cut;
         final int color;
+        /** The same picture on the wide page; null: as this one. This one is Ambient's then. */
+        Depth home;
         Depth(Spec spec, Bitmap cut, int color) { this.spec = spec; this.cut = cut; this.color = color; }
+    }
+
+    /** What the time covers on the wide page, on a 1920 x 1080 picture ("12:58" in Archivo, a little generous). */
+    static final int WIDE_L = 80, WIDE_T = 88, WIDE_R = 720, WIDE_B = 294;
+
+    /** More than 18 percent of that is behind the cut-out: the time wouldn't read there. {@code px}: the cut-out, w x h. */
+    static boolean hides(int[] px, int w, int h) {
+        if (px == null || w <= 0 || h <= 0) return false;
+        int l = WIDE_L * w / 1920, t = WIDE_T * h / 1080, r = WIDE_R * w / 1920, b = WIDE_B * h / 1080, solid = 0;
+        for (int y = t; y < b; y++) for (int x = l; x < r; x++) if ((px[y * w + x] >>> 24) > 127) solid++;
+        return solid > 0.18 * (r - l) * (b - t);
+    }
+
+    /** The time on the wide page: behind the picture's cut-out ({@code cut}, may be null) unless that hides too much of it. */
+    static Depth home(Bitmap cut, Bitmap picture) {
+        if (cut != null) {
+            Bitmap s = Bitmap.createScaledBitmap(cut, 192, 108, true);
+            int[] px = new int[192 * 108];
+            s.getPixels(px, 0, 192, 0, 0, 192, 108);
+            if (hides(px, 192, 108)) cut = null;
+        }
+        float k = picture.getWidth() / 1920f;
+        android.graphics.Rect r = new android.graphics.Rect(Math.round(WIDE_L * k), Math.round(WIDE_T * k), Math.round(WIDE_R * k), Math.round(WIDE_B * k));
+        if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
+        return new Depth(Spec.WIDE, cut, inkFor(Wallpapers.luma(picture, r)));
     }
 
     static final int LIGHT = 0xFFFFFFFF, DARK = 0xFF0D1B28;

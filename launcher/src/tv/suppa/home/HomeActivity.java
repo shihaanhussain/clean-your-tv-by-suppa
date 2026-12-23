@@ -857,7 +857,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ambient) { exitAmbient(true); return; }
         if (cinemaDock && shelvesOpen) { setShelvesOpen(false, true); return; }
         View f = getCurrentFocus();
-        if (f != null && f != startingPoint()) focusDefault();
+        if (suppa() && f != null && f.getParent() != dockRow) wideHome().requestFocus();
+        else if (f != null && f != startingPoint()) focusDefault();
         else if (prefs.getInt(U.P_AMBIENT_MIN, 0) > 0) enterAmbient();
     }
 
@@ -926,6 +927,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return true;
             }
             if (movingPkg != null && dockMoveKey(code, f)) return true;
+            if (suppa() && !shelvesOpen && wideKey(code, f)) return true;
             // A shelf ends at its first and last card. Left/Right there used to leak out of the row (Right on the
             // last For you card landed on the Settings gear); now focus stays and the card nudges.
             if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) && isShelfCard(f)) {
@@ -1116,7 +1118,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || "theme".equals(key) || "art_colours".equals(key)
-                || U.P_ONE_SHELF.equals(key)
+                || U.P_ONE_SHELF.equals(key) || U.P_WIDE.equals(key)
                 || U.P_APPS_FIRST.equals(key) || U.P_CINEMA_DOCK.equals(key) || U.P_HDMI_BUTTON.equals(key)) {
             V.loadTheme(this);
             build(true);
@@ -1208,6 +1210,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (trendInFlight) trendReloadQueued = true;
             else loadTrending();
             if ("tmdb_key".equals(key)) {
+                if (wideRow != null) fillApps(); // the checklist's panel comes or goes
                 Streaming.clearMemCache(); // a service page asked without a key (or with the old one) is asked again
                 loadForYou();
             }
@@ -1297,6 +1300,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.initScreen(this); // the interface size may have changed
         V.init(this);
         EDGE = V.edge(this);
+        widePage = prefs.getBoolean(U.P_CINEMA_DOCK, true) && prefs.getBoolean(U.P_WIDE, true);
         stopLivePreview();
         final boolean keep = restyle && !ambient && wall != null && wall.hasImage()
                 && shade != null && heroScrim != null && topScrim != null && atmosphere != null;
@@ -1384,6 +1388,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui = new FrameLayout(this);
         if (settingsOver) ui.setAlpha(0f); // rebuilt behind Settings (a theme or layout change): stays out of its way
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        wideShade = null;
+        wideLine = null;
+        if (suppa()) {
+            wideShade = new WideShade(this); // over the picture, behind the rain, the snow and everything else
+            root.addView(wideShade, root.indexOfChild(atmosphere), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            buildWideLine();
+            toneShade(wall.current());
+        }
         // Clear over the top half, then darkening under the hero and shelves so their text stays readable.
         shelvesScrim = new View(this);
         // From the title's height down: a long title ends past the left shade, and reads on a white picture too (3:1)
@@ -1430,6 +1442,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stage.close();
         cwHas = false; wlHas = false;
         dockArea = null; dockRow = null; shelvesBox = null; shelfCue = null; dockCaption = null; dockPillView = null; dockSnow = null; heroGap = null;
+        wideRow = null; strip = null;
         if (cinemaDock) {
             heroGap = space(18);
             col.addView(heroGap);
@@ -1545,7 +1558,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (lastDetailsIndex >= 0) return row.getChildAt(Math.min(lastDetailsIndex, row.getChildCount() - 1));
         }
         if (cinemaDock && shelvesOpen) { View s = firstShelfItem(); if (s != null) return s; }
-        return spotBtn;
+        return spotReady() ? spotBtn : dockStart();
     }
 
     /** The open details sheet was opened from Search (which waits, hidden, to come back on Back). */
@@ -1573,6 +1586,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int mode = prefs.getInt(U.P_ATMOSPHERE, AtmosphereView.MODE_OFF);
         int eff = AtmosphereView.resolveEffect(mode, lastWeatherCode, lastWeatherCode >= 0, lastWeatherDay);
         if (atmosphere != null) atmosphere.setEffect(eff);
+        if (wideRow != null) wideRow.snow(AtmosphereView.hasSnowRim(eff));
+        syncWideLine();
         String greet = AtmosphereView.specialGreeting(mode);
         boolean showGreet = !TextUtils.isEmpty(greet);
         if (atmoGreetingDiv != null) atmoGreetingDiv.setVisibility(showGreet ? View.VISIBLE : View.GONE);
@@ -1621,11 +1636,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildTopBar() {
         final float barH = 28;
+        final float btnH = suppa() ? 84 * WideRowView.z() / V.dpf(1) : barH; // the wide page's buttons are larger
         FrameLayout bar = new FrameLayout(this);
         bar.setClipChildren(false);
-        ui.addView(bar, U.flp(U.MATCH, V.dp(barH), Gravity.TOP, 0, 0, 0, 0));
-        ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.px(26 + (EDGE - 48) / 2);
-        bar.setPadding(V.px(EDGE), 0, V.px(EDGE), 0);
+        ui.addView(bar, U.flp(U.MATCH, V.dp(btnH), Gravity.TOP, 0, 0, 0, 0));
+        ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = suppa() ? Math.round(52 * WideRowView.z()) : V.px(26 + (EDGE - 48) / 2);
+        int side = suppa() ? Math.round(WideRow.LEFT * WideRowView.z()) : V.px(EDGE);
+        bar.setPadding(side, 0, side, 0);
 
         // Left: compact Apple-style liquid-glass capsule (clock + weather)
         LinearLayout cap = U.row(this);
@@ -1721,32 +1738,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         topBarBtns.add(sleepChip);
         showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this); // 1.7.0: it can be hidden
         profileAvatarView = new AvatarArt.AvatarView(this);
-        profileBtn = glassProfileButton(profileAvatarView, barH, v -> {
+        profileBtn = glassProfileButton(profileAvatarView, btnH, v -> {
             if (profileOverlay != null) { profileOverlay.show(false); updateAtmospherePause(); }
         });
         profileBtn.setId(View.generateViewId());
         topBarBtns.add(profileBtn);
-        right.addView(profileBtn, lp(V.dp(barH), V.dp(barH), 0, 0, 8, 0));
+        right.addView(profileBtn, lp(V.dp(btnH), V.dp(btnH), 0, 0, 8, 0));
 
-        searchBtn = glassIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), barH, v -> {
+        searchBtn = glassIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), btnH, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
         });
         topBarBtns.add(searchBtn);
         searchBtn.setId(View.generateViewId());
         sleepChip.setNextFocusLeftId(sleepChip.getId());
-        right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(barH), V.dp(barH)));
+        right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(btnH), V.dp(btnH)));
         refreshProfileChip();
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
-        hdmiBtn = glassIconButton(new Icon(this, Icon.HDMI), "HDMI", barH, v -> openHdmi());
+        hdmiBtn = glassIconButton(new Icon(this, Icon.HDMI), "HDMI", btnH, v -> openHdmi());
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
-        right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
-        View picturesBtn = glassIconButton(new Icon(this, Icon.WALL), Tr.s(R.string.pic_title), barH, v -> startActivity(new Intent(this, PicturesActivity.class)));
+        right.addView(hdmiBtn, lp(V.dp(btnH), V.dp(btnH), 8, 0, 0, 0));
+        View picturesBtn = glassIconButton(new Icon(this, Icon.WALL), Tr.s(R.string.pic_title), btnH, v -> startActivity(new Intent(this, PicturesActivity.class)));
         topBarBtns.add(picturesBtn);
-        right.addView(picturesBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
+        right.addView(picturesBtn, lp(V.dp(btnH), V.dp(btnH), 8, 0, 0, 0));
         settingsGearIcon = new Icon(this, Icon.GEAR);
-        View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
+        View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), btnH, v -> openSettings(new Intent(this, SettingsActivity.class)));
         settingsBtnView = (FrameLayout) settingsBtn;
         settingsCustomIcon = V.image(this, ImageView.ScaleType.CENTER_CROP);
         settingsCustomIcon.setVisibility(View.GONE);
@@ -1764,8 +1781,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             openQuickMenu();
             return true;
         });
-        right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
-        bar.addView(right, U.flp(U.WRAP, V.dp(barH), Gravity.END | Gravity.CENTER_VERTICAL));
+        right.addView(settingsBtn, lp(V.dp(btnH), V.dp(btnH), 8, 0, 0, 0));
+        topExtras.clear();
+        pickBtn = null;
+        topLabel = null;
+        if (suppa()) {
+            // Pick for me, Search and Settings are always there; the others stand left of them, and come with Up
+            pickBtn = glassIconButton(new Icon(this, Icon.SPARK), Tr.s(R.string.hm_pick), btnH, v -> pickForMe());
+            topBarBtns.add(pickBtn);
+            right.removeView(searchBtn);
+            right.addView(pickBtn, right.indexOfChild(settingsBtn), lp(V.dp(btnH), V.dp(btnH), 8, 0, 0, 0));
+            right.addView(searchBtn, right.indexOfChild(settingsBtn), lp(V.dp(btnH), V.dp(btnH), 8, 0, 0, 0));
+            topExtras.addAll(java.util.Arrays.asList(profileBtn, hdmiBtn, picturesBtn));
+            topLabel = V.text(this, "", 10, 650, V.TEXT);
+            topLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * WideRowView.z());
+            topLabel.setSingleLine(true);
+            topLabel.setShadowLayer(8 * WideRowView.z(), 0, WideRowView.z(), 0x80000000);
+            topLabel.setAlpha(0f);
+            FrameLayout.LayoutParams np = U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
+            np.topMargin = Math.round(146 * WideRowView.z());
+            ui.addView(topLabel, np);
+        }
+        bar.addView(right, U.flp(U.WRAP, V.dp(btnH), Gravity.END | Gravity.CENTER_VERTICAL));
         topRight = right;
 
         // the song in the clock's capsule: fitted again whenever either side or the bar gets a new width
@@ -2359,11 +2396,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Original clear navigation glass with Cinema Glass's neutral focus edge. */
+    /** A button of the wide page: a plain white line icon; under the highlight dark on a white square. */
+    private View wideButton(final FrameLayout b, final Icon icon, View.OnClickListener onClick) {
+        final float z = WideRowView.z();
+        final int size = Math.round(62 * z), room = Math.round(8 * z); // the glyph is 46; the rest is for its shadow
+        icon.setPadding(room, room, room, room);
+        b.addView(icon, U.flp(size, size, Gravity.CENTER));
+        icon.setColor(V.TEXT);
+        icon.setShadow(8 * z, 2 * z, 0x99000000);
+        final GradientDrawable on = new GradientDrawable();
+        on.setColor(0xFFFFFFFF);
+        on.setCornerRadius(24 * z);
+        b.setOnFocusChangeListener((v, has) -> {
+            b.setBackground(has ? on : null);
+            icon.setColor(has ? 0xFF10131A : V.TEXT);
+            icon.setShadow(8 * z, 2 * z, has ? 0 : 0x99000000);
+            topBarFocus(has); });
+        b.setOnClickListener(onClick);
+        return b;
+    }
+
     private View glassIconButton(final Icon icon, String label, final float sizeDp, View.OnClickListener onClick) {
         final FrameLayout b = new FrameLayout(this);
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
+        if (suppa()) return wideButton(b, icon, onClick);
         final float r = sizeDp / 2f;
         final Glass.Panel glassBg = new Glass.Panel(b, V.dp(r) / U.k, TOP_GLASS, 14);
         glassBg.setEdge(TOP_BAR_EDGE);
@@ -2578,11 +2636,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 final Integer rawColor = useArtColours ? ArtColor.extract(bm) : null;
                 final Bitmap glowBm = rawColor == null ? null : Shade.bakeGlow(Shade.GLOW_W, Shade.GLOW_H, ArtColor.asGlow(rawColor));
                 final Tone.Levels t = sampleTone(bm);
-                final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;
+                final DepthImage.Depth depth = suppa() ? Wallpapers.depth(this, id, bm) : null;
                 U.MAIN.post(() -> {
                     if (token != wpToken || wall == null || !wallpaperMode() || isDestroyed() || picturesAway()) return;
                     if (ambient && ambientArtShown) return; // the Art-Frame has the backdrop
-                    wall.setDepth(bm, depth);
+                    wall.setDepth(bm, depth == null || ambient ? depth : depth.home); // its own place for the time is Ambient's
                     showOnWall(bm, 0, null);
                     wpActive = true;
                     wpAsked = false;
@@ -2613,7 +2671,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if (leavingWallpapers(false, wpActive, wpAsked)) {
             leaveWallpapers();
         }
-        if (dockSuppa != suppa()) fillDock();
         syncSuppa(true);
     }
 
@@ -2623,9 +2680,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (h != null && h.started && !h.isFinishing() && h.wallpaperMode() && place >= 1 && place <= h.wallpapers.size())
             h.showWallpaperId(h.wallpapers.get(place - 1));
     }
-
-    /** The dock as filled last: SuppA's pills or Classic's rings. */
-    private boolean dockSuppa;
 
     /** Wallpapers are off now and one is up or still on its way: back to the film (or Live TV) in focus. */
     static boolean leavingWallpapers(boolean wallpaperMode, boolean shown, boolean asked) {
@@ -2799,6 +2853,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroProgFill.setBackground(V.shape(V.cinemaAccent(), 2, 0));
         updateSpotDots();
         if (spotBtn != null) styleSpotBtn(spotBtn.hasFocus());
+        if (strip != null) strip.recolour();
+    }
+
+    private void openSetup() {
+        openSettings(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_SETUP_CHECKLIST, true));
     }
 
     private boolean needsSetup() {
@@ -2829,7 +2888,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroKey = null;
         if (instant) setHeroNow("greet", label, hi, null, line, 0, null, null, true);
         else setHero("greet", label, hi, null, line, 0, null, null);
-        if (needsSetup() && spotBtn != null && !firstKeyDone) {
+        if (needsSetup() && spotBtn != null && !firstKeyDone && !suppa()) {
             defaultFocusId = spotBtn.getId();
             spotBtn.post(spotBtn::requestFocus);
         }
@@ -3064,6 +3123,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         area.setClipChildren(false);
         area.setClipToPadding(false);
 
+        if (suppa()) buildWidePage(col);
+        else buildDockPill(area);
+
+        shelvesBox = U.col(this);
+        shelvesBox.setClipChildren(false);
+        shelvesBox.setClipToPadding(false);
+        if (allShelves) {
+            // One above the other, as in 1.7.2: an empty one takes no room, and there's no line for a next shelf
+            buildContinue(shelvesBox);
+            buildWatchlist(shelvesBox);
+            buildServices(shelvesBox);
+            // Also as in 1.7.2: no heading over Continue watching (its cards say what they are, and the title above
+            // them is the one you're on), and Classic's tighter gaps. That room keeps the title full size at Large.
+            cwHead.setVisibility(View.GONE);
+            setSpace(cwTail, 4);
+            setSpace(wlTail, 3);
+        } else {
+            buildOneShelfPlace();
+        }
+        shelvesBox.setVisibility(View.GONE);
+        shelvesBox.setAlpha(0f);
+        area.addView(shelvesBox, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM));
+
+        col.addView(area, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+    }
+
+    /** The original dock: one centred row of icons on glass. */
+    private void buildDockPill(FrameLayout area) {
         dockArea = U.col(this);
         dockArea.setGravity(Gravity.CENTER_HORIZONTAL);
         dockArea.setClipChildren(false);
@@ -3131,28 +3218,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dockArea.addView(dockCaption, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
 
         area.addView(dockArea, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+    }
 
-        shelvesBox = U.col(this);
-        shelvesBox.setClipChildren(false);
-        shelvesBox.setClipToPadding(false);
-        if (allShelves) {
-            // One above the other, as in 1.7.2: an empty one takes no room, and there's no line for a next shelf
-            buildContinue(shelvesBox);
-            buildWatchlist(shelvesBox);
-            buildServices(shelvesBox);
-            // Also as in 1.7.2: no heading over Continue watching (its cards say what they are, and the title above
-            // them is the one you're on), and Classic's tighter gaps. That room keeps the title full size at Large.
-            cwHead.setVisibility(View.GONE);
-            setSpace(cwTail, 4);
-            setSpace(wlTail, 3);
-        } else {
-            buildOneShelfPlace();
-        }
-        shelvesBox.setVisibility(View.GONE);
-        shelvesBox.setAlpha(0f);
-        area.addView(shelvesBox, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM));
-
-        col.addView(area, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+    /** The wide page's apps and shows, over the whole screen: their places don't depend on the shelves in the column. */
+    private void buildWidePage(View col) {
+        dockArea = U.col(this);
+        dockArea.setClipChildren(false);
+        FrameLayout page = new FrameLayout(this);
+        page.setClipChildren(false);
+        wideRow = new WideRowView(this);
+        dockRow = wideRow;
+        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(U.MATCH, WideRowView.height(), Gravity.TOP);
+        rp.topMargin = WideRowView.top();
+        page.addView(wideRow, rp);
+        strip = new ShowStrip(this, it -> Nuvio.open(this, it), this::showContinueMenu, this::stripLine,
+                () -> wideHome().requestFocus(), () -> reducedMotion);
+        page.addView(strip, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        dockArea.addView(page, new LinearLayout.LayoutParams(U.MATCH, U.MATCH));
+        ui.addView(dockArea, ui.indexOfChild(col), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
     }
 
     /** One shelf at a time (1.8.0): the three share one place, with the line naming the next one under them. */
@@ -3175,9 +3258,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         shelvesBox.addView(shelfCue, lp(U.MATCH, U.WRAP, 120, 6, 120, 0));
     }
 
-    /** Which shelves have something in them, top to bottom (ShelfStage's order). */
+    /** Which shelves have something in them, top to bottom (ShelfStage's order); the wide page has Continue watching itself. */
     private boolean[] filledShelves() {
-        return new boolean[] {cwHas, wlHas, svcRow != null && svcRow.getChildCount() > 0};
+        return new boolean[] {cwHas && !suppa(), wlHas, svcRow != null && svcRow.getChildCount() > 0};
     }
 
     /** Classic: the rows with something in them, top to bottom. */
@@ -3381,7 +3464,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (!cinemaDock) return;
         U.MAIN.post(() -> {
+            boolean onStrip = menuOnStrip;
+            menuOnStrip = false;
             if (ambient || sheetOpen() || focusInPlace()) return;
+            if (onStrip && !shelvesOpen) { // its card may be gone by now
+                if (!strip.holds(getCurrentFocus())) dockStart().requestFocus();
+                return;
+            }
             // the shelf is the same, and the menu was one of the dock, More info or the top bar: focus is fine there
             if (menuTurn == stage.turn() && (!shelvesOpen || topBarBtns.contains(getCurrentFocus()))) return;
             View t = shelvesOpen ? firstShelfItem() : dockStart();
@@ -3391,6 +3480,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Where focus goes on the dock when the shelves close. */
     private View dockStart() {
+        if (suppa()) return strip != null && strip.has() ? strip.card() : wideHome(); // the row right above the shelves
         return dockRow != null && dockRow.getChildCount() > 0 ? dockRow.getChildAt(0) : spotBtn;
     }
 
@@ -3670,6 +3760,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private View startingPoint() {
         if (defaultFocusId == View.NO_ID) return null;
+        View first = suppa() && dockRow != null ? dockRow.getChildAt(0) : null;
+        if (first != null) defaultFocusId = first.getId(); // the wide page: your first app, whatever the films set
         View v = findViewById(defaultFocusId);
         if (v != null) return v;
         if (spotReady()) v = spotBtn;
@@ -3762,6 +3854,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? "\u00b7  " + Tr.s(R.string.hm_tonight, Nuvio.duration(queued * 60000L)) : "");
         refreshDockCaption();
+        if (strip != null) strip.fill(cwItems);
     }
 
     /** Dark grey-blue glass behind Continue watching cards: keeps the text readable over bright artwork. */
@@ -4478,6 +4571,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void showContinueMenu(final Nuvio.Item it) {
         if (it == null || glassMenu == null) return;
+        menuOnStrip = strip != null && strip.holds(getCurrentFocus());
         final List<String> players = U.installedPlayerPkgs(this);
         final boolean multiPlayer = players.size() > 1;
         final boolean multiProfile = Profiles.isMultiProfile(this);
@@ -4638,17 +4732,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return it.leftLine();
     }
 
+    /** "42m left · done by 9:27 PM", from now; only for a title whose minutes are known. */
+    private String leftUntil(Nuvio.Item it) {
+        long left = it.leftMs();
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.MILLISECOND, (int) left);
+        String doneAt = prefs.getBoolean(U.P_CLOCK_24H, false)
+                ? DateFormat.format("HH:mm", c.getTime()).toString()
+                : DateFormat.format("h:mm a", c.getTime()).toString();
+        return it.leftLine() + " \u00b7 " + Tr.s(R.string.hm_done_by, doneAt);
+    }
+
     private void showItem(Nuvio.Item it, String label) {
         String line = !TextUtils.isEmpty(it.episode) ? it.episode : it.meta();
         String remaining = it.percentLine(); // only the share watched known: no minutes, no "done by"
         if (it.minutesKnown()) {
-            long left = it.leftMs();
-            Calendar c = Calendar.getInstance();
-            c.add(Calendar.MILLISECOND, (int) left);
-            String doneAt = prefs.getBoolean(U.P_CLOCK_24H, false)
-                    ? DateFormat.format("HH:mm", c.getTime()).toString()
-                    : DateFormat.format("h:mm a", c.getTime()).toString();
-            remaining = it.leftLine() + " \u00b7 " + Tr.s(R.string.hm_done_by, doneAt);
+            remaining = leftUntil(it);
         }
         String logo = it.logo;
         final String k = it.key();
@@ -5326,7 +5425,79 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Object keepTag = keepFocus ? had.getTag() : null;
         int keepIndex = keepFocus ? dockRow.indexOfChild(had) : -1;
         dockRow.removeAllViews();
-        dockSuppa = suppa();
+        if (wideRow != null) fillWide();
+        else fillIcons();
+        if (keepFocus && dockRow.getChildCount() > 0) {
+            View t = keepTag == null ? null : dockRow.findViewWithTag(keepTag);
+            if (t == null) t = dockTileAt(keepIndex);
+            if (t != null) t.requestFocus();
+        }
+    }
+
+    /** Apps whose logo is their name already: it isn't written again under it. */
+    private static final List<String> NAMED_LOGO = java.util.Arrays.asList("com.netflix.ninja", "com.amazon.amazonvideo.livingroom", "com.disney.disneyplus");
+
+    /** The wide page's panels: your apps, Live TV and All apps, each as on the dock (its tag, OK and long OK). */
+    private void fillWide() {
+        int count = 0;
+        boolean movingFound = false;
+        for (final Apps.App a : pinned()) {
+            if (count >= Apps.DOCK_MAX) break;
+            count++;
+            boolean named = NAMED_LOGO.contains(a.pkg) && !a.packed && !Apps.hasCustomIcon(this, a.pkg);
+            WidePanel p = wideTile(a.art != null ? a.art : AppArt.of(a.icon), a.label, !named, DOCK_TAG + a.pkg, this::restoreSpotlightIfNeeded, null);
+            if (a.pkg.equals(movingPkg)) movingFound = true;
+            p.setOnClickListener(v -> Apps.launch(this, a));
+            p.setOnLongClickListener(v -> { appMenu(a); return true; });
+        }
+        if (!movingFound) movingPkg = null;
+        wideRow.moving(movingPkg == null ? null : DOCK_TAG + movingPkg);
+
+        liveFocusView = null;
+        if (liveOnHome()) {
+            Drawable own = Apps.loadCustomIcon(this, Apps.ICON_LIVETV);
+            AppArt art = own != null ? AppArt.of(own) : new AppArt(0xFF8A1622, 0xFF3A0D14, Icon.drawable(this, Icon.TV, 0xFFFFFFFF, 0.5f), 0, 1f);
+            WidePanel p = wideTile(art, Tr.s(R.string.hm_live_tv), true, DOCK_TAG + "live", () -> {
+                showLiveHero();
+                showLiveBackdrop();
+                queueLivePreview();
+            }, this::stopLivePreview);
+            liveFocusView = p;
+            p.setOnClickListener(v -> openLiveGuide());
+            p.setOnLongClickListener(v -> { liveTileMenu(); return true; });
+        }
+
+        final int[] themed = AppArt.themed(V.themeAccent); // SuppA's own panels take the theme you chose
+        if (needsSetup()) { // Classic's greeting has a button for it; here it's a panel, until there's a key
+            WidePanel p = wideTile(new AppArt(themed[0], themed[1], Icon.drawable(this, Icon.GEAR, 0xFFFFFFFF, 0.5f), 0, 1f), Tr.s(R.string.hm_setup_title), true,
+                    DOCK_TAG + "setup", this::restoreSpotlightIfNeeded, null);
+            p.setOnClickListener(v -> openSetup());
+        }
+
+        Drawable own = Apps.loadCustomIcon(this, Apps.ICON_ALLAPPS);
+        AppArt art = own != null ? AppArt.of(own) : new AppArt(themed[0], themed[1], Icon.drawable(this, Icon.GRID9, 0xFFFFFFFF, 0.5f), 0, 1f);
+        WidePanel all = wideTile(art, Tr.s(R.string.hm_all_apps), true, DOCK_TAG + "all", this::restoreSpotlightIfNeeded, null);
+        all.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
+        all.setOnLongClickListener(v -> tileIconMenu(Apps.ICON_ALLAPPS, Tr.s(R.string.hm_all_apps)));
+    }
+
+    private WidePanel wideTile(AppArt art, String label, boolean showName, String tag, final Runnable onFocus, final Runnable onBlur) {
+        final WidePanel p = new WidePanel(this, art, label, showName);
+        p.setTag(tag);
+        p.setOnFocusChangeListener((v, has) -> {
+            if (has) {
+                wideRow.open(p, !reducedMotion);
+                onFocus.run();
+            } else {
+                wideRow.invalidate(); // its ring goes, it stays open
+                if (onBlur != null) onBlur.run();
+            }
+        });
+        dockRow.addView(p, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        return p;
+    }
+
+    private void fillIcons() {
         int count = 0;
         boolean movingFound = false;
         for (final Apps.App a : pinned()) {
@@ -5376,12 +5547,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         allItem.setOnLongClickListener(v -> tileIconMenu(Apps.ICON_ALLAPPS, Tr.s(R.string.hm_all_apps)));
         dockRow.addView(allItem);
         allItem.setTag(DOCK_TAG + "all");
-
-        if (keepFocus && dockRow.getChildCount() > 0) {
-            View t = keepTag == null ? null : dockRow.findViewWithTag(keepTag);
-            if (t == null) t = dockTileAt(keepIndex);
-            if (t != null) t.requestFocus();
-        }
     }
 
     /** Live TV dock icon (custom icon if uploaded, else translucent crimson glass inside the 40x40 rounded square). */
@@ -5647,30 +5812,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
-        final TextView name = V.text(this, label, 15, 700, 0xFF10161D);
-        if (suppa()) {
-            ((FrameLayout.LayoutParams) inner.getLayoutParams()).gravity = Gravity.START | Gravity.CENTER_VERTICAL;
-            ((FrameLayout.LayoutParams) glassCap.getLayoutParams()).gravity = Gravity.START | Gravity.CENTER_VERTICAL;
-            ((FrameLayout.LayoutParams) inner.getLayoutParams()).leftMargin = pad;
-            ((FrameLayout.LayoutParams) glassCap.getLayoutParams()).leftMargin = pad;
-            inner.setAlpha(1f);
-            name.setSingleLine(true);
-            name.setAlpha(0f);
-            wrap.setClipChildren(true);
-            FrameLayout.LayoutParams np = U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL);
-            np.leftMargin = sz + pad * 2 + V.dp(6);
-            wrap.addView(name, np);
-        }
-
         wrap.setOnFocusChangeListener((v, has) -> {
-            if (name.getParent() != null) {
-                pillFocus(wrap, name, has);
-                if (has) {
-                    updateDockCaption(label);
-                    if (extraOnFocus != null) extraOnFocus.run();
-                } else if (onBlur != null) onBlur.run();
-                return;
-            }
             wrap.animate().scaleX(cardZoom(wrap, has)).scaleY(cardZoom(wrap, has))
                     .translationY(has ? -V.dpf(2) : 0f)
                     .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
@@ -6034,6 +6176,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             weatherOkAt = 0;
             weatherFails = 0;
             weatherIcon.setVisibility(View.GONE); weatherDivider.setVisibility(View.GONE); weatherText.setText("");
+            syncWideLine();
             if (ambientWeatherIcon != null) { ambientWeatherIcon.setVisibility(View.GONE); ambientWeatherText.setText(""); }
             return;
         }
@@ -6124,6 +6267,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ambientWeatherIcon.setVisibility(View.VISIBLE);
             ambientWeatherText.setText(tempStr + "  ·  " + WeatherGlyph.describe(code));
         }
+        syncWideLine();
     }
 
     // ================================================================== background
@@ -6412,7 +6556,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         btn.setContentDescription(Tr.s(R.string.hm_more_info_desc));
         btn.setOnClickListener(v -> {
             if (trend.isEmpty() && needsSetup()) {
-                openSettings(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_SETUP_CHECKLIST, true));
+                openSetup();
                 return;
             }
             // The selection can advance before its fade completes. Act on the title still visible.
@@ -6558,7 +6702,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         prefetchTrendLogo(trendIdx);
         if (trend.size() > 1) prefetchTrendLogo((trendIdx + 1) % trend.size());
         int oldDefault = defaultFocusId;
-        defaultFocusId = spotBtn.getId();
+        if (!suppa()) defaultFocusId = spotBtn.getId();
         View f = getCurrentFocus();
         if (!had && (!firstKeyDone || f == null || (!navigated && f.getId() == oldDefault))) focusDefault();
         syncTrendHero();
@@ -6628,8 +6772,151 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View topLeft, topRight;
     private boolean topFocused;
 
-    /** Your own pictures behind the dock: the picture, the time inside it and one row of apps, nothing else. */
-    private boolean suppa() { return cinemaDock && wallpaperMode(); }
+    /** SuppA's wide page (2.0.0): the time in the picture, your apps as wide panels, the shows you haven't finished. */
+    private boolean widePage;
+    private WideRowView wideRow;
+    private ShowStrip strip;
+    private WideShade wideShade;
+    /** The top buttons that only come with Up, and the name under the one you're on. */
+    private final List<View> topExtras = new ArrayList<>();
+    private TextView topLabel;
+    private View pickBtn;
+    private String lastPick;
+    /** A menu was opened from the small row of shows: focus belongs there again when it closes. */
+    private boolean menuOnStrip;
+
+    private boolean suppa() { return widePage; }
+
+    /** The panel you were last on: where focus goes from anywhere else on the page. */
+    private View wideHome() {
+        View p = wideRow == null ? null : wideRow.openPanel();
+        return p != null ? p : searchBtn;
+    }
+
+    /** A key on the wide page at rest; true when it's done. The buttons, the apps and the shows, one under the other. */
+    private boolean wideKey(int code, View f) {
+        final boolean right = code == KeyEvent.KEYCODE_DPAD_RIGHT, along = right || code == KeyEvent.KEYCODE_DPAD_LEFT;
+        if (f == null || !isDpad(code)) return false;
+        if (f.getParent() == dockRow) {
+            if (along) {
+                View to = dockRow.getChildAt(dockRow.indexOfChild(f) + (right ? 1 : -1));
+                if (to == null || !to.requestFocus()) nudge(f, right);
+            } else if (code == KeyEvent.KEYCODE_DPAD_UP) {
+                searchBtn.requestFocus();
+            } else if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (strip.has()) strip.focus();
+                else setShelvesOpen(true, true);
+            }
+            return true;
+        }
+        if (strip.holds(f)) {
+            if (along) strip.step(right);
+            else if (code == KeyEvent.KEYCODE_DPAD_UP) wideHome().requestFocus();
+            else if (code == KeyEvent.KEYCODE_DPAD_DOWN) setShelvesOpen(true, true);
+            return true;
+        }
+        if (topBarBtns.contains(f)) {
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN) wideHome().requestFocus();
+            else if (along) topStep(f, right);
+            return true;
+        }
+        return false;
+    }
+
+    /** To the button beside {@code f}, as they stand on screen. */
+    private void topStep(View f, boolean right) {
+        View best = null;
+        int from = leftOf(f);
+        for (View b : topBarBtns) {
+            if (b == f || !b.isShown()) continue;
+            int x = leftOf(b);
+            if (right ? x > from && (best == null || x < leftOf(best)) : x < from && (best == null || x > leftOf(best))) best = b;
+        }
+        if (best != null) best.requestFocus();
+    }
+
+    private int leftOf(View v) {
+        v.getLocationInWindow(locA);
+        return locA[0];
+    }
+
+    /** Pick for me: a title from your own lists, on its own page; nothing there yet: how to get some. */
+    private void pickForMe() {
+        Nuvio.Item it = PickForMe.next(Watchlist.load(this), prefs.getBoolean(U.P_FY_ON, true) ? fyItems : null, lastPick, new java.util.Random());
+        if (it == null) {
+            Toast.makeText(this, Tr.s(R.string.hm_pick_empty), Toast.LENGTH_LONG).show();
+            return;
+        }
+        lastPick = trendKey(it);
+        openDetails(it);
+    }
+
+    /** Under a show's name on the page: the episode, what's left, and when it would end by the TV's clock. */
+    private String stripLine(Nuvio.Item it) {
+        String left = it.minutesKnown() ? leftUntil(it) : it.percentLine();
+        if (TextUtils.isEmpty(it.episode)) return left != null ? left : it.meta();
+        return left == null ? it.episode : it.episode + " \u00b7 " + left;
+    }
+
+    /** The wide page's shade takes on the picture's own dark tone, leaning to the theme's; the line under the time its ink. */
+    private void toneShade(final Bitmap picture) {
+        final WideShade w = wideShade;
+        if (w == null) return;
+        final int theme = 0xFF000000 | V.BG;
+        if (picture == null) { w.to(theme, 700); return; }
+        U.ART.execute(() -> {
+            int tone = theme, ink = DepthImage.LIGHT;
+            try {
+                tone = AppArt.mix(WideShade.tone(picture), theme, 0.4f);
+                int pw = picture.getWidth(), ph = picture.getHeight();
+                ink = DepthImage.inkFor(Wallpapers.luma(picture, new android.graphics.Rect(pw / 24, ph * 300 / 1080, pw * 2 / 5, ph * 370 / 1080)));
+            } catch (Throwable ignored) {} // the picture went meanwhile
+            final int to = tone, words = ink;
+            U.MAIN.post(() -> {
+                if (w != wideShade || wall == null || wall.current() != picture) return;
+                w.to(to, 700);
+                if (wideLineText == null) return;
+                wideLineText.setTextColor(words);
+                wideLineText.setShadowLayer(words == DepthImage.LIGHT ? 10 * WideRowView.z() : 0, 0, WideRowView.z(), 0x8C000000);
+            });
+        });
+    }
+
+    /** Under the big time: the weather, and the date or the day's greeting. */
+    private LinearLayout wideLine;
+    private WeatherGlyph wideLineIcon;
+    private TextView wideLineText;
+
+    private void buildWideLine() {
+        final float z = WideRowView.z();
+        wideLine = U.row(this);
+        wideLine.setGravity(Gravity.CENTER_VERTICAL);
+        wideLineIcon = new WeatherGlyph(this);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round(48 * z), Math.round(48 * z));
+        ip.rightMargin = Math.round(14 * z);
+        wideLine.addView(wideLineIcon, ip);
+        wideLineText = V.text(this, "", 10, 600, DepthImage.LIGHT);
+        wideLineText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 34 * z);
+        wideLineText.setSingleLine(true);
+        wideLineText.setShadowLayer(10 * z, 0, z, 0x8C000000);
+        wideLine.addView(wideLineText);
+        wideLine.setAlpha(0f); // comes with the time (syncSuppa)
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
+        p.leftMargin = Math.round(92 * z);
+        p.topMargin = Math.round(314 * z);
+        ui.addView(wideLine, p);
+        syncWideLine();
+    }
+
+    private void syncWideLine() {
+        if (wideLine == null) return;
+        String day = AtmosphereView.specialGreeting(prefs.getInt(U.P_ATMOSPHERE, AtmosphereView.MODE_OFF));
+        if (TextUtils.isEmpty(day)) day = DateFormat.format(Tr.datePattern(Locale.getDefault(), "EEEE, d MMMM", "EEEEdMMMM"), new Date()).toString();
+        boolean wx = prefs.getBoolean("weather", true) && prefs.contains("wx_temp");
+        wideLineIcon.setVisibility(wx ? View.VISIBLE : View.GONE);
+        if (wx) wideLineIcon.set(prefs.getInt("wx_code", 0), prefs.getBoolean("wx_day", true));
+        wideLineText.setText(wx ? U.formatTemp(this, prefs.getInt("wx_temp", 0)) + "  \u00b7  " + day : day);
+    }
 
     /** The buttons at the top come with Up, the film's words with the shelves; at rest there is only the picture. */
     private void syncSuppa(boolean animate) {
@@ -6637,7 +6924,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean on = suppa(), rest = on && !shelvesOpen, clock = rest && wall.clockUp();
         final int ms = animate && !reducedMotion ? 260 : 0;
         hero.setVisibility(rest ? View.INVISIBLE : View.VISIBLE);
-        topRight.animate().alpha(rest && !topFocused ? 0f : 1f).setDuration(ms).start();
+        for (View b : topExtras) b.animate().alpha(rest && !topFocused ? 0f : 1f).setDuration(ms).start();
+        if (wideShade != null) wideShade.animate().alpha(rest && !ambient ? 1f : 0f).setDuration(ms).start();
+        if (wideLine != null) wideLine.animate().alpha(clock && !topFocused ? 1f : 0f).setDuration(ms).start();
+        if (topLabel != null) {
+            View b = getCurrentFocus();
+            boolean named = rest && topFocused && b != sleepChip && topBarBtns.contains(b);
+            if (named) {
+                topLabel.setText(b.getContentDescription());
+                topLabel.setTranslationX(leftOf(b) + b.getWidth() - U.W);
+            }
+            topLabel.animate().alpha(named ? 1f : 0f).setDuration(named ? ms : 0).start();
+        }
         topLeft.animate().alpha(clock && !topFocused ? 0f : 1f).setDuration(ms).start();
         // Up shows the small clock with the weather: never two clocks at once
         if (!ambient) wall.setClockLevel(on && (shelvesOpen || topFocused) ? 0f : 1f, ms);
@@ -6652,7 +6950,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Reads where the time goes on Ambient's next picture, then runs {@code then}, unless a newer turn began. */
     private void withDepth(final String id, final Bitmap bm, final int turn, final Runnable then) {
         U.ART.execute(() -> {
-            final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;
+            final DepthImage.Depth depth = suppa() ? Wallpapers.depth(this, id, bm) : null;
             U.MAIN.post(() -> {
                 if (!ambient || turn != ambientTurn || wall == null) return;
                 wall.setDepth(bm, depth);
@@ -6690,22 +6988,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             vpnWatch = null; // no badge, nothing else depends on it
         }
         syncSuppa(false);
-    }
-
-    /** The app in focus on SuppA's dock: its tile becomes a white pill with its name. */
-    private void pillFocus(final FrameLayout wrap, final TextView name, final boolean has) {
-        final int small = V.dp(44), wide = has ? small + V.dp(6) + Math.round(name.getPaint().measureText(name.getText().toString())) + V.dp(16) : small;
-        wrap.setBackground(has ? V.shape(0xFFFFFFFF, 13, 0) : null);
-        name.animate().alpha(has ? 1f : 0f).setDuration(has ? focusMs() : 60).start();
-        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(wrap.getLayoutParams().width, wide);
-        a.setDuration(reducedMotion ? 0 : 200);
-        a.setInterpolator(new DecelerateInterpolator(1.6f));
-        a.addUpdateListener(x -> {
-            if (wrap.hasFocus() != has) return; // focus moved on meanwhile: the newer one sets the width
-            wrap.getLayoutParams().width = (Integer) x.getAnimatedValue();
-            wrap.requestLayout();
-        });
-        a.start();
     }
 
     /** A tile of one of your own apps on the dock: not Live TV's, not All apps'. */
@@ -6933,9 +7215,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui.animate().cancel();
         ui.animate().alpha(0f).setDuration(900).withLayer().start();
         shade.animate().alpha(0.32f).setDuration(900).start();
+        if (wideShade != null) { wideShade.animate().cancel(); wideShade.animate().alpha(0f).setDuration(900).start(); }
         if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(0f).setDuration(900).start(); }
         if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(0f).setDuration(900).start(); }
         fadeFor(wall != null ? wall.current() : null, 900); // the picture already up gets its fade too, as Ambient comes in
+        if (suppa() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0); // the overlay has the time, for all of Ambient
         if (suppa() && wall != null && wall.clockUp()) {
             wall.setClockLevel(prefs.getBoolean(U.P_AMBIENT_CLOCK, true) ? 0.72f : 0f, 900); // dimmer while nobody is choosing
         } else if (ambientOverlay != null && prefs.getBoolean(U.P_AMBIENT_CLOCK, true)) {
@@ -7006,7 +7290,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** {@code need}: Ambient's corners' fade for it (null outside Ambient), with the picture's own fade (HeroWall's 700 ms when none is asked). */
     private void putOnWall(Bitmap picture, int fadeMs, Nuvio.Item title, float[] need) {
+        if (suppa() && picture != null && !wall.knows(picture)) wall.setDepth(picture, DepthImage.home(null, picture));
         wall.show(picture, fadeMs);
+        toneShade(picture);
         wallTitle = title;
         if (ambient) {
             showCredit(600);
@@ -7199,6 +7485,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else { ambientCredit.setAlpha(0f); ambientCredit.setVisibility(View.GONE); }
         }
         if (started && wall != null) Glass.start();
+        if (wall != null) wall.homeTime();
         int d = animate ? 420 : 0;
         ui.animate().cancel();
         ui.animate().alpha(settingsOver ? 0f : 1f).setDuration(d).withLayer().start(); // still out of Settings' way
@@ -7219,6 +7506,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 ? DateFormat.format("HH:mm", now).toString()
                 : DateFormat.format("h:mm a", now).toString();
         clock.setText(tm);
+        if (strip != null) strip.refresh();
+        syncWideLine();
         if (wall != null) {
             boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);
             wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString());

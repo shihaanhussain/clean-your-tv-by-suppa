@@ -126,6 +126,9 @@
     <string name="set_layout_one_shelf">One shelf at a time</string>
     <string name="set_layout_one_shelf_help">Turn off to show all available shelves together when you press Down from the dock</string>
     <string name="set_layout_one_shelf_words">rows all together stacked three shelves continue watchlist services</string>
+    <string name="set_layout_wide">Wide app page</string>
+    <string name="set_layout_wide_help">Shows your apps as wide panels, with the time in the picture. Turn off for a row of icons</string>
+    <string name="set_layout_wide_words">suppa wide panels big apps time picture page icons</string>
     <string name="set_needs_layout_dock_on">Turn on Cinema Dock layout first</string>
     <string name="set_layout_apps_first">Apps row first</string>
     <string name="set_layout_apps_first_help">In Classic layout, put apps above streaming services</string>
@@ -841,6 +844,8 @@
     <string name="hm_services">Streaming services</string>
     <string name="hm_services_short">Services</string>
     <string name="hm_all_apps">All apps</string>
+    <string name="hm_pick">Pick for me</string>
+    <string name="hm_pick_empty">Nothing to pick from yet. Add titles to your Watchlist first</string>
     <string name="hm_fy_extra">picked from what you save and watch</string>
     <!-- %s: the add-on a list comes from -->
     <string name="hm_from_addon">from %s</string>

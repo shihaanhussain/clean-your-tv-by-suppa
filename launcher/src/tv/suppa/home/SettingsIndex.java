@@ -183,6 +183,9 @@ final class SettingsIndex {
     /** Only with the Cinema Dock (1.8.2): off, Down shows all the shelves together, as in 1.7.2. */
     static final Def ONE_SHELF = add(new Def("layout.one_shelf", "layout", R.string.set_layout_one_shelf, new int[] {R.string.set_layout_one_shelf},
             R.string.set_layout_one_shelf_help, R.string.set_layout_one_shelf_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    /** Only with the Cinema Dock (2.0.0): off, the row of icons with the spotlight above it. */
+    static final Def WIDE = add(new Def("layout.wide", "layout", R.string.set_layout_wide, new int[] {R.string.set_layout_wide},
+            R.string.set_layout_wide_help, R.string.set_layout_wide_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
     static final Def APPS_FIRST = add(new Def("layout.apps_first", "layout", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
             R.string.set_layout_apps_first_help, R.string.set_layout_apps_first_words, "layout.dock", R.string.set_needs_layout_dock, null));
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,

@@ -180,7 +180,9 @@ final class Wallpapers {
                 if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
                 color = DepthImage.inkFor(luma(picture, r));
             }
-            return new DepthImage.Depth(spec, cut, color);
+            DepthImage.Depth out = new DepthImage.Depth(spec, cut, color);
+            out.home = DepthImage.home(cut, picture);
+            return out;
         } catch (Throwable t) {
             return null; // the small clock at the top shows instead
         }

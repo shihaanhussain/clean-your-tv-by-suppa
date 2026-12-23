@@ -9,7 +9,10 @@ at the same place. Which card that is on a TV is for the emulator and RefreshReg
 1.9.0: the Spotlight's films also change while the highlight rests on one of your own apps in the closed dock. Home's
 own rule (spotTurn, spotArm, trendTick, restoreSpotlightIfNeeded) runs here on a pretend clock, and every film change,
 in the walks and the random runs, must come where and when it may. All of it at Compact, Normal and Large (the cards
-grow, the screen doesn't); in Classic the rule leaves only More info."""
+grow, the screen doesn't); in Classic the rule leaves only More info.
+
+2.0.0: the wide page. The buttons, the app panels and the row of shows are one under the other, the shelves below them;
+its keys (wideKey, topStep, wideHome) and the row's own code (ShowStrip.fill, step, focus) run here as they are."""
 from pathlib import Path
 import os
 import shutil
@@ -68,6 +71,8 @@ def line(start):
     return found[0]
 
 
+methods += "\n\n" + "\n\n".join(method(s) for s in [
+    "    private View wideHome()", "    private boolean wideKey(int code, View f)", "    private void topStep(View f, boolean right)"])
 methods += "\n" + "\n".join(line(s) for s in [
     "    static final int SPOT_STILL = ", "    static final int TURN_STOP = ", "    static final long OK_HOLD_MS = ",
     "    private static final String DOCK_TAG = ", "    private final Countdown trendClock = ",
@@ -75,7 +80,11 @@ methods += "\n" + "\n".join(line(s) for s in [
 # From the focused view to where Classic's columns start: every key on the dock, the shelves and the top bar
 keys = part("            View f = getCurrentFocus();\n            if (f != null && f == focusPark",
             "            if ((code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) && isShelfCard(f)) {")
-back = part("        if (cinemaDock && shelvesOpen) { setShelvesOpen(false, true); return; }", "\n        View f = getCurrentFocus();")
+back = part("        if (cinemaDock && shelvesOpen) { setShelvesOpen(false, true); return; }", "\n        else if (prefs.getInt(U.P_AMBIENT_MIN")
+# The row of shows: what it does with its cards, without what they look like
+home = (src / "ShowStrip.java").read_text(encoding="utf-8")
+strip = "\n\n".join(method(s) for s in ["    static int first(int count, int at)", "    boolean has()", "    boolean holds(View f)",
+    "    View card()", "    boolean focus()", "    boolean step(boolean right)", "    void fill(List<Nuvio.Item> next)"])
 
 stub = r'''
 package tv.suppa.home;
@@ -203,6 +212,27 @@ public class HomeActivity {
         AnchoredRow() { focusable = false; scrollers.add(this); }
         void restoreFocusAfterRefresh(View t, int x, BooleanSupplier ok) { posted.add(() -> { if (t.isAttachedToWindow() && ok.getAsBoolean()) t.requestFocus(); }); }
     }
+    /** The wide page's panels: the one last on stays open (WideRowView.open, openPanel). */
+    static final class WideRowView extends LinearLayout {
+        Object openTag; int openAt;
+        View openPanel() {
+            for (int i = 0; i < kids.size(); i++) if (openTag != null && openTag.equals(kids.get(i).tag)) { openAt = i; return kids.get(i); }
+            openAt = Math.max(0, Math.min(openAt, kids.size() - 1));
+            return kids.isEmpty() ? null : kids.get(openAt);
+        }
+    }
+    static final class Nuvio { static final class Item { final String key; Item(String k) { key = k; } String key() { return key; } } }
+    static class ImageView extends View {}
+    static final class ShowStrip extends ViewGroup {
+        static final int ON_SCREEN = 5;
+        final List<Nuvio.Item> items = new ArrayList<>(); final List<ImageView> cards = new ArrayList<>(); int at; final Runnable emptied;
+        ShowStrip(Runnable emptied) { this.emptied = emptied; focusable = false; }
+        View findFocus() { return focused != null && focused.within(this) ? focused : null; }
+        ImageView card(Nuvio.Item it, int i) { ImageView v = add(new ImageView()); v.tag = "show:" + it.key; return v; }
+        void removeViewAt(int i) { View v = kids.remove(i); v.parent = null; if (focused == v) fallback(); }
+        void place(boolean animate) {}
+//STRIP
+    }
     static class TextView extends View { CharSequence text = ""; void setText(CharSequence s) { text = s; } }
     static class KeyEvent { static final int KEYCODE_DPAD_UP = 19, KEYCODE_DPAD_DOWN = 20, KEYCODE_DPAD_LEFT = 21, KEYCODE_DPAD_RIGHT = 22, KEYCODE_DPAD_CENTER = 23, KEYCODE_ENTER = 66; }
     static class V { static float dpf(float f) { return f; } }
@@ -240,9 +270,13 @@ public class HomeActivity {
     Object displayedHeroKey, pendingHeroKey, heroKey;
 
     View getCurrentFocus() { return focused; }
-    View findViewById(int id) { return id == 1 ? spotBtn : null; }
+    View findViewById(int id) { return id == 1 ? spotBtn : id == 2 && dockRow != null ? dockRow.getChildAt(0) : null; }
     boolean sheetOpen() { return sheet; }
-    boolean spotReady() { return true; }
+    boolean spotReady() { return !(suppa() && !shelvesOpen); }
+    boolean wide, menuOnStrip;
+    WideRowView wideRow; ShowStrip strip;
+    boolean suppa() { return wide; }
+    int leftOf(View v) { return v.parent.indexOfChild(v); }
     String sideName(String side) { return "wl".equals(side) ? "Watchlist" : "For you"; }
     boolean dockMoveKey(int code, View f) { return false; }
     void nudge(View v, boolean right) {}
@@ -275,6 +309,8 @@ public class HomeActivity {
     /** The listeners Home hangs on More info (buildSpot), the dock's tiles (dockIconWrap) and the top bar's buttons (topBarFocus), as they are. */
     void focusMoved(View was, View now) {
         movedAt = clock;
+        if (now != null && wideRow != null && now.parent == wideRow) wideRow.openTag = now.tag;
+        if (strip != null && strip.holds(now)) strip.at = strip.cards.indexOf(now);
         if (was != null && was == spotBtn) disarmTrend(); // More info losing the highlight
         if (now == null) return;
         if (now == spotBtn) { disarmTrend(); if (callOffComing(heroKey, pendingHeroKey)) heroKey = null; showTrend(trendIdx); } // gaining it: a fresh countdown
@@ -298,7 +334,7 @@ public class HomeActivity {
         is(clock - backAt >= TREND, "nor that soon after Home came back: " + (clock - backAt) + " ms");
     }
     static final String[] TILES = {"dock:app.one", "dock:app.two", "dock:live", "dock:all"};
-    void dockTiles() { for (String t : TILES) dockRow.add(new View()).tag = t; }
+    void dockTiles() { for (String t : TILES) dockRow.add(new View()).tag = t; if (wide) dockRow.getChildAt(0).id = 2; }
     /** As fillDock: the tiles made again (an app moved), the highlight back on the same app's tile. */
     void refillDock() {
         Object tag = focused != null && focused.parent == dockRow ? focused.tag : null;
@@ -353,7 +389,6 @@ public class HomeActivity {
     void back() {
         inputVersion++;
 //BACK
-        focusDefault();
     }
 
     // ------------------------------------------------------------------ a Home to run it in
@@ -376,10 +411,13 @@ public class HomeActivity {
         topBarBtns.add(search); topBarBtns.add(bar.add(new View()));
         spotRow = box(window);
         spotBtn = spotRow.add(new View());
-        spotBtn.id = defaultFocusId = 1;
+        spotBtn.id = 1;
+        defaultFocusId = 1; // as Home sets it once the films are read, the wide page or not
         shelvesScrim = new View();
         dockArea = box(window);
-        dockRow = box(dockArea);
+        wideRow = null; strip = null;
+        if (wide) { dockRow = wideRow = dockArea.add(new WideRowView()); dockRow.focusable = false; strip = dockArea.add(new ShowStrip(() -> wideHome().requestFocus())); }
+        else dockRow = box(dockArea);
         current = this;
         dockTiles(); // your two apps, Live TV, All apps
         shelvesBox = box(window);
@@ -401,7 +439,8 @@ public class HomeActivity {
         for (String t : tags) row.add(new View()).tag = t;
     }
     // Home's own fills tell the same two flags, then ask for the shelves to be put right, then add the cards (RefreshRegression)
-    void fillContinue() { cwRow.removeAllViews(); cwHas = !cw.isEmpty(); shelvesChanged(); cards(cwRow, null, cw); }
+    void fillContinue() { cwRow.removeAllViews(); cwHas = !cw.isEmpty(); shelvesChanged(); cards(cwRow, null, cw); if (strip != null) strip.fill(shows(cw)); }
+    static List<Nuvio.Item> shows(List<String> l) { List<Nuvio.Item> out = new ArrayList<>(); for (String k : l) out.add(new Nuvio.Item(k)); return out; }
     void fillServices() { svcRow.removeAllViews(); cards(svcRow, null, svc); shelvesChanged(); }
     void fillWatchlist() {
         View cur = focused;
@@ -440,7 +479,7 @@ public class HomeActivity {
     static void is(boolean ok, String what) { checks++; if (!ok) throw new AssertionError(what + "   after: " + trail); }
     String where() {
         String row = focused == null ? "nothing" : focused.parent == cwRow ? "CW" : focused.parent == wlRow ? "WL" : focused.parent == svcRow ? "SVC"
-                : focused.parent == dockRow ? "DOCK" : focused == spotBtn ? "INFO" : topBarBtns.contains(focused) ? "BAR" : "elsewhere";
+                : focused.parent == strip && strip != null ? "SHOWS" : focused.parent == dockRow ? "DOCK" : focused == spotBtn ? "INFO" : topBarBtns.contains(focused) ? "BAR" : "elsewhere";
         return row + (focused != null && focused.tag != null && focused.parent != dockRow ? " " + focused.tag : "");
     }
     void at(String want, String what) { is(want.equals(where()), what + ": on " + where() + ", not " + want); }
@@ -449,7 +488,7 @@ public class HomeActivity {
     void sane(boolean rested) {
         int shown = 0;
         LinearLayout[] blocks = {cwBlock, wlBlock, svcBlock}, rows = {cwRow, wlRow, svcRow};
-        boolean[] has = {!cw.isEmpty(), !wl.isEmpty(), !svc.isEmpty()};
+        boolean[] has = {!cw.isEmpty() && !wide, !wl.isEmpty(), !svc.isEmpty()};
         is(heroCompact() == (allShelves && shelvesOpen), "the title is compact exactly while all the shelves are on screen");
         if (shelvesOpen && allShelves) {
             for (int i = 0; i < 3; i++) is(blocks[i].vis == (has[i] ? View.VISIBLE : View.GONE), "every shelf with titles on screen, an empty one takes no room");
@@ -472,6 +511,7 @@ public class HomeActivity {
         is(top.alpha == 1f && top.ty == 0f, "and fully there, in their place");
         if (shelvesOpen && !allShelves) is(blocks[stage.open()].alpha == 1f && blocks[stage.open()].ty == 0f, "the open shelf too");
         if (shelvesOpen && allShelves) for (LinearLayout b : blocks) is(b.alpha == 1f && b.ty == 0f, "every shelf, in its place");
+        if (wide && !shelvesOpen && !sheet) is(focused != spotBtn, "the wide page has no More info");
         if (sheet) return;
         is(focused != null && focused.isShown(), "focus is on something you can see: " + where());
         is(focused != park, "and not parked");
@@ -808,6 +848,101 @@ public class HomeActivity {
         CARD = 200;
     }
 
+    static HomeActivity widePage() {
+        HomeActivity h = new HomeActivity();
+        h.wide = true;
+        h.cw = list("c", 1, 2, 3, 4, 5, 6); h.wl = list("w", 1, 2, 3); h.svc = list("s", 1, 2);
+        h.build(); rest(); trail = "wide"; h.sane(true);
+        return h;
+    }
+    void on(String tag, String what) { is(focused != null && tag.equals(focused.tag), what + ": on " + (focused == null ? "nothing" : focused.tag + " " + where()) + ", not " + tag); }
+
+    /** 2.0.0: the wide page with the remote. */
+    static void wideWalks() {
+        HomeActivity h = widePage();
+        h.on("dock:app.one", "Home starts on your first app");
+        h.press(LEFT); h.on("dock:app.one", "the row's start"); h.press(RIGHT, RIGHT, RIGHT, RIGHT); h.on("dock:all", "its end");
+        h.press(LEFT, LEFT); h.on("dock:app.two", "along the apps");
+        h.press(DOWN); h.at("SHOWS show:c1", "Down: the shows"); h.press(LEFT); h.at("SHOWS show:c1", "their start");
+        h.press(RIGHT, RIGHT); h.at("SHOWS show:c3", "along them");
+        h.press(UP); h.on("dock:app.two", "Up: the app you left"); h.press(DOWN); h.at("SHOWS show:c3", "and the show you left");
+        h.press(DOWN); h.at("WL w1", "Down again: the shelves, without Continue watching"); h.press(DOWN); h.at("SVC s1", "the next one"); h.press(UP, UP); h.at("SHOWS show:c3", "Up out of the shelves: the shows");
+        h.press(UP, UP); h.at("BAR", "Up from the apps: the buttons"); is(focused == h.searchBtn, "Search first");
+        h.press(RIGHT); is(focused == h.topBarBtns.get(1), "the button beside it"); h.press(RIGHT); is(focused == h.topBarBtns.get(1), "the last one"); h.press(UP); is(focused == h.topBarBtns.get(1), "nothing above");
+        h.press(DOWN); h.on("dock:app.two", "Down from the buttons: your app");
+        h.press(DOWN); h.back(); rest(); h.sane(true); h.on("dock:app.two", "Back from the shows: the app you left");
+        h.press(UP); h.back(); rest(); h.on("dock:app.two", "Back from the buttons too");
+        h.back(); rest(); h.on("dock:app.one", "Back again: the first app");
+        h.press(DOWN, DOWN); h.at("WL w1", "the shelves"); h.back(); rest(); h.sane(true); h.at("SHOWS show:c3", "Back out of the shelves");
+        h.press(DOWN); h.homeButton(); rest(); h.sane(true); h.on("dock:app.one", "the Home button: your first app");
+
+        h = widePage(); h.press(DOWN, RIGHT, RIGHT); // the row fills again under you
+        h.cw = list("c", 9, 3, 1); h.refreshCw(); h.at("SHOWS show:c3", "moved: the same show");
+        h.cw = list("c", 9, 1); h.refreshCw(); h.at("SHOWS show:c1", "gone: the one in its place");
+        h.menuOnStrip = true; h.openMenu(); h.closeMenu(); rest(); h.sane(true); h.at("SHOWS show:c1", "a show's menu closed: on it again");
+        h.menuOnStrip = true; h.openMenu(); h.cw = list("c", 9); h.fillContinue(); rest(); h.closeMenu(); rest(); h.sane(true); h.at("SHOWS show:c9", "removed in its menu: the next one");
+        h.menuOnStrip = true; h.openMenu(); h.cw = new ArrayList<>(); h.fillContinue(); rest(); h.closeMenu(); rest(); h.sane(true); h.at("DOCK", "the last one removed: an app");
+        h.press(DOWN); h.at("WL w1", "no shows: Down opens the shelves"); h.press(UP); h.at("DOCK", "and Up is an app again");
+        h.cw = list("c", 4); h.refreshCw(); h.press(DOWN); h.at("SHOWS show:c4", "one comes: the row is there");
+        h.cw = new ArrayList<>(); h.refreshCw(); h.at("DOCK", "the last one gone under you: an app");
+        h.wl = new ArrayList<>(); h.svc = new ArrayList<>(); h.fillRows(); rest(); h.sane(true); h.press(DOWN); h.at("DOCK", "nothing below at all");
+        h.dockRow.getChildAt(1).requestFocus(); View tile = focused; h.openMenu(); rest(); h.closeMenu(); rest(); is(focused == tile, "an app's menu: back on it");
+        h.refillDock(); rest(); h.on("dock:app.two", "the apps read again: the same one");
+        is(ShowStrip.first(3, 2) == 0 && ShowStrip.first(12, 6) == 4 && ShowStrip.first(12, 11) == 7, "which shows are on screen");
+
+        for (int seed = 0; seed < 1500; seed++) wideRandom(seed);
+    }
+
+    /** Any keys, fills and menus in any order: focus is always on something you can see, and the page is where it should be. */
+    static void wideRandom(long seed) {
+        Random r = new Random(seed);
+        HomeActivity h = widePage();
+        trail = "wide seed " + seed + ":";
+        for (int n = 0; n < 120; n++) {
+            int what = r.nextInt(100);
+            String row = h.row();
+            if (what < 72) {
+                int code = what < 22 ? DOWN : what < 42 ? UP : what < 56 ? RIGHT : what < 68 ? LEFT : OK;
+                trail += " " + code;
+                boolean open = h.shelvesOpen, below = !h.wl.isEmpty() || !h.svc.isEmpty();
+                Object tag = focused.tag;
+                h.key(code);
+                if (!sheet && !open) {
+                    if (row.equals("DOCK") && code == UP) h.at("BAR", "Up from the apps");
+                    if (row.equals("DOCK") && code == DOWN) is(h.cw.isEmpty() ? h.shelvesOpen == below : h.strip.holds(focused), "Down from the apps");
+                    if (row.equals("SHOWS") && code == UP) h.at("DOCK", "Up from the shows");
+                    if (row.equals("SHOWS") && code == DOWN) is(h.shelvesOpen == below, "Down from the shows");
+                    if (row.equals("BAR") && code == DOWN) h.at("DOCK", "Down from the buttons");
+                    if (code == LEFT || code == RIGHT || code == OK) is(row.equals(h.row()), "Left, Right and OK stay in the row");
+                }
+            } else if (what < 78 && !sheet) { trail += " back"; h.back(); rest(); is(!h.shelvesOpen, "Back leaves the shelves");
+            } else if (what < 90) {
+                int which = r.nextInt(5);
+                trail += " fill" + which;
+                String tag = focused == null ? null : String.valueOf(focused.tag);
+                if (which == 0 || which == 3) h.cw = some(r, "c", 12);
+                if (which == 1 || which == 3) h.wl = some(r, "w", 8);
+                if (which == 2 || which == 3) h.svc = some(r, "s", 6);
+                if (which == 0) { HeldFocus held = h.holdFocus(h.cwRow); h.fillContinue(); h.releaseFocus(held); }
+                if (which == 1) h.fillWatchlist();
+                if (which == 2) h.refillKeepingFocus(h.svcRow, h::fillServices);
+                if (which == 3) h.fillRows();
+                if (which == 4) h.refillDock();
+                if (!sheet && row.equals("SHOWS") && which != 4) is(h.cw.isEmpty() ? h.row().equals("DOCK") : h.row().equals("SHOWS"), "the shows filled under you: " + h.where());
+                if (!sheet && row.equals("SHOWS") && h.cw.contains(tag.substring(5))) is(tag.equals(focused.tag), "the same show stays: " + tag + ", " + h.where());
+                if (!sheet && row.equals("DOCK")) is(tag.equals(focused.tag), "the same app stays: " + tag + ", " + h.where());
+            } else if (what < 92 && !sheet) { trail += " home"; h.homeButton(); is(!h.shelvesOpen, "the Home button leaves the shelves");
+            } else if (what < 93) { trail += " build"; sheet = false; h.build();
+            } else if (sheet) { trail += " close"; h.closeMenu(); rest();
+            } else { trail += " menu"; h.menuOnStrip = row.equals("SHOWS"); h.openMenu(); }
+            int wait = r.nextInt(4);
+            if (wait == 0) frame(); else if (wait == 1) animations(); else if (wait == 2) { rest(); h.sane(true); }
+        }
+        if (sheet) h.closeMenu();
+        rest(); h.sane(true);
+        sheet = false;
+    }
+
     public static void main(String[] args) {
         for (int size : SIZES) { CARD = size; walks(); sheet = false; refuse = 0; }
         CARD = 200;
@@ -819,6 +954,10 @@ public class HomeActivity {
         for (int i = 0; i < runs; i++) { random(100000 + i, true); sheet = false; refuse = 0; }
         int both = checks;
         spotWalks();
+        int spot = checks;
+        wideWalks();
+        System.out.println("PASS: the wide page, " + (checks - spot) + " checks (walks, and 1500 random runs of 120 steps each)");
+        checks = spot;
         System.out.println("PASS: one shelf at a time, " + one + " checks; all shelves at once, " + (both - one)
                 + " (walks at Compact, Normal and Large, and " + runs + " random runs of 120 steps each)");
         System.out.println("PASS: the Spotlight on the dock, " + (checks - both) + " checks (both shelf modes at every size, Classic at Compact and Normal)");
@@ -826,7 +965,7 @@ public class HomeActivity {
 }
 '''
 
-code = stub.replace("//METHODS", methods).replace("//KEYS", keys).replace("//BACK", back)
+code = stub.replace("//METHODS", methods).replace("//KEYS", keys).replace("//BACK", back).replace("//STRIP", strip)
 code = code.replace("android.util.Log", "Log")
 java_home = os.environ.get("JAVA_HOME")
 javac = str(Path(java_home) / "bin/javac") if java_home else shutil.which("javac")

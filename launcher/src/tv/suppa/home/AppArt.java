@@ -57,7 +57,7 @@ final class AppArt {
             }
         }
         int[] px = pixels(icon);
-        return new AppArt(edge(px, N, N, false), edge(px, N, N, true), icon, size(icon), 1f);
+        return new AppArt(edge(px, N, N, false), edge(px, N, N, true), rounded(icon), size(icon), 1f);
     }
 
     /** The app's icon in the largest size it brings; the one the list has when that can't be had. */
@@ -72,6 +72,30 @@ final class AppArt {
         } catch (Throwable ignored) {}
         return a.icon;
     }
+
+    /** A flat icon with round corners: on its own colours nobody sees them, a photo looks cut with care. */
+    private static Drawable rounded(Drawable d) {
+        if (size(d) <= 0) return d;
+        Bitmap b = ((BitmapDrawable) d).getBitmap();
+        if (b.getConfig() == Bitmap.Config.HARDWARE) return d; // can't be drawn on here
+        Bitmap out = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+        p.setShader(new android.graphics.BitmapShader(b, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP));
+        float r = Math.min(b.getWidth(), b.getHeight()) * 0.2f;
+        new Canvas(out).drawRoundRect(0, 0, b.getWidth(), b.getHeight(), r, r, p);
+        out.setHasMipMap(true); // drawn smaller on a closed panel
+        return new BitmapDrawable(android.content.res.Resources.getSystem(), out);
+    }
+
+    /** {@code t} of the way from one opaque colour to another. */
+    static int mix(int a, int b, float t) {
+        int out = 0xFF000000;
+        for (int s = 0; s <= 16; s += 8) out |= Math.round((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * t) << s;
+        return out;
+    }
+
+    /** The left and right colour of SuppA's own panels in a theme: its accent, deep enough for white words. */
+    static int[] themed(int accent) { return new int[] {mix(accent, 0xFF12151C, 0.62f), mix(accent, 0xFF12151C, 0.84f)}; }
 
     private static int size(Drawable d) {
         return d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null

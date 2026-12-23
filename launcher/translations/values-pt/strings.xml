@@ -322,6 +322,15 @@
     <!-- en: rows all together stacked three shelves continue watchlist services -->
     <string name="set_layout_one_shelf_words">fileiras todas juntas três empilhadas continuar lista serviços</string>
 
+    <!-- en: Wide app page -->
+    <string name="set_layout_wide">Página de apps larga</string>
+
+    <!-- en: Shows your apps as wide panels, with the time in the picture. Turn off for a row of icons -->
+    <string name="set_layout_wide_help">Mostra seus apps em painéis largos, com a hora na imagem. Desative para ver uma fileira de ícones</string>
+
+    <!-- en: suppa wide panels big apps time picture page icons -->
+    <string name="set_layout_wide_words">suppa painéis largos apps grandes hora imagem página ícones</string>
+
     <!-- en: Turn on Cinema Dock layout first -->
     <string name="set_needs_layout_dock_on">Ative o layout Cinema Dock antes</string>
 
@@ -2237,6 +2246,12 @@
 
     <!-- en: All apps -->
     <string name="hm_all_apps">Todos os apps</string>
+
+    <!-- en: Pick for me -->
+    <string name="hm_pick">Escolher por mim</string>
+
+    <!-- en: Nothing to pick from yet. Add titles to your Watchlist first -->
+    <string name="hm_pick_empty">Ainda não há nada para escolher. Adicione títulos à sua lista primeiro</string>
 
     <!-- en: picked from what you save and watch -->
     <string name="hm_fy_extra">escolhidos pelo que você salva e assiste</string>

@@ -11,7 +11,7 @@ import android.view.View;
 final class Icon extends View {
     static final int HDMI = 4, GEAR = 5, SLIDERS = 6, WALL = 7, SEARCH = 8, PLAY = 9, INFO = 10, NEXT = 12, APPS = 14,
             CHECK = 15, SUN = 17, MOON = 18, MIC = 26, CLOSE = 27, GRID9 = 28, USER = 29, STORAGE = 31, BACKUP = 32,
-            SUPPA_MARK = 33, NOTE = 38, SHIELD = 39;
+            SUPPA_MARK = 33, NOTE = 38, SHIELD = 39, TV = 40, SPARK = 41;
 
     private final int type;
     private int color = 0xFFFFFFFF;
@@ -35,6 +35,25 @@ final class Icon extends View {
 
     /** Soft drop shadow behind the glyph (pixels), so a white icon stays readable on bright art. */
     void setShadow(float radiusPx, float dyPx, int c) { shadowR = radiusPx; shadowDy = dyPx; shadowColor = c; invalidate(); }
+
+    /** This icon as a drawable, for a panel that draws its own logo; it fills {@code part} of the square it's given. */
+    static android.graphics.drawable.Drawable drawable(Context c, int type, int color, final float part) {
+        final Icon icon = new Icon(c, type);
+        icon.setColor(color);
+        return new android.graphics.drawable.Drawable() {
+            @Override public void draw(Canvas cv) {
+                int s = Math.round(getBounds().width() * part);
+                icon.layout(0, 0, s, s);
+                cv.save();
+                cv.translate(getBounds().exactCenterX() - s / 2f, getBounds().exactCenterY() - s / 2f);
+                icon.draw(cv);
+                cv.restore();
+            }
+            @Override public void setAlpha(int a) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+    }
 
     @Override protected void onDraw(Canvas c) {
         // Padding leaves room around the glyph (for its shadow) without changing the glyph's size.
@@ -176,6 +195,18 @@ final class Icon extends View {
                 path.reset();
                 path.moveTo(9.5f, 14); path.lineTo(12, 11.5f); path.lineTo(14.5f, 14);
                 c.drawPath(path, p);
+                break;
+            case TV: // a screen on its stand
+                r.set(3, 5, 21, 17);
+                c.drawRoundRect(r, 2.4f, 2.4f, p);
+                c.drawLine(8.5f, 20.5f, 15.5f, 20.5f, p);
+                break;
+            case SPARK: // Pick for me: eight short rays
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.PI * i / 4;
+                    float in = i % 2 == 0 ? 5f : 5.1f, out = i % 2 == 0 ? 9f : 8.5f, cx = (float) Math.cos(a), cy = (float) Math.sin(a);
+                    c.drawLine(12 + in * cx, 12 + in * cy, 12 + out * cx, 12 + out * cy, p);
+                }
                 break;
             case NOTE: // a music note: a round head, its stem, a flag (1.9.0, the song at the top)
                 c.drawCircle(8.6f, 17.2f, 2.9f, fill);

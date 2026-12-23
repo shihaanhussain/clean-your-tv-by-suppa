@@ -367,7 +367,7 @@ final class Finish {
         return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
     }
 
-    private static Bitmap grain() {
+    static Bitmap grain() {
         if (grain == null) grain = Bitmap.createBitmap(grainPixels(), GRAIN, GRAIN, Bitmap.Config.ARGB_8888);
         return grain;
     }

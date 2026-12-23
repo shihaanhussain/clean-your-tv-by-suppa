@@ -115,7 +115,7 @@ final class Backup {
                 case "evening": case "fy_on": case "guide_home_v1": case "hero_fill":
                 case "hdmi_button": case "home_in_front": case "intro_on": case "live_home": case "one_shelf": case "profile_wake": case "quiet_netflix":
                 case "spot_mix_fy": case "temp_f": case "v41_artframe": case "v4_ambient_off":
-                case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";
+                case "weather": case "wide_page": case "wl_fy": case "wx_day": case "wx_manual": return "b";
                 case "addons_rev": case "ambient_min": case "atmosphere": case "bedtime": case "edge": case "ui_size":
                 case "hero_secs": case "icon_rev": case "pl_count": case "pl_guide_n":
                 case "poster_labels": case "profile_rev": case "sleep_boots": case "sleep_mode": case "song_top":
