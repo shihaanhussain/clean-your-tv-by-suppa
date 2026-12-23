@@ -23,9 +23,9 @@ import java.util.Set;
 
 /**
  * The plain screen that stands in for Home after it stopped again and again (see {@link CrashGuard}): the TV's apps,
- * Android's settings, Vesper's settings and "Try Vesper again".
+ * Android's settings, SuppA's settings and "Try SuppA again".
  *
- * On purpose it uses nothing else of Vesper: no pictures, no network, no saved settings, no themes or glass, only
+ * On purpose it uses nothing else of SuppA: no pictures, no network, no saved settings, no themes or glass, only
  * Android's own views. Whatever made Home stop must not be able to stop this screen too. (So it also shows apps you
  * hid on Home: it can't read that list.)
  */
@@ -33,13 +33,13 @@ public class SafeActivity extends Activity {
     private static final int BG = 0xFF0B0E14, TEXT = 0xFFF4F5F7, DIM = 0xB3F4F5F7;
     private static final int COLUMNS = 3;
     private float density;
-    /** Everything on this screen but its plain background: stepped out of the way while Vesper settings is over it. */
+    /** Everything on this screen but its plain background: stepped out of the way while SuppA settings is over it. */
     private View content;
     private boolean resumed;
     /**
      * The language this screen was built in. Like Home it keeps running through a configuration change (the manifest
      * lists locale), so a new TV language would leave its texts in the old one: build it again instead (1.7.0). The same
-     * line as Home's, written out: this screen leans on nothing of Vesper but the guard and Settings.
+     * line as Home's, written out: this screen leans on nothing of SuppA but the guard and Settings.
      */
     private String builtIn;
 
@@ -99,28 +99,28 @@ public class SafeActivity extends Activity {
         loadApps(apps);
     }
 
-    /** Vesper's version and where Home's last stop happened, such as "1.6.0 · NullPointerException at HomeActivity.buildUi:1234". */
+    /** SuppA's version and where Home's last stop happened, such as "1.6.0 · NullPointerException at HomeActivity.buildUi:1234". */
     private String reportLine() {
         String version = "?";
         try {
             version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable ignored) {}
         String where = CrashGuard.lastNote(this);
-        return "Vesper Home " + version + (where.isEmpty() ? "" : " \u00b7 " + where);
+        return "SuppA " + version + (where.isEmpty() ? "" : " \u00b7 " + where);
     }
 
-    /** No longer held back (Vesper was updated while this was up)? Then Home is the screen to show. */
+    /** No longer held back (SuppA was updated while this was up)? Then Home is the screen to show. */
     @Override protected void onResume() {
         super.onResume();
         if (!CrashGuard.holds(this)) goHome();
         CrashGuard.safeUp(this, true);
         resumed = true;
-        content.setAlpha(1f); // back from Vesper settings
+        content.setAlpha(1f); // back from SuppA settings
     }
 
     @Override protected void onPause() {
         super.onPause();
-        CrashGuard.safeUp(this, false); // Vesper settings or an app in front: their faults aren't this screen's
+        CrashGuard.safeUp(this, false); // SuppA settings or an app in front: their faults aren't this screen's
         resumed = false;
     }
 
@@ -166,7 +166,7 @@ public class SafeActivity extends Activity {
     }
 
     /**
-     * Vesper settings is a see-through glass panel, made to sit over Home's picture: over this screen its text would show
+     * SuppA settings is a see-through glass panel, made to sit over Home's picture: over this screen its text would show
      * through the panel. So this screen's content steps out of the way (alpha, so focus stays on the button) until it is
      * back in front (1.6.0-beta.6). If Settings didn't come up after all, the content comes back a moment later.
      */

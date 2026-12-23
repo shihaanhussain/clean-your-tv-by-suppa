@@ -34,7 +34,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
         fallback.setBackground(g);
         addView(fallback, new LayoutParams(U.MATCH, U.MATCH));
         for (int i = 0; i < 2; i++) {
-            iv[i] = new ImageView(c);
+            iv[i] = new DepthImage(c);
             iv[i].setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv[i].setAlpha(0f);
             iv[i].setPivotX(U.W / 2f);
@@ -86,6 +86,33 @@ class HeroWall extends FrameLayout implements Glass.Source {
 
     boolean hasImage() { return front >= 0; }
 
+    // ------------------------------------------------------------------ SuppA: the time inside the picture
+
+    private Bitmap depthOf;
+    private DepthImage.Depth depth;
+    private float clockLevel = 1f;
+    private android.animation.ValueAnimator clockFade;
+
+    /** The time's place (and what stands in front of it) for a picture about to be shown. */
+    void setDepth(Bitmap picture, DepthImage.Depth d) { depthOf = picture; depth = d; }
+
+    /** The time is drawn in the picture that's up. */
+    boolean clockUp() { return front >= 0 && ((DepthImage) iv[front]).depth() != null; }
+
+    void setTime(String h, String m) { for (ImageView v : iv) ((DepthImage) v).setTime(h, m); }
+
+    void setClockLevel(float to, int ms) {
+        if (clockFade != null) clockFade.cancel();
+        clockFade = android.animation.ValueAnimator.ofFloat(clockLevel, to);
+        clockFade.setDuration(Math.max(0, ms));
+        clockFade.addUpdateListener(a -> {
+            clockLevel = (Float) a.getAnimatedValue();
+            for (ImageView v : iv) ((DepthImage) v).setLevel(clockLevel);
+            Glass.markDirty();
+        });
+        clockFade.start();
+    }
+
     void show(Bitmap b) { show(b, 0); }
 
     /** fadeMs 0 = the usual smooth cross-fade; ambient mode uses a slow one. */
@@ -115,6 +142,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
         n.setTranslationX(0);
         n.setTranslationY(0);
         n.setImageBitmap(b);
+        ((DepthImage) n).setDepth(b == depthOf ? depth : null);
         n.bringToFront();
         n.animate().alpha(1f).setDuration(fade).setInterpolator(new LinearInterpolator())
                 .setUpdateListener(a -> Glass.markDirty()).start();
@@ -156,6 +184,8 @@ class HeroWall extends FrameLayout implements Glass.Source {
         fallback.setVisibility(View.VISIBLE);
         front = -1;
         currentBitmap = null;
+        depthOf = null;
+        depth = null;
         driftView = null;
         Glass.markDirty();
     }
@@ -177,11 +207,13 @@ class HeroWall extends FrameLayout implements Glass.Source {
             float t = (elapsed % cycle) / (float) cycle;
             float d = t < 0.5f ? t * 2f : 2f - t * 2f;            // 0 -> 1 -> 0
             d = d * d * (3f - 2f * d);                              // ease in/out
-            float z = 1f + 0.08f * d;
+            boolean timeIn = ((DepthImage) driftView).depth() != null; // the time stands still in it: a gentler move
+            float z = 1f + (timeIn ? 0.04f : 0.08f) * d;
             driftView.setScaleX(z);
             driftView.setScaleY(z);
-            driftView.setTranslationX(-getWidth() * 0.035f * d);
-            driftView.setTranslationY(-getHeight() * 0.012f * d);
+            driftView.setTranslationX(-getWidth() * (timeIn ? 0.012f : 0.035f) * d);
+            driftView.setTranslationY(-getHeight() * (timeIn ? 0.006f : 0.012f) * d);
+            ((DepthImage) driftView).setShift(d);
             Glass.markDirty();
             postDelayed(this, 33);
         }

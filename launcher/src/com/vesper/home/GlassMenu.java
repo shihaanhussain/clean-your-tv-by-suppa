@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Vesper's own menus and questions in place of Android's dialogs. Keeps the remote's highlight inside while open,
+ * SuppA's own menus and questions in place of Android's dialogs. Keeps the remote's highlight inside while open,
  * goes at once when it hands over to another sheet, and tells its screen when it opens and closes.
  */
 final class GlassMenu {

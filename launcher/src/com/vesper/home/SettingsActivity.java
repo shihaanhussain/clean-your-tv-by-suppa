@@ -119,7 +119,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * The checklist's Home button step: done once the service is on, and settled on a Fire TV, where it can't be
-     * (Amazon keeps Home; its Accessibility page doesn't list Vesper). Otherwise a Fire TV opened Settings on the
+     * (Amazon keeps Home; its Accessibility page doesn't list SuppA). Otherwise a Fire TV opened Settings on the
      * checklist every time, for a step nobody can finish there. Pure.
      */
     static boolean homeButtonStepDone(boolean serviceOn, boolean fireTv) {
@@ -1574,6 +1574,7 @@ public class SettingsActivity extends Activity {
 
     private void wallpapersMenu() {
         final int n = Wallpapers.count(this);
+        if (n > 0) { startActivity(new android.content.Intent(this, PicturesActivity.class)); return; }
         if (n == 0) { showPhoneSetup(); return; }
         glassMenu.show(SettingsIndex.WALLPAPERS.title(), Tr.s(R.string.count_of_max_tv, n, Wallpapers.MAX),
                 new String[] {Tr.s(R.string.wall_add_remove), Tr.s(R.string.wall_remove_all)}, 1, which -> {
@@ -1645,7 +1646,7 @@ public class SettingsActivity extends Activity {
                 new int[] {60, 180, 360, 720, 1440}, new String[] {Tr.n(R.plurals.hours, 1), Tr.n(R.plurals.hours, 3), Tr.n(R.plurals.hours, 6),
                         Tr.n(R.plurals.hours, 12), Tr.n(R.plurals.hours, 24)});
         final View mix = toggle(SettingsIndex.MIX_FY, U.P_SPOT_MIX_FY, true);
-        refreshers.add(() -> { // these shape Vesper's picks; a list of your own shows as it is
+        refreshers.add(() -> { // these shape SuppA's picks; a list of your own shows as it is
             int vis = SpotSource.own(this) ? View.GONE : View.VISIBLE;
             for (View v : new View[] {type, rating, refresh, mix}) v.setVisibility(vis);
         });
@@ -1655,7 +1656,7 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.REGION, this::contentRegionLabel, this::pickContentRegion);
         action(SettingsIndex.REGION2, this::secondRegionLabel, this::pickSecondRegion);
         section(Tr.s(R.string.sec_addons_shelf));
-        // the same links Stremio and Nuvio use, read by Vesper itself: no Stremio app needed, so they aren't called
+        // the same links Stremio and Nuvio use, read by SuppA itself: no Stremio app needed, so they aren't called
         // "Stremio add-ons" on screen
         action(SettingsIndex.ADDONS, this::addonsLabel, this::addonsMenu);
         action(SettingsIndex.SHELF_LISTS, this::shelfListsLabel, this::pickShelfLists);
@@ -1677,7 +1678,7 @@ public class SettingsActivity extends Activity {
                 new String[] {Tr.s(R.string.size_small), Tr.s(R.string.size_medium), Tr.s(R.string.size_large), Tr.s(R.string.size_extra_large)});
         if (HomeActivity.hasHdmiInput(this)) toggle(SettingsIndex.HDMI, U.P_HDMI_BUTTON, true); // 1.7.0
         section(Tr.s(R.string.sec_clock_weather));
-        toggle(SettingsIndex.CLOCK_24H, U.P_CLOCK_24H, true);
+        toggle(SettingsIndex.CLOCK_24H, U.P_CLOCK_24H, false);
         toggle(SettingsIndex.WEATHER, "weather", true);
         final View tempUnit = boolChoice(SettingsIndex.TEMP_UNIT, U.P_TEMP_F, false, "\u00b0C", "\u00b0F");
         final View weatherLoc = action(SettingsIndex.WEATHER_PLACE, () -> Weather.locationValue(prefs), this::chooseWeatherLocation);
@@ -1826,7 +1827,7 @@ public class SettingsActivity extends Activity {
         return names.isEmpty() ? Tr.s(R.string.none) : withProblems(TextUtils.join(", ", names), health);
     }
 
-    /** "A, B  ·  1 with a problem" (1.6.0): from requests Vesper made anyway; details in the add-on's own menu. */
+    /** "A, B  ·  1 with a problem" (1.6.0): from requests SuppA made anyway; details in the add-on's own menu. */
     private static String withProblems(String names, List<Addons.Health> health) {
         String p = Addons.Health.problems(health);
         return p.isEmpty() ? names : names + "  \u00b7  " + p;
@@ -1856,7 +1857,7 @@ public class SettingsActivity extends Activity {
         Stremio.Manifest m = Addons.manifest(this, a);
         // not in memory yet (a cold start reads it in the background) is something else than not on the TV
         String use = m != null ? Addons.uses(m) : Addons.warmed(this) ? Tr.s(R.string.addon_not_loaded) : Tr.s(R.string.addon_reading);
-        // 1.6.0: how it has been doing, from the requests Vesper made anyway (never a check of its own)
+        // 1.6.0: how it has been doing, from the requests SuppA made anyway (never a check of its own)
         use = Addons.Health.describe(Addons.health(a), System.currentTimeMillis()) + (use.isEmpty() ? "" : "\n" + use);
         // its film and series lists are picked for the Watchlist shelf right here, not only under Lists from add-ons
         final boolean lists = m != null && Addons.homeCount(m) > 0;
@@ -1911,7 +1912,7 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    /** Where the spotlight's titles come from: Vesper's picks, or one list of your own (this profile; 1.8.0). */
+    /** Where the spotlight's titles come from: SuppA's picks, or one list of your own (this profile; 1.8.0). */
     private void pickSpotSource() {
         if (afterAddonsRead(this::pickSpotSource)) return;
         final List<String> keys = new ArrayList<>(Arrays.asList(SpotSource.PICKS, SpotSource.CW, SpotSource.WL));
@@ -1920,7 +1921,7 @@ public class SettingsActivity extends Activity {
             keys.add(h.key);
             names.add(h.name + "  \u00b7  " + h.addonName);
         }
-        // a list whose add-on isn't read can't be shown here, so nothing is ticked; one that's gone means Vesper's picks
+        // a list whose add-on isn't read can't be shown here, so nothing is ticked; one that's gone means SuppA's picks
         final int now = SpotSource.own(this) ? keys.indexOf(SpotSource.of(prefs)) : 0;
         if (now >= 0) names.set(now, "\u2713  " + names.get(now));
         glassMenu.show(SettingsIndex.SPOT_SOURCE.title(), names.toArray(new String[0]), Math.max(0, now), which -> {
@@ -2078,7 +2079,7 @@ public class SettingsActivity extends Activity {
     private void homeScreenMenu() {
         final boolean fireTv = fireTv();
         final boolean goBack = offersGoBack(vesperIsHome(), vesperA11yOn());
-        String defVal = vesperChosenHome() ? "Vesper" : Tr.s(R.string.value_set);
+        String defVal = vesperChosenHome() ? "SuppA" : Tr.s(R.string.value_set);
         String btnVal = fireTv ? getString(R.string.homebtn_firetv_value) : (vesperA11yOn() ? Tr.s(R.string.on) : Tr.s(R.string.value_open));
         String adbLabel = goBack ? Tr.s(R.string.home_menu_adb_back) : Tr.s(R.string.home_menu_adb_make);
         String[] opts = {
@@ -2115,11 +2116,11 @@ public class SettingsActivity extends Activity {
                     () -> googleHomeCommand(home, !homeTv.homeOn(home), recs,
                             removeAccessibilityService(currentA11y(), pkg, cls))
                             + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME",
-                    // Home really opens Google's screen now (not Vesper, Android's chooser or a fallback screen),
+                    // Home really opens Google's screen now (not SuppA, Android's chooser or a fallback screen),
                     // and Google's is the home app again
                     () -> wentBackToGoogle(defaultHomeHere(), home, vesperChosenHome(),
                             hasAccessibilityService(currentA11y(), pkg, cls)),
-                    // Android 13+: debugging can need a computer there, and without Vesper's service Home opens the TV's own
+                    // Android 13+: debugging can need a computer there, and without SuppA's service Home opens the TV's own
                     // home screen anyway (seen on a Chromecast and on Android TV 14)
                     null, null, fireTv() || Build.VERSION.SDK_INT < 33 ? null : () -> glassMenu.confirm(Tr.s(R.string.home_go_back_title),
                             Tr.s(R.string.home_go_back_a11y), Tr.s(R.string.a11y_open), this::accessibilityPage));
@@ -2224,7 +2225,7 @@ public class SettingsActivity extends Activity {
         action(Tr.s(R.string.check_1), Tr.s(R.string.check_1_help),
                 () -> !TextUtils.isEmpty(prefs.getString("tmdb_key", "")) ? Tr.s(R.string.check_saved) : Tr.s(R.string.check_scan_qr), this::showPhoneSetup);
         action(Tr.s(R.string.check_2), Tr.s(R.string.check_2_help),
-                () -> vesperChosenHome() ? "\u2713 Vesper" : Tr.s(R.string.check_set_default), this::requestDefaultHomeRole);
+                () -> vesperChosenHome() ? "\u2713 SuppA" : Tr.s(R.string.check_set_default), this::requestDefaultHomeRole);
         final boolean fireTv = fireTv();
         action(Tr.s(R.string.check_3), fireTv ? getString(R.string.homebtn_firetv_help) : Tr.s(R.string.check_3_help),
                 () -> fireTv ? getString(R.string.homebtn_firetv_value) : vesperA11yOn() ? Tr.s(R.string.check_on) : Tr.s(R.string.check_turn_on),
@@ -2246,7 +2247,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void openGuidedAccessibility() {
-        // A Fire TV's Accessibility page doesn't list Vesper's service, and Amazon keeps Home: say so, from every
+        // A Fire TV's Accessibility page doesn't list SuppA's service, and Amazon keeps Home: say so, from every
         // path that leads here (the checklist, the Home button row; Codex's last 1.7.0 review, F1)
         if (fireTv()) {
             fireTvHomeButton();
@@ -2334,7 +2335,7 @@ public class SettingsActivity extends Activity {
                 new String[] {getString(R.string.ok)}, -1, pick -> { });
     }
 
-    /** Giving a button a job needs Vesper's Home button service: says so, and offers to turn it on. */
+    /** Giving a button a job needs SuppA's Home button service: says so, and offers to turn it on. */
     private void remoteNeedsService() {
         glassMenu.confirm(getString(R.string.remote_needs_service_title),
                 getString(R.string.remote_needs_service_text),
@@ -2405,6 +2406,7 @@ public class SettingsActivity extends Activity {
     private boolean stopAskingForButton() {
         HomeButtonService.ask = null;
         U.MAIN.removeCallbacks(askTimeout);
+        HomeButtonService.watchKeys();
         if (!asking.close()) return false;
         // while a question is open, the dialog on screen is the question's (only an answer opens another)
         if (glassMenu != null && glassMenu.isOpen()) glassMenu.dismissImmediate(true);
@@ -2420,6 +2422,7 @@ public class SettingsActivity extends Activity {
         glassMenu.onClose(this::stopAskingForButton);
         final int question = asking.open();
         HomeButtonService.ask = keyCode -> U.MAIN.post(() -> gotButton(question, keyCode)); // after the service is done with the key
+        HomeButtonService.watchKeys();
         U.MAIN.postDelayed(askTimeout, 15000);
     }
 
@@ -2444,7 +2447,7 @@ public class SettingsActivity extends Activity {
         boolean netflix = U.isShield() && keyCode == KeyEvent.KEYCODE_BUTTON_12;
         glassMenu.show(buttonName(keyCode), getString(netflix ? R.string.remote_pick_job_netflix : R.string.remote_pick_job), new String[] {
                 getString(R.string.remote_job_open_app_menu), getString(R.string.remote_job_all_apps), getString(R.string.remote_job_live_tv),
-                getString(R.string.remote_job_settings), "Vesper Home", getString(R.string.remote_job_nothing_menu)}, -1, pick -> {
+                getString(R.string.remote_job_settings), "SuppA", getString(R.string.remote_job_nothing_menu)}, -1, pick -> {
             if (pick == 0) pickAppFor(keyCode);
             else if (pick > 0 && pick < jobs.length) setRemoteJob(keyCode, jobs[pick]);
         });
@@ -2455,7 +2458,7 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * "Open which app?": the TV's apps by name, Vesper left out; {@code chosen} gets the package picked. Read off the
+     * "Open which app?": the TV's apps by name, SuppA left out; {@code chosen} gets the package picked. Read off the
      * main thread, their names take a moment on a slow TV. Remote buttons and Live TV opens (1.7.0) share it.
      */
     private void pickApp(final java.util.function.Consumer<String> chosen) {
@@ -2677,14 +2680,14 @@ public class SettingsActivity extends Activity {
 
     // ------------------------------------------------------------------ Live TV opens (1.7.0)
 
-    /** The Live TV opens row: the app's icon and name, or Vesper's TV guide (also when the app chosen is gone). */
+    /** The Live TV opens row: the app's icon and name, or SuppA's TV guide (also when the app chosen is gone). */
     private CharSequence liveOpensLabel() {
         String app = Apps.liveTvApp(this);
         if (app == null) return Tr.s(R.string.set_livetv_opens_vesper);
         return Glyphs.with(Glyphs.appIcon(this, app, U.s(15)), Apps.labelOf(this, app));
     }
 
-    /** Vesper's TV guide, the app chosen now (ticked), or another app from the TV's apps. */
+    /** SuppA's TV guide, the app chosen now (ticked), or another app from the TV's apps. */
     private void pickLiveOpens() {
         final String app = Apps.liveTvApp(this);
         final List<String> opts = new ArrayList<>();
@@ -2705,9 +2708,9 @@ public class SettingsActivity extends Activity {
 
     // ------------------------------------------------------------------ Ambient as the TV's screensaver (1.7.0)
 
-    /** The TV's screensaver before Vesper's, to put back. For this TV only: not a profile's and not in a backup. */
+    /** The TV's screensaver before SuppA's, to put back. For this TV only: not a profile's and not in a backup. */
     static final String P_DREAM_BEFORE = "dream_before";
-    /** True when the TV had its screensaver switched off before Vesper's: giving back switches it off again. Same rules. */
+    /** True when the TV had its screensaver switched off before SuppA's: giving back switches it off again. Same rules. */
     static final String P_DREAM_WAS_OFF = "dream_was_off";
 
     /** Android's screensaver setting, or null where it can't be read. */
@@ -2744,7 +2747,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * Seen on a Fire TV Stick 4K (Fire OS 8, 13 Dec): with Amazon's Ambient Experience there, Android's screensaver
-     * setting is ignored, Vesper's included, so the row says it's Fire TV's own rather than offer what can't work.
+     * setting is ignored, SuppA's included, so the row says it's Fire TV's own rather than offer what can't work.
      */
     static int screensaverRow(boolean ours, boolean amazonAmbient) {
         return amazonAmbient ? SAVER_FIRE_TV : ours ? SAVER_OURS : SAVER_SET;
@@ -2753,13 +2756,13 @@ public class SettingsActivity extends Activity {
     private String screensaverValue() {
         switch (screensaverRow(ambientIsScreensaver(), amazonAmbientHere())) {
             case SAVER_FIRE_TV: return getString(R.string.screensaver_firetv_value);
-            case SAVER_OURS: return "Vesper";
+            case SAVER_OURS: return "SuppA";
             default: return getString(R.string.screensaver_set) + " \u203a";
         }
     }
 
     /**
-     * Hands the TV's screensaver to Vesper's Ambient, or back. The TV's own screensaver page can do it where it
+     * Hands the TV's screensaver to SuppA's Ambient, or back. The TV's own screensaver page can do it where it
      * lists other screensavers (Android TV does); where it doesn't (Google TV, Fire TV), local ADB changes
      * Android's setting itself, like the Home screen tweaks. A Fire TV with Amazon's Ambient Experience ignores
      * that setting: there it only says so.
@@ -2830,7 +2833,7 @@ public class SettingsActivity extends Activity {
                 Tr.s(R.string.uninst_yes), () -> {
                     say(Tr.s(R.string.uninst_restoring), Toast.LENGTH_SHORT);
                     U.ADB.execute(() -> {
-                        // uninstall only once Home opens Google's home screen: removing Vesper must leave a working one
+                        // uninstall only once Home opens Google's home screen: removing SuppA must leave a working one
                         final String why = restoreGoogleHome(homeTv, pkg, cls);
                         U.MAIN.post(() -> {
                             if (why != null) {
@@ -2847,7 +2850,7 @@ public class SettingsActivity extends Activity {
     static final String AMAZON_HOME = "com.amazon.tv.launcher";
 
     /**
-     * A Fire TV keeps Amazon's home screen whatever Vesper does (Vesper is Home there only through its Home button
+     * A Fire TV keeps Amazon's home screen whatever SuppA does (SuppA is Home there only through its Home button
      * service), so there's no Google home screen to put back and none is needed: straight to Android's uninstall
      * screen. Unless Amazon's home was switched off from a computer: then the TV would be left without one.
      */
@@ -2861,7 +2864,7 @@ public class SettingsActivity extends Activity {
                 getString(R.string.uninstall_firetv_yes), this::openUninstall);
     }
 
-    /** Android's uninstall screen for Vesper, or its App info when that doesn't open. */
+    /** Android's uninstall screen for SuppA, or its App info when that doesn't open. */
     private void openUninstall() {
         final String pkg = getPackageName();
         Intent del = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
@@ -2925,7 +2928,7 @@ public class SettingsActivity extends Activity {
         }
         if (hasUpdate()) {
             final String ver = latestRelease();
-            glassMenu.show("Vesper Home v" + ver, Tr.s(R.string.upd_install_q, ver),
+            glassMenu.show("SuppA v" + ver, Tr.s(R.string.upd_install_q, ver),
                     new String[] {Tr.s(R.string.upd_install_now, ver), Tr.s(R.string.upd_check_again)}, -1, which -> {
                         if (which == 0) startInAppUpdate();
                         else checkForUpdates(true);
@@ -3125,7 +3128,7 @@ public class SettingsActivity extends Activity {
 
     /** "today 14:02" or "6 Dec 14:02", in the clock style you picked. */
     private String when(long ms) {
-        boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, true);
+        boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);
         java.text.SimpleDateFormat t = new java.text.SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", java.util.Locale.getDefault());
         java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance();
         a.setTimeInMillis(ms);
@@ -3922,8 +3925,8 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * "Make Vesper your home screen" over local ADB. {@code googleHomePkg}: the TV's own home screen, kept switched
-     * on so uninstalling Vesper is always safe (null: it has none). {@code restrictedSettings}: Android 13+, where
+     * "Make SuppA your home screen" over local ADB. {@code googleHomePkg}: the TV's own home screen, kept switched
+     * on so uninstalling SuppA is always safe (null: it has none). {@code restrictedSettings}: Android 13+, where
      * the accessibility service of an app installed outside the Play Store is a "restricted setting" that Android
      * keeps off, and Google TV's Settings have no way to allow it: the app op allows it.
      */
@@ -3934,7 +3937,7 @@ public class SettingsActivity extends Activity {
         return c.append(homeButtonCommand(pkg, restrictedSettings, a11yServices)).toString();
     }
 
-    /** The Home button's half of it: Vesper's service on ({@code a11yServices}: all that stay on), and Vesper on screen. */
+    /** The Home button's half of it: SuppA's service on ({@code a11yServices}: all that stay on), and SuppA on screen. */
     static String homeButtonCommand(String pkg, boolean restrictedSettings, String a11yServices) {
         StringBuilder c = new StringBuilder();
         if (restrictedSettings) c.append("appops set ").append(pkg).append(" ACCESS_RESTRICTED_SETTINGS allow; ");
@@ -3946,7 +3949,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * Back to Google's home screen ({@code googleHome}, "package/.Activity"): switched on, with its recommendations
-     * where the TV has them, made the home screen, and Vesper's Home-button service taken out of
+     * where the TV has them, made the home screen, and SuppA's Home-button service taken out of
      * {@code a11yRemaining} (the other accessibility services, kept). {@code enableHome}: its HOME screen itself is
      * switched off, which switching the package on doesn't undo.
      */
@@ -3975,7 +3978,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * Google's home screen is the TV's working Home again: the screen Android opens for Home ({@code defaultHome})
-     * belongs to it. Vesper still being Home, Android's chooser ("android/...ResolverActivity"), a Settings fallback
+     * belongs to it. SuppA still being Home, Android's chooser ("android/...ResolverActivity"), a Settings fallback
      * screen or none don't count, and neither does its package merely being switched on: its HOME screen can still
      * be off, and then Android can't make it the default.
      */
@@ -4004,9 +4007,9 @@ public class SettingsActivity extends Activity {
 
     /**
      * Puts Google's home screen back (its package, its HOME screen when that's switched off, made the default) and
-     * takes Vesper's Home-button service out, keeping the other accessibility services. Then looks at what Home
+     * takes SuppA's Home-button service out, keeping the other accessibility services. Then looks at what Home
      * opens: null when it's Google's home screen ({@link #googleHomeRestored}), else what to tell the viewer, and
-     * Vesper must not be uninstalled. On a worker thread.
+     * SuppA must not be uninstalled. On a worker thread.
      */
     static String restoreGoogleHome(HomeTv tv, String pkg, String cls) {
         String home = tv.googleHome();
@@ -4089,8 +4092,8 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * Vesper's NextDNS blocking is on: private DNS by host name, and the host is a NextDNS one. Another private DNS
-     * (AdGuard, Cloudflare, your own) is not Vesper's: shown as Off, and never switched off from here.
+     * SuppA's NextDNS blocking is on: private DNS by host name, and the host is a NextDNS one. Another private DNS
+     * (AdGuard, Cloudflare, your own) is not SuppA's: shown as Off, and never switched off from here.
      */
     static boolean nextDnsOn(String mode, String host) {
         return "hostname".equals(mode) && nextDnsHost(host);
@@ -4123,7 +4126,7 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    /** Android opens Vesper for Home itself. See {@link #vesperChosenHome}: not the same on every TV. */
+    /** Android opens SuppA for Home itself. See {@link #vesperChosenHome}: not the same on every TV. */
     private boolean vesperIsHome() {
         Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
         android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
@@ -4131,10 +4134,10 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * Android has Vesper down as the home app: it opens Vesper for Home, or Vesper holds the HOME role (Android 10+) or
+     * Android has SuppA down as the home app: it opens SuppA for Home, or SuppA holds the HOME role (Android 10+) or
      * is the preferred home (8 and 9). Where the TV's own launcher declares a higher priority for Home (the Shield's
      * does), Android keeps opening that one whatever is chosen, so {@link #vesperIsHome} stays false there and
-     * Vesper's Home button (Accessibility) catches the press instead.
+     * SuppA's Home button (Accessibility) catches the press instead.
      */
     private boolean vesperChosenHome() {
         if (vesperIsHome()) return true;
@@ -4158,34 +4161,34 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * 1.7.0: on a Fire TV, Home goes to Amazon's home screen unless Android itself opens Vesper. Vesper's Home button
+     * 1.7.0: on a Fire TV, Home goes to Amazon's home screen unless Android itself opens SuppA. SuppA's Home button
      * service never sees Home there: Amazon opens its home before any app gets the key (Fire TV test, 14 Dec).
      */
     static String homeScreenLabel(boolean opensVesper, boolean homeButton, boolean fireTv) {
-        return opensVesper ? "Vesper" : fireTv ? "Fire TV" : homeButton ? Tr.s(R.string.home_label_button) : "Google TV";
+        return opensVesper ? "SuppA" : fireTv ? "Fire TV" : homeButton ? Tr.s(R.string.home_label_button) : "Google TV";
     }
 
     /**
-     * The Home screen row offers "Go back to the Google TV home screen" whenever Home brings up Vesper, as its label
-     * says, else "Make Vesper your home screen". Not only when Android itself opens Vesper for Home: on a TV whose
+     * The Home screen row offers "Go back to the Google TV home screen" whenever Home brings up SuppA, as its label
+     * says, else "Make SuppA your home screen". Not only when Android itself opens SuppA for Home: on a TV whose
      * launcher has a higher priority (the Shield) that never happens, and the row only ever offered "Make".
      */
     static boolean offersGoBack(boolean opensVesper, boolean homeButton) {
         return opensVesper || homeButton;
     }
 
-    /** "Make Vesper your home screen" took: Android has Vesper down as the home app and its Home button is on. */
+    /** "Make SuppA your home screen" took: Android has SuppA down as the home app and its Home button is on. */
     static boolean madeVesperHome(boolean chosenHome, boolean homeButton) {
         return chosenHome && homeButton;
     }
 
-    /** Which half of "Make Vesper your home screen" didn't take, so a report from a TV we don't have says where to look. */
+    /** Which half of "Make SuppA your home screen" didn't take, so a report from a TV we don't have says where to look. */
     static String madeHomeFailure(boolean chosenHome) {
         return !chosenHome ? Tr.s(R.string.home_fail_choose) : Tr.s(R.string.home_fail_a11y);
     }
 
     /**
-     * "Go back to the Google TV home screen" took: Home opens Google's ({@link #googleHomeRestored}), Vesper isn't the
+     * "Go back to the Google TV home screen" took: Home opens Google's ({@link #googleHomeRestored}), SuppA isn't the
      * home app any more, and its Home button service is out of the list.
      */
     static boolean wentBackToGoogle(String defaultHome, String googleHome, boolean chosenHome, boolean serviceListed) {
@@ -4345,7 +4348,7 @@ public class SettingsActivity extends Activity {
     /**
      * {@code state}: {@link AdbLocal#state} after the run. "waiting": Android's prompt is on screen, so allow it.
      * A Fire TV whose ADB debugging is on and still doesn't answer (Fire OS 8, 13 Dec: it answers a computer, never
-     * the TV itself): say that Vesper can't do it there, not how to switch on what's already on. Otherwise the steps.
+     * the TV itself): say that SuppA can't do it there, not how to switch on what's already on. Otherwise the steps.
      */
     static int adbFailure(String state, boolean fireTv, boolean debuggingOn) {
         if ("waiting".equals(state)) return ADB_ALLOW;
@@ -4353,7 +4356,7 @@ public class SettingsActivity extends Activity {
     }
 
     /**
-     * "Network debugging needed": how to switch on what Vesper's local ADB uses (port 5555). Google TV
+     * "Network debugging needed": how to switch on what SuppA's local ADB uses (port 5555). Google TV
      * ({@code googleTv}: Google TV's launcher is this TV's Google home) keeps Developer options under System. From
      * Android TV 13 ({@code sdk} 33, as on the Chromecast HD with Google TV on Android 14) it has only Wireless
      * debugging, which pairs over TLS and can't be used from the TV itself, so there it takes a computer once, or the
@@ -4470,9 +4473,9 @@ public class SettingsActivity extends Activity {
     static final int CW_ALLOWED = 0, CW_NOT_HERE = 1, CW_APP_INFO = 2, CW_ASKS_AGAIN = 3, CW_POLICY = 4;
 
     /**
-     * {@code allowed}: Android gave Vesper the TV listings permission; {@code asksAgain}: Android would show its
+     * {@code allowed}: Android gave SuppA the TV listings permission; {@code asksAgain}: Android would show its
      * question again (you pressed Deny once). Otherwise the row used to do nothing at all: after a second "Deny", or
-     * on a TV that never asks, the request is turned down without a word, and Vesper's App info is where to allow it.
+     * on a TV that never asks, the request is turned down without a word, and SuppA's App info is where to allow it.
      * Unless there's nothing App info could allow ({@code fireTv}: Fire TV; {@code grantable}: Android's TV provider
      * is there and its TV listings permission is one you can allow, as on Android TV 11 and Google TV 14), or the
      * TV's administrator has turned it down ({@code byPolicy}: a managed TV), which App info can't change either.
@@ -4775,7 +4778,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * Off, or a choice once notification access is allowed. Without it: a Fire TV says at once that it can't; elsewhere
-     * Vesper asks, switches it on over the TV's own debugging, and where that doesn't answer opens Android's own
+     * SuppA asks, switches it on over the TV's own debugging, and where that doesn't answer opens Android's own
      * Notification access page. The choice is stored only once the access is really on, and only if it's still the
      * newest pick.
      */
@@ -4967,7 +4970,7 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    /** The button is "disabled" when it can't start Netflix and Vesper sends you back from the Play Store. */
+    /** The button is "disabled" when it can't start Netflix and SuppA sends you back from the Play Store. */
     private boolean netflixButtonOff() {
         return netflixState() != 1 && prefs.getBoolean(U.P_QUIET_NETFLIX, true);
     }
@@ -5042,7 +5045,7 @@ public class SettingsActivity extends Activity {
         say(Tr.s(R.string.unhide_services), Toast.LENGTH_SHORT);
     }
 
-    /** This Vesper's version for display; "?" when Android can't say (never a made-up "1.0", Codex RC5). */
+    /** This SuppA's version for display; "?" when Android can't say (never a made-up "1.0", Codex RC5). */
     private String version() {
         String v = Updater.currentVersion(this);
         return v.isEmpty() ? "?" : v;

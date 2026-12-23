@@ -90,7 +90,7 @@ final class NowPlaying {
 
     /**
      * Which session to show, in Android's own order (the most recent first): the first that has a title, isn't
-     * Vesper's own, is playing and isn't a video. -1: none. Asked in that order, one session at a time, so what it
+     * SuppA's own, is playing and isn't a video. -1: none. Asked in that order, one session at a time, so what it
      * plays is asked only of one that could be shown (1.9.0, Codex: fewer calls on Home's main thread).
      */
     static int choose(int n, Sessions s, String own) {
@@ -212,7 +212,7 @@ final class NowPlaying {
         return new ComponentName(c.getPackageName(), LISTENER);
     }
 
-    /** Notification access is on for Vesper. */
+    /** Notification access is on for SuppA. */
     static boolean allowed(Context c) {
         try {
             if (Build.VERSION.SDK_INT >= 27) {
@@ -487,7 +487,7 @@ final class NowPlaying {
 
     /**
      * The picture a music app gives with the song: the album's or the song's own. Only a picture it hands over: one
-     * behind a web link isn't fetched (Vesper sends nothing), and the app's own icon is no cover.
+     * behind a web link isn't fetched (SuppA sends nothing), and the app's own icon is no cover.
      */
     private static Bitmap cover(MediaMetadata m) {
         if (m == null) return null;
@@ -501,7 +501,7 @@ final class NowPlaying {
     }
 
     /**
-     * A square of the cover's middle, {@code size} across, of Vesper's own (never the music app's picture itself): made
+     * A square of the cover's middle, {@code size} across, of SuppA's own (never the music app's picture itself): made
      * smaller in halves first, so it stays smooth. Off the main thread. Null when Android can't copy it: the words.
      */
     private static Bitmap small(Bitmap b, int size) {
@@ -525,7 +525,7 @@ final class NowPlaying {
                 made.add(at);
             }
             Bitmap out = Bitmap.createScaledBitmap(at, size, size, true);
-            if (out == b) out = b.copy(Bitmap.Config.ARGB_8888, false); // already that size: still a copy of Vesper's
+            if (out == b) out = b.copy(Bitmap.Config.ARGB_8888, false); // already that size: still a copy of SuppA's
             made.remove(out);
             return out;
         } catch (Throwable t) { // a picture Android can't copy: the words instead

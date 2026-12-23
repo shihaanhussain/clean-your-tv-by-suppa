@@ -51,7 +51,7 @@ import java.util.WeakHashMap;
 import java.util.Locale;
 
 /**
- * Vesper Home, Veil-style: artwork (or a living XGIMI scene) fills the wall, a calm hero tells you
+ * SuppA, Veil-style: artwork (or a living XGIMI scene) fills the wall, a calm hero tells you
  * what's next, a dock holds your apps, and the shelves below hold Continue watching, your lists and the services.
  */
 public class HomeActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -301,7 +301,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean trendInFlight, trendReloadQueued;
     /** The spotlight is up to a list of your own ({@link SpotSource}) that has titles, and what of it ({@link SpotSource#sig}). */
     private boolean spotOwn;
-    /** The titles in {@link #trend} are from such a list: nothing of Vesper's goes in between. */
+    /** The titles in {@link #trend} are from such a list: nothing of SuppA's goes in between. */
     private boolean trendOwn;
     private String spotOwnSig;
     /** Continue watching has been read for this profile. */
@@ -382,7 +382,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!ambient && (!aoLists.isEmpty() || SpotSource.isAddonList(SpotSource.of(prefs)))
                     && Addons.shelfDue(aoAskedAt, SystemClock.elapsedRealtime())) loadAddonShelf();
             if (!ambient && wallpaperMode() && wallpapers.size() > 1
-                    && System.currentTimeMillis() - wpShownAt > Wallpapers.ROTATE_MS) showWallpaper(true);
+                    && System.currentTimeMillis() - wpShownAt > Wallpapers.rotateMs(prefs)) showWallpaper(true);
             U.MAIN.postDelayed(this, 10000);
         }
     };
@@ -459,7 +459,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /**
      * The language Home was built in. Home keeps running through a configuration change (the manifest lists locale),
-     * so a new TV language, or Vesper's own on Android 13+, would leave what's on screen in the old one, half and half
+     * so a new TV language, or SuppA's own on Android 13+, would leave what's on screen in the old one, half and half
      * with the new texts: build Home again instead (1.7.0). Only a real change of language does it.
      */
     private String builtIn;
@@ -494,7 +494,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         shownRestoreGen = Backup.restoreGeneration();
         if (!coldStartWakeHandled) {
             coldStartWakeHandled = true;
-            // Only a start right after boot is the TV starting; a later cold start is Android restarting Vesper
+            // Only a start right after boot is the TV starting; a later cold start is Android restarting SuppA
             // (killed in the background, an update, an adb install) and shouldn't ask who's watching.
             long now = SystemClock.elapsedRealtime();
             if (Profiles.Wake.isBootStart(now)) wakeAt = Math.max(1L, now);
@@ -510,7 +510,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         fyKeys = keysOf(fyItems);
         if (cachedFy.dayIndex > 0) fyDayIndex = cachedFy.dayIndex;
         // add-on lists on the Watchlist shelf come from loadAddonShelf (below), read off the main thread
-        wallpapers = Wallpapers.ids(this);
+        wallpapers = Wallpapers.on(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(V.BG);
         setContentView(root);
@@ -704,13 +704,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         letGo(Away.onTrim(level, started, Screens.shown(), U.lowRam(this)));
     }
 
-    /** A moment after the last of Vesper's screens left the TV (a film is playing, or the screensaver is on). */
+    /** A moment after the last of SuppA's screens left the TV (a film is playing, or the screensaver is on). */
     private final Runnable awayCheck = () -> {
         if (started || isDestroyed() || Screens.shown() > 0) return;
         letGo(Away.whenHidden(U.lowRam(this)));
     };
 
-    /** Told by Screens when the last of Vesper's screens leaves: a quick trip to an app and back keeps everything. */
+    /** Told by Screens when the last of SuppA's screens leaves: a quick trip to an app and back keeps everything. */
     private final Runnable noneShown = () -> {
         U.MAIN.removeCallbacks(awayCheck);
         U.MAIN.postDelayed(awayCheck, Away.HIDDEN_MS);
@@ -1394,6 +1394,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Finish.under(shade, heroScrim, topScrim, shelvesScrim);
         Glass.clearHosts(this); // Home's old views only: Settings over Home keeps its own
         buildTopBar();
+        vpnBadge = new Icon(this, Icon.SHIELD);
+        vpnBadge.setColor(V.TEXT);
+        vpnBadge.setShadow(V.dpf(4), V.dpf(1), 0x99000000);
+        vpnBadge.setContentDescription(Tr.s(R.string.pic_vpn));
+        vpnBadge.setVisibility(View.GONE);
+        ui.addView(vpnBadge, U.flp(V.dp(20), V.dp(20), Gravity.BOTTOM | Gravity.END, 0, 0, EDGE / 2f, 34));
+        U.MAIN.post(() -> syncSuppa(false)); // once the rest of Home is there
 
         buildAmbientOverlay();
         showSong(); // a rebuilt Home keeps the song that's playing (1.9.0)
@@ -1704,6 +1711,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sleepChip.setVisibility(View.GONE);
         left.addView(sleepChip, lp(U.WRAP, V.dp(barH), 8, 0, 0, 0));
         bar.addView(left, U.flp(U.WRAP, V.dp(barH), Gravity.START | Gravity.CENTER_VERTICAL));
+        topLeft = left;
 
         // Right: ultra-clear Liquid Glass circular icon buttons aligned with the left capsule
         LinearLayout right = U.row(this);
@@ -1734,6 +1742,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
         right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
+        View picturesBtn = glassIconButton(new Icon(this, Icon.WALL), Tr.s(R.string.pic_title), barH, v -> startActivity(new Intent(this, PicturesActivity.class)));
+        topBarBtns.add(picturesBtn);
+        right.addView(picturesBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
         settingsGearIcon = new Icon(this, Icon.GEAR);
         View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
         settingsBtnView = (FrameLayout) settingsBtn;
@@ -1755,6 +1766,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, V.dp(barH), Gravity.END | Gravity.CENTER_VERTICAL));
+        topRight = right;
 
         // the song in the clock's capsule: fitted again whenever either side or the bar gets a new width
         songRoom = -1;
@@ -1902,7 +1914,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable whatsNewCheck = this::maybeShowWhatsNew;
 
     /**
-     * Shows "What's new" once after Vesper was updated: when Home is in front with nothing else open (the profile
+     * Shows "What's new" once after SuppA was updated: when Home is in front with nothing else open (the profile
      * picker first, if it asks on a start). Not now: when Home is next in front, or once the picker closes.
      */
     private void maybeShowWhatsNew() {
@@ -1951,14 +1963,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private IntroSky.Intro intro;
     /**
      * When the TV started in a way that gets the welcome (elapsedRealtime, 0 = none): the screen came on, the
-     * helper's wake intent, or Vesper's first Home right after the box started ({@link IntroSky#bootStart}).
+     * helper's wake intent, or SuppA's first Home right after the box started ({@link IntroSky#bootStart}).
      */
     private long introAt;
     /** The start the welcome is up for: who's watching is asked for it when Home is back, if it lifted while Home was away. */
     private long introWake;
     /** The button that skipped the welcome, while it's held: Home drops its repeats and its release. */
     private final IntroSky.KeyGate introKeys = new IntroSky.KeyGate();
-    /** The welcome's note of when it last showed ({@link IntroSky#lastShown}): this TV's own file, kept when Android restarts Vesper. */
+    /** The welcome's note of when it last showed ({@link IntroSky#lastShown}): this TV's own file, kept when Android restarts SuppA. */
     static final String INTRO_PREFS = "intro", K_INTRO_SHOWN = "shown";
 
     /**
@@ -2049,7 +2061,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * A newer Vesper is out (1.6.0): Home offers it once per version, when Home is in front with nothing else open
+     * A newer SuppA is out (1.6.0): Home offers it once per version, when Home is in front with nothing else open
      * (the welcome, the picker and What's new go first). Later keeps the dot on the Settings button and the row in
      * Settings › Backup &amp; updates; Install now opens that row and starts the one-click update there.
      */
@@ -2288,7 +2300,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     // ------------------------------------------------------------------ the HDMI button after a restart (1.9.0)
-    // GitHub #18 (a Xiaomi Google TV, Android 11): at boot Vesper can start before the TV has registered its HDMI
+    // GitHub #18 (a Xiaomi Google TV, Android 11): at boot SuppA can start before the TV has registered its HDMI
     // inputs, and the top bar was built without the button until something built Home again. Android says when an
     // input comes or goes: the button shows or hides then, without building Home again (Codex, 21 Dec: a rebuild would
     // close Search or Details and could move the highlight).
@@ -2542,7 +2554,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Shows the wallpaper on screen again (next: another one) as the backdrop, with its colours. */
     private void showWallpaper(boolean next) {
         String id = !next && wpShownId != null && wallpapers.contains(wpShownId) ? wpShownId
-                : Wallpapers.next(wallpapers, wpShownId, wpRandom);
+                : Wallpapers.next(wallpapers, wpShownId, prefs.getBoolean(Wallpapers.P_SHUFFLE, true) ? wpRandom : null);
         showWallpaperId(id);
     }
 
@@ -2566,9 +2578,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 final Integer rawColor = useArtColours ? ArtColor.extract(bm) : null;
                 final Bitmap glowBm = rawColor == null ? null : Shade.bakeGlow(Shade.GLOW_W, Shade.GLOW_H, ArtColor.asGlow(rawColor));
                 final Tone.Levels t = sampleTone(bm);
+                final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;
                 U.MAIN.post(() -> {
                     if (token != wpToken || wall == null || !wallpaperMode() || isDestroyed() || picturesAway()) return;
                     if (ambient && ambientArtShown) return; // the Art-Frame has the backdrop
+                    wall.setDepth(bm, depth);
                     showOnWall(bm, 0, null);
                     wpActive = true;
                     wpAsked = false;
@@ -2585,7 +2599,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Wallpapers added or removed on the phone, or this profile turned them on or off (Look & feel). */
     private void wallpapersChanged() {
         List<String> before = wallpapers;
-        wallpapers = Wallpapers.ids(this);
+        wallpapers = Wallpapers.on(this);
         if (wallpaperMode()) {
             String added = null;
             for (String id : wallpapers) if (!before.contains(id)) added = id; // the newest upload
@@ -2599,7 +2613,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if (leavingWallpapers(false, wpActive, wpAsked)) {
             leaveWallpapers();
         }
+        if (dockSuppa != suppa()) fillDock();
+        syncSuppa(true);
     }
+
+    /** Over adb: the picture at this place, from 1, while Home is on screen. */
+    static void showPicture(int place) {
+        HomeActivity h = startedCopy == null ? null : startedCopy.get();
+        if (h != null && h.started && !h.isFinishing() && h.wallpaperMode() && place >= 1 && place <= h.wallpapers.size())
+            h.showWallpaperId(h.wallpapers.get(place - 1));
+    }
+
+    /** The dock as filled last: SuppA's pills or Classic's rings. */
+    private boolean dockSuppa;
 
     /** Wallpapers are off now and one is up or still on its way: back to the film (or Live TV) in focus. */
     static boolean leavingWallpapers(boolean wallpaperMode, boolean shown, boolean asked) {
@@ -2747,6 +2773,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             topScrim.animate().cancel();
             topScrim.animate().alpha(tone.top).setDuration(700).start();
         }
+        syncSuppa(true);
     }
 
     /** On the picture worker: how bright the picture is where Home's text goes, from a 48 x 27 copy. */
@@ -2794,7 +2821,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             String name = prefs.getString(U.P_NAME, "");
             String greet = greeting(cal.get(Calendar.HOUR_OF_DAY));
             hi = TextUtils.isEmpty(name) ? greet : Tr.s(R.string.hm_greeting_name, greet, name);
-            label = "Vesper";
+            label = "SuppA";
             line = DateFormat.format(Tr.datePattern(Locale.getDefault(), "EEEE, d MMMM", "EEEEdMMMM"), new Date()).toString();
             if (spotBtnLabel != null) spotBtnLabel.setText(Tr.s(R.string.more_info));
             if (spotDots != null) spotDots.setVisibility(View.VISIBLE);
@@ -3480,6 +3507,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!open) stage.close();
         shelvesOpen = open;
         syncDockHero();
+        syncSuppa(animate);
         if (open) {
             placeShelves();
             // Opening hides the eyebrow at once; closing leaves it to the spotlight that fades in next,
@@ -3936,7 +3964,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return null;
     }
 
-    /** A pick's own reason, or For you (also for a pick an older Vesper kept with the English "For you"). */
+    /** A pick's own reason, or For you (also for a pick an older SuppA kept with the English "For you"). */
     static String fyLabel(String channel) {
         return channel == null || channel.isEmpty() || "For you".equals(channel) ? Tr.s(R.string.hm_for_you) : channel;
     }
@@ -4617,9 +4645,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             long left = it.leftMs();
             Calendar c = Calendar.getInstance();
             c.add(Calendar.MILLISECOND, (int) left);
-            String doneAt = prefs.getBoolean(U.P_CLOCK_24H, true)
+            String doneAt = prefs.getBoolean(U.P_CLOCK_24H, false)
                     ? DateFormat.format("HH:mm", c.getTime()).toString()
-                    : DateFormat.getTimeFormat(this).format(c.getTime());
+                    : DateFormat.format("h:mm a", c.getTime()).toString();
             remaining = it.leftLine() + " \u00b7 " + Tr.s(R.string.hm_done_by, doneAt);
         }
         String logo = it.logo;
@@ -4842,7 +4870,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void showLiveHero() {
         String app = Apps.liveTvApp(this);
         if (app != null) {
-            // Live TV opens another app (1.7.0): its name, no "on now" from Vesper's guide
+            // Live TV opens another app (1.7.0): its name, no "on now" from SuppA's guide
             liveChips = null;
             setHero("svc:live", Tr.s(R.string.hm_live_tv), Apps.labelOf(this, app), null,
                     Tr.s(R.string.hm_live_app_line), 0, null, null);
@@ -4865,7 +4893,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void loadLiveNow(boolean force) {
         if (!liveOnHome()) return; // nothing on Home shows what's on now
-        if (Apps.liveTvApp(this) != null) return; // Live TV opens another app: Vesper's guide isn't read (1.7.0)
+        if (Apps.liveTvApp(this) != null) return; // Live TV opens another app: SuppA's guide isn't read (1.7.0)
         if (!force && liveNow != null && liveNow.isCurrent() && System.currentTimeMillis() - liveNowAt < 5 * 60_000L) return;
         liveNowAt = System.currentTimeMillis();
         final Context app = getApplicationContext();
@@ -4891,7 +4919,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 showOnWall(liveWallBitmap, 0, null);
                 wpActive = false;
                 if (root.getBackground() != null) root.setBackground(null);
-                setTextShade(Tone.NONE); // Vesper's own dark picture
+                setTextShade(Tone.NONE); // SuppA's own dark picture
             }
             if (prefs.getBoolean("art_colours", true)) setAccent(0xFFFF5A5A);
             return;
@@ -4930,7 +4958,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void startLivePreview() {
         final GuideActivity.LiveNow ln = liveNow;
         if (!started || ambient || ln == null || !ln.isCurrent() || ln.streams == null || ln.streams.length() == 0) return;
-        if (Apps.liveTvApp(this) != null) return; // Live TV opens another app: no preview of Vesper's channels (1.7.0)
+        if (Apps.liveTvApp(this) != null) return; // Live TV opens another app: no preview of SuppA's channels (1.7.0)
         if (liveNowGone()) return;
         if (liveFocusView == null || !liveFocusView.hasFocus()) return;
         JSONObject st = ln.streams.optJSONObject(0);
@@ -5298,6 +5326,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Object keepTag = keepFocus ? had.getTag() : null;
         int keepIndex = keepFocus ? dockRow.indexOfChild(had) : -1;
         dockRow.removeAllViews();
+        dockSuppa = suppa();
         int count = 0;
         boolean movingFound = false;
         for (final Apps.App a : pinned()) {
@@ -5417,7 +5446,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * Live TV now opens another app, or Vesper's guide again (1.7.0): the preview and "on now" of Vesper's channels
+     * Live TV now opens another app, or SuppA's guide again (1.7.0): the preview and "on now" of SuppA's channels
      * go (or come back when the tile next has focus), and the spotlight text follows at once if it's on Live TV.
      */
     private void liveOpensChanged() {
@@ -5618,7 +5647,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
+        final TextView name = V.text(this, label, 15, 700, 0xFF10161D);
+        if (suppa()) {
+            ((FrameLayout.LayoutParams) inner.getLayoutParams()).gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            ((FrameLayout.LayoutParams) glassCap.getLayoutParams()).gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            ((FrameLayout.LayoutParams) inner.getLayoutParams()).leftMargin = pad;
+            ((FrameLayout.LayoutParams) glassCap.getLayoutParams()).leftMargin = pad;
+            inner.setAlpha(1f);
+            name.setSingleLine(true);
+            name.setAlpha(0f);
+            wrap.setClipChildren(true);
+            FrameLayout.LayoutParams np = U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL);
+            np.leftMargin = sz + pad * 2 + V.dp(6);
+            wrap.addView(name, np);
+        }
+
         wrap.setOnFocusChangeListener((v, has) -> {
+            if (name.getParent() != null) {
+                pillFocus(wrap, name, has);
+                if (has) {
+                    updateDockCaption(label);
+                    if (extraOnFocus != null) extraOnFocus.run();
+                } else if (onBlur != null) onBlur.run();
+                return;
+            }
             wrap.animate().scaleX(cardZoom(wrap, has)).scaleY(cardZoom(wrap, has))
                     .translationY(has ? -V.dpf(2) : 0f)
                     .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
@@ -5822,7 +5874,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return out;
     }
 
-    /** An app Home's list would have: installed, and hidden neither by you nor by Vesper. */
+    /** An app Home's list would have: installed, and hidden neither by you nor by SuppA. */
     private boolean installed(String pkg) {
         return !Apps.HIDDEN.contains(pkg) && !prefs.getBoolean("hide_" + pkg, false) && U.isInstalled(getPackageManager(), pkg);
     }
@@ -6120,7 +6172,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     };
 
-    private boolean spotReady() { return spotBtn != null && !trend.isEmpty(); }
+    /** With the film's words away (SuppA at rest), Up goes to the buttons. */
+    private boolean spotReady() { return !(suppa() && !shelvesOpen) && spotBtn != null && !trend.isEmpty(); }
 
     private Nuvio.Item becausePick;
 
@@ -6243,7 +6296,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /**
      * Puts the list picked under Titles from in the spotlight. True while the spotlight is that list's, also while
-     * it's still being read; false leaves the spotlight to Vesper's picks: no list picked, or nothing in it.
+     * it's still being read; false leaves the spotlight to SuppA's picks: no list picked, or nothing in it.
      */
     private boolean ownSpotlight() {
         String src = SpotSource.of(prefs);
@@ -6257,7 +6310,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (spotOwn && sig.equals(spotOwnSig)) return true;
         spotOwn = true;
         spotOwnSig = sig;
-        trendBatch = -1; // Vesper's picks are loaded again when the list runs empty
+        trendBatch = -1; // SuppA's picks are loaded again when the list runs empty
         final Nuvio.Item before = displayedTrendItem;
         trendOwn = true;
         applyTrending(own);
@@ -6482,7 +6535,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    /** Your list is empty or no longer picked, and Vesper has no picks to show (no TMDB key, say): back to the greeting. */
+    /** Your list is empty or no longer picked, and SuppA has no picks to show (no TMDB key, say): back to the greeting. */
     private void dropOwnTitles() {
         trendOwn = false;
         trend = new ArrayList<>();
@@ -6566,6 +6619,93 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** A button of the top bar got the highlight: a fresh countdown where the films change (1.9.0), none elsewhere. */
     private void topBarFocus(boolean has) {
         if (has) spotArm(true);
+        topFocused = has;
+        U.MAIN.post(() -> syncSuppa(true)); // after the next button has its say
+    }
+
+    // ------------------------------------------------------------------ SuppA: the Depth screen
+
+    private View topLeft, topRight;
+    private boolean topFocused;
+
+    /** Your own pictures behind the dock: the picture, the time inside it and one row of apps, nothing else. */
+    private boolean suppa() { return cinemaDock && wallpaperMode(); }
+
+    /** The buttons at the top come with Up, the film's words with the shelves; at rest there is only the picture. */
+    private void syncSuppa(boolean animate) {
+        if (hero == null || topLeft == null || topRight == null || wall == null || isDestroyed()) return;
+        final boolean on = suppa(), rest = on && !shelvesOpen, clock = rest && wall.clockUp();
+        final int ms = animate && !reducedMotion ? 260 : 0;
+        hero.setVisibility(rest ? View.INVISIBLE : View.VISIBLE);
+        topRight.animate().alpha(rest && !topFocused ? 0f : 1f).setDuration(ms).start();
+        topLeft.animate().alpha(clock && !topFocused ? 0f : 1f).setDuration(ms).start();
+        // Up shows the small clock with the weather: never two clocks at once
+        if (!ambient) wall.setClockLevel(on && (shelvesOpen || topFocused) ? 0f : 1f, ms);
+        if (vpnBadge != null) vpnBadge.setVisibility(vpnOn && !shelvesOpen ? View.VISIBLE : View.GONE);
+        if (dockCaption != null) dockCaption.setVisibility(on ? View.GONE : View.VISIBLE);
+        if (!on || ambient) return;
+        if (shade != null) { shade.animate().cancel(); shade.animate().alpha(rest ? 0f : shadeLevel).setDuration(ms).start(); }
+        if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(rest ? 0f : heroScrimAlpha()).setDuration(ms).start(); }
+        if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(rest ? (topFocused ? 0.7f : 0f) : tone.top).setDuration(ms).start(); }
+    }
+
+    /** Reads where the time goes on Ambient's next picture, then runs {@code then}, unless a newer turn began. */
+    private void withDepth(final String id, final Bitmap bm, final int turn, final Runnable then) {
+        U.ART.execute(() -> {
+            final DepthImage.Depth depth = cinemaDock ? Wallpapers.depth(this, id, bm) : null;
+            U.MAIN.post(() -> {
+                if (!ambient || turn != ambientTurn || wall == null) return;
+                wall.setDepth(bm, depth);
+                then.run();
+            });
+        });
+    }
+
+    /** A small shield in the corner while a VPN is on. */
+    private Icon vpnBadge;
+    private boolean vpnOn;
+    private android.net.ConnectivityManager.NetworkCallback vpnWatch;
+
+    private void watchVpn(boolean on) {
+        android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        try {
+            if (vpnWatch != null) cm.unregisterNetworkCallback(vpnWatch);
+            vpnWatch = null;
+            vpnOn = false;
+            if (!on) return;
+            vpnWatch = new android.net.ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(android.net.Network n) { set(true); }
+                @Override public void onLost(android.net.Network n) { set(false); }
+                private void set(boolean up) {
+                    U.MAIN.post(() -> {
+                        if (vpnWatch != this) return;
+                        vpnOn = up;
+                        syncSuppa(true);
+                    });
+                }
+            };
+            cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_VPN)
+                    .removeCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), vpnWatch);
+        } catch (Throwable t) {
+            vpnWatch = null; // no badge, nothing else depends on it
+        }
+        syncSuppa(false);
+    }
+
+    /** The app in focus on SuppA's dock: its tile becomes a white pill with its name. */
+    private void pillFocus(final FrameLayout wrap, final TextView name, final boolean has) {
+        final int small = V.dp(44), wide = has ? small + V.dp(6) + Math.round(name.getPaint().measureText(name.getText().toString())) + V.dp(16) : small;
+        wrap.setBackground(has ? V.shape(0xFFFFFFFF, 13, 0) : null);
+        name.animate().alpha(has ? 1f : 0f).setDuration(has ? focusMs() : 60).start();
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(wrap.getLayoutParams().width, wide);
+        a.setDuration(reducedMotion ? 0 : 200);
+        a.setInterpolator(new DecelerateInterpolator(1.6f));
+        a.addUpdateListener(x -> {
+            if (wrap.hasFocus() != has) return; // focus moved on meanwhile: the newer one sets the width
+            wrap.getLayoutParams().width = (Integer) x.getAnimatedValue();
+            wrap.requestLayout();
+        });
+        a.start();
     }
 
     /** A tile of one of your own apps on the dock: not Live TV's, not All apps'. */
@@ -6796,7 +6936,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(0f).setDuration(900).start(); }
         if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(0f).setDuration(900).start(); }
         fadeFor(wall != null ? wall.current() : null, 900); // the picture already up gets its fade too, as Ambient comes in
-        if (ambientOverlay != null && prefs.getBoolean(U.P_AMBIENT_CLOCK, true)) {
+        if (suppa() && wall != null && wall.clockUp()) {
+            wall.setClockLevel(prefs.getBoolean(U.P_AMBIENT_CLOCK, true) ? 0.72f : 0f, 900); // dimmer while nobody is choosing
+        } else if (ambientOverlay != null && prefs.getBoolean(U.P_AMBIENT_CLOCK, true)) {
             updateClock();
             ambientOverlay.setVisibility(View.VISIBLE);
             ambientOverlay.animate().cancel();
@@ -6904,7 +7046,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         openDetails(cwMatch != null ? cwMatch : it);
     }
 
-    /** OK in the TV's screensaver (Vesper's Ambient) over Home: the title it showed opens here, once Home is back. */
+    /** OK in the TV's screensaver (SuppA's Ambient) over Home: the title it showed opens here, once Home is back. */
     private final Runnable ambientPick = () -> {
         if (!resumed || !hasWindowFocus() || isFinishing() || isDestroyed()) return; // not back yet: the focus tells
         Nuvio.Item it = AmbientDream.PICK.take(SystemClock.uptimeMillis());
@@ -6951,16 +7093,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (wallpaperMode()) {
                 // Art-Frame with your own pictures: the next wallpaper, no film credit
                 if (wallpapers.size() > 1) {
-                    final String id = Wallpapers.next(wallpapers, wpShownId, wpRandom);
+                    final String id = Wallpapers.next(wallpapers, wpShownId, prefs.getBoolean(Wallpapers.P_SHUFFLE, true) ? wpRandom : null);
                     final int token = ambientArtToken;
                     Img.load(HomeActivity.this, Wallpapers.uri(HomeActivity.this, id), WALL_W, Img.Lane.HERO, HomeActivity.this, null, bm -> {
                         if (!ambient || token != ambientArtToken || turn != ambientTurn || bm == null || wall == null || !wallpaperMode()) return;
-                        showOnWall(bm, AMBIENT_FADE_MS, null, () -> {
+                        withDepth(id, bm, turn, () -> showOnWall(bm, AMBIENT_FADE_MS, null, () -> {
                             wpShownId = id;
                             wpShownAt = System.currentTimeMillis();
                             wpActive = true;
                             ambientArtShown = true;
-                        }, turn);
+                        }, turn));
                     });
                 }
                 U.MAIN.postDelayed(this, AMBIENT_ART_MS);
@@ -7035,7 +7177,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ambient = false;
         stopAmbientArt();
         // Ambient stopped the small live channel behind Live TV (enterAmbient): it comes back while Live TV still has the
-        // highlight (1.9.0). startLivePreview checks the rest: Home in front, Vesper's own guide, something on now.
+        // highlight (1.9.0). startLivePreview checks the rest: Home in front, SuppA's own guide, something on now.
         if (liveFocusView != null && liveFocusView.hasFocus() && liveHeroUp()) queueLivePreview();
         spotArm(true); // Home is back: a fresh countdown, so the film doesn't change the moment you wake it (1.9.0)
         ambientFadeSeq++; // a measure still on its way is dropped
@@ -7064,6 +7206,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         shade.animate().alpha(shadeLevel).setDuration(d).start();
         if (heroScrim != null) heroScrim.animate().alpha(heroScrimAlpha()).setDuration(d).start();
         if (topScrim != null) topScrim.animate().alpha(tone.top).setDuration(d).start();
+        syncSuppa(animate);
         if (getCurrentFocus() == null) focusDefault();
     }
 
@@ -7072,10 +7215,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void updateClock() {
         if (clock == null) return;
         Date now = new Date();
-        String tm = prefs.getBoolean(U.P_CLOCK_24H, true)
+        String tm = prefs.getBoolean(U.P_CLOCK_24H, false)
                 ? DateFormat.format("HH:mm", now).toString()
-                : DateFormat.getTimeFormat(this).format(now);
+                : DateFormat.format("h:mm a", now).toString();
         clock.setText(tm);
+        if (wall != null) {
+            boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);
+            wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString());
+        }
         if (ambientClock != null) {
             ambientClock.setText(tm);
             ambientDate.setText(DateFormat.format(Tr.datePattern(Locale.getDefault(), "EEEE, d MMMM", "EEEEdMMMM"), now));
@@ -7096,6 +7243,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(pkgRx, pf);
+        watchVpn(true);
         // Nuvio writes its rows a few seconds after you press Home; without this they'd only show on the next visit.
         try {
             tvObserver = new android.database.ContentObserver(U.MAIN) {
@@ -7116,6 +7264,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         receiversOn = false;
         try { unregisterReceiver(timeRx); } catch (Throwable ignored) {}
         try { unregisterReceiver(pkgRx); } catch (Throwable ignored) {}
+        watchVpn(false);
         U.MAIN.removeCallbacks(observedNuvio);
         try { if (tvObserver != null) getContentResolver().unregisterContentObserver(tvObserver); } catch (Throwable ignored) {}
         tvObserver = null;
@@ -7257,7 +7406,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /**
      * What Home hands back while it's out of sight, apart so the host tests can run it. Android says a Home is out
      * of sight with onTrimMemory(UI_HIDDEN), and that it's short of memory with BACKGROUND, only while the
-     * Home-button helper is off. With the helper on, Android keeps Vesper in the foreground: it never says
+     * Home-button helper is off. With the helper on, Android keeps SuppA in the foreground: it never says
      * UI_HIDDEN or BACKGROUND, and says RUNNING_LOW or RUNNING_CRITICAL instead, so Home also counts its own
      * screens (see Screens).
      */
@@ -7267,17 +7416,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         /** Nothing, half the picture cache, all of the cache, or the cache plus the backdrop and card pictures. */
         static final int KEEP = 0, TRIM_HALF = 1, CACHE = 2, ALL = 3;
 
-        /** How long none of Vesper's screens is on the TV before Home hands pictures back. */
+        /** How long none of SuppA's screens is on the TV before Home hands pictures back. */
         static final long HIDDEN_MS = 3000;
 
-        /** None of Vesper's screens on the TV for HIDDEN_MS: the cache goes; a low-RAM TV also lets go of the rest. */
+        /** None of SuppA's screens on the TV for HIDDEN_MS: the cache goes; a low-RAM TV also lets go of the rest. */
         static int whenHidden(boolean lowRam) {
             return lowRam ? ALL : CACHE;
         }
 
         /**
          * Android's memory signal {@code level}. {@code homeShown}: Home is on the TV. {@code screens}: how many of
-         * Vesper's screens are on the TV (Home included).
+         * SuppA's screens are on the TV (Home included).
          */
         static int onTrim(int level, boolean homeShown, int screens, boolean lowRam) {
             if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {

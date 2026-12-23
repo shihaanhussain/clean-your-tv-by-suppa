@@ -27,16 +27,16 @@ import java.util.List;
 
 /**
  * Ambient as the TV's own screensaver (1.7.0): Android starts it when the TV has been idle, whatever app was in
- * front, also on a TV where Vesper isn't the home screen. It shows what Home's Ambient shows: your own wallpapers
+ * front, also on a TV where SuppA isn't the home screen. It shows what Home's Ambient shows: your own wallpapers
  * when Home uses those, otherwise the spotlight's titles (from what Home already saved, with the TMDB key you
  * have), a new one every minute, with the clock and the title's name. With "Art-Frame backdrop rotation" off it's
- * a clock that travels over black. Any button ends it, as with the TV's own; when it started over Vesper's Home, OK
+ * a clock that travels over black. Any button ends it, as with the TV's own; when it started over SuppA's Home, OK
  * also opens the title on screen there (1.7.1).
  *
  * It follows the two Ambient switches in Home & ambient. Which screensaver the TV uses is Android's setting:
- * Settings, Home & ambient, TV screensaver hands it to Vesper and back.
+ * Settings, Home & ambient, TV screensaver hands it to SuppA and back.
  *
- * Nothing here may stop Vesper: this runs in Home's process, so every entry point is guarded, and what goes wrong
+ * Nothing here may stop SuppA: this runs in Home's process, so every entry point is guarded, and what goes wrong
  * ends the screensaver (or leaves a black screen) instead.
  */
 public class AmbientDream extends DreamService {
@@ -101,7 +101,7 @@ public class AmbientDream extends DreamService {
         wallW = Ambient.wallWidth(totalMem());
         HomeActivity.WALL_W = wallW; // Home's own rule, for when Home hasn't run in this process: Img.fitTo reads it
         Img.fitTo(U.lowRam(this), U.midRam(this));
-        clock24 = prefs.getBoolean(U.P_CLOCK_24H, true);
+        clock24 = prefs.getBoolean(U.P_CLOCK_24H, false);
         edge = V.edge(this);
 
         FrameLayout r = new FrameLayout(this);
@@ -157,7 +157,7 @@ public class AmbientDream extends DreamService {
         guarded(this::start);
     }
 
-    /** Any button ends the screensaver (Android does that); OK over Vesper's Home leaves word which title to open. */
+    /** Any button ends the screensaver (Android does that); OK over SuppA's Home leaves word which title to open. */
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         guarded(() -> {
             if (dreaming && shown != null && Ambient.opens(e.getAction(), e.getKeyCode(), e.getRepeatCount())
@@ -199,7 +199,7 @@ public class AmbientDream extends DreamService {
             final List<Nuvio.Item> list = new ArrayList<>();
             int src = Ambient.NONE;
             try {
-                ids = Wallpapers.ids(app);
+                ids = Wallpapers.on(app);
                 src = Ambient.source(true, photosMode, ids.size(), key);
                 if (src == Ambient.TITLES) {
                     // The same titles as Home's spotlight; mostly from what Home saved, the network only when that's old
@@ -362,7 +362,7 @@ public class AmbientDream extends DreamService {
     private void updateClock() {
         if (clock == null) return;
         Date now = new Date();
-        clock.setText(clock24 ? DateFormat.format("HH:mm", now).toString() : DateFormat.getTimeFormat(this).format(now));
+        clock.setText(clock24 ? DateFormat.format("HH:mm", now).toString() : DateFormat.format("h:mm a", now).toString());
         date.setText(DateFormat.format(Tr.datePattern(java.util.Locale.getDefault(), "EEEE, d MMMM", "EEEEdMMMM"), now));
     }
 
@@ -408,7 +408,7 @@ public class AmbientDream extends DreamService {
         if (wall != null) wall.pause();
     }
 
-    /** Runs {@code r}; whatever it throws ends the screensaver instead of Vesper. */
+    /** Runs {@code r}; whatever it throws ends the screensaver instead of SuppA. */
     private void guarded(Runnable r) {
         try {
             r.run();

@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Single-file JSON backup & restore for Vesper Home settings, profiles, watchlists, Live TV
+ * Single-file JSON backup & restore for SuppA settings, profiles, watchlists, Live TV
  * favourites, and custom avatar photos (exported/restored locally through Phone setup).
  * Secrets (TMDB key, NextDNS ID and API key, My playlist links, Stremio add-on links) are excluded by default
  * unless opted in.
@@ -27,7 +27,7 @@ final class Backup {
     private static final Set<String> SECRET_KEYS = new HashSet<>(Arrays.asList(
             "tmdb_key",
             "nextdns_id",
-            "nextdns_key", // a NextDNS API key the Mac install script can set; nothing in Vesper reads it
+            "nextdns_key", // a NextDNS API key the Mac install script can set; nothing in SuppA reads it
             Playlist.P_URL,
             Playlist.P_GUIDE,
             Addons.P_LIST // Stremio add-on links often hold an API key or a password in their config
@@ -42,7 +42,7 @@ final class Backup {
             Wallpapers.P_REV, // the pictures themselves aren't in a backup
             SettingsActivity.P_LAST_PAGE, // where Settings was left: this TV's, not a setting
             SettingsActivity.P_HIDE_SETUP, // this TV's own setup checklist, hidden or not (1.6.1, GitHub #5)
-            SettingsActivity.P_DREAM_BEFORE, // the screensaver this TV had before Vesper's: no other TV's business
+            SettingsActivity.P_DREAM_BEFORE, // the screensaver this TV had before SuppA's: no other TV's business
             SettingsActivity.P_DREAM_WAS_OFF // and whether it was switched off
     ));
 
@@ -79,7 +79,7 @@ final class Backup {
          * The Settings navigation position belongs to this session, even in an older or hand-edited backup. So does
          * what this TV last heard from GitHub (the update keys, "upd_"): a backup never has them, and one that does
          * (edited, or older) can't make Home offer a version GitHub didn't (Codex, RC5). So does the screensaver this TV
-         * had before Vesper's (1.7.0): it's a command for this TV's shell later.
+         * had before SuppA's (1.7.0): it's a command for this TV's shell later.
          */
         static boolean shouldRestoreKey(String key) {
             return key != null && !SettingsActivity.P_LAST_PAGE.equals(key) && !key.startsWith("upd_")
@@ -89,7 +89,7 @@ final class Backup {
 
         /**
          * This TV's own switches and records a restore leaves as they are: never in a backup, and not cleared by one.
-         * 1.6.1: the setup checklist, hidden or not. 1.7.0: the screensaver it had before Vesper's, and whether it was
+         * 1.6.1: the setup checklist, hidden or not. 1.7.0: the screensaver it had before SuppA's, and whether it was
          * off, so "give it back" still can after a restore.
          */
         static final String[] KEPT_ON_RESTORE = {SettingsActivity.P_HIDE_SETUP,
@@ -211,7 +211,7 @@ final class Backup {
 
     /**
      * As above; with secrets and a passphrase, the secrets leave the readable settings and go in a part sealed with
-     * that passphrase (see {@link Seal}). A Vesper before 1.6.0 restores such a backup without them, and keeps the
+     * that passphrase (see {@link Seal}). A SuppA before 1.6.0 restores such a backup without them, and keeps the
      * TV's own, as it does with a backup made without secrets.
      */
     static String exportJson(Context c, boolean includeSecrets, char[] passphrase) throws Exception {

@@ -22,10 +22,10 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Uninstall Vesper: Android's uninstall screen closes at once for apps targeting Android 9+ without it -->
+    <!-- Uninstall SuppA: Android's uninstall screen closes at once for apps targeting Android 9+ without it -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Bedtime and the sleep timer on time on Android 12 and 13 (GitHub #8): Alarms & reminders, which those give when
-         asked. Android 14 and newer keep it off unless you allow it by hand, so Vesper doesn't ask there (see Sleep.exact). -->
+         asked. Android 14 and newer keep it off unless you allow it by hand, so SuppA doesn't ask there (see Sleep.exact). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="33" />
 
     <queries>
@@ -63,7 +63,7 @@
 
     <application
         android:name=".App"
-        android:label="Vesper Home"
+        android:label="SuppA"
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false"
@@ -111,6 +111,11 @@
             </intent-filter>
         </receiver>
 
+        <activity
+            android:name=".PicturesActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
         <receiver
             android:name=".ConfigReceiver"
             android:exported="true"
@@ -130,7 +135,7 @@
         </service>
 
         <!-- The song that's playing, for the pill at the top of Home (1.9.0). Only Android can bind it, and only once
-             notification access is on for Vesper; it reads no notifications, it lets Home see the music's controls. -->
+             notification access is on for SuppA; it reads no notifications, it lets Home see the music's controls. -->
         <service
             android:name=".NowPlayingListener"
             android:exported="true"
@@ -144,7 +149,7 @@
         <service
             android:name=".AmbientDream"
             android:exported="true"
-            android:label="Vesper Ambient"
+            android:label="SuppA Ambient"
             android:icon="@drawable/icon"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
@@ -173,7 +178,7 @@
             android:name=".GuideActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:taskAffinity="com.vesper.home.guide"
+            android:taskAffinity="tv.suppa.home.guide"
             android:label="Live TV"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode">
@@ -190,14 +195,14 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:label="Vesper Home settings"
+            android:label="SuppA settings"
             android:theme="@style/Settings"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode" />
         <provider
             android:name=".ApkProvider"
-            android:authorities="com.vesper.home.apk"
+            android:authorities="tv.suppa.home.apk"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

@@ -1824,7 +1824,7 @@ public class GuideActivity extends Activity {
             grid.invalidate();
         });
         menuItem("\u25b6  " + Tr.s(R.string.gd_watch_full), () -> watch(c));
-        // the Nuvio link and languages are the free channels' (Vesper's own Live TV add-on)
+        // the Nuvio link and languages are the free channels' (SuppA's own Live TV add-on)
         boolean free = !Playlist.CC.equals(c.cc) && !Addons.isTvCc(c.cc);
         if (free) menuItem("\u25c6  " + Tr.s(R.string.open_in, "Nuvio"), () -> openInNuvio(c));
         menuItem("\u2630  " + Tr.s(R.string.gd_category), () -> { focusChips(); openDrop(chipCat); });
@@ -1984,7 +1984,7 @@ public class GuideActivity extends Activity {
 
     /**
      * A variant whose CODECS name only sound (mp4a, ac-3…): no picture. Only codecs known to be sound make it so: no
-     * CODECS, or one Vesper doesn't know (vp08, a picture codec newer than this list), counts as a picture. Subtitles
+     * CODECS, or one SuppA doesn't know (vp08, a picture codec newer than this list), counts as a picture. Subtitles
      * say nothing either way.
      */
     static boolean soundOnly(String codecs) {
@@ -2090,7 +2090,7 @@ public class GuideActivity extends Activity {
     private static final LinkMemory LINKS = new LinkMemory();
 
     /**
-     * What tuning learned about each channel's links while Vesper runs: the link that last showed a picture is tried
+     * What tuning learned about each channel's links while SuppA runs: the link that last showed a picture is tried
      * first next time, and one that failed in the last {@link #FAILED_MS} is tried last (the one that failed longest
      * ago first), so a channel doesn't start on a dead link on every visit. A link is known by a hash of it without
      * its query (an add-on's links carry tokens that change with every fetch), so no link, and no playlist login in
@@ -2385,7 +2385,7 @@ public class GuideActivity extends Activity {
 
     private boolean sameDay(long a, long b) { return DAY.format(a * 1000).equals(DAY.format(b * 1000)); }
     private String fmt(long ts) {
-        boolean h24 = prefs == null || prefs.getBoolean(U.P_CLOCK_24H, true);
+        boolean h24 = prefs != null && prefs.getBoolean(U.P_CLOCK_24H, false);
         return (h24 ? HM24 : HM12).format(ts * 1000);
     }
 

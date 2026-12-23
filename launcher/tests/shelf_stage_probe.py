@@ -265,6 +265,7 @@ public class HomeActivity {
     boolean started = true, resumed = true, windowFocus = true, settingsOver, okHeld;
     long movedAt, backAt; // when the highlight last moved, when Home last came back
     boolean hasWindowFocus() { return windowFocus; }
+    void syncSuppa(boolean animate) {} // what is seen at rest: nothing the keys depend on
     void showTrend(int i) { // as showTrend(i, true): the title, then the countdown as Home's rule says
         if (i != trendIdx) turned();
         trendIdx = i;

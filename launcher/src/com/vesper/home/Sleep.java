@@ -109,8 +109,8 @@ final class Sleep {
 
     static String clock(Context c, long ms) {
         Date d = new Date(ms);
-        return U.prefs(c).getBoolean(U.P_CLOCK_24H, true) ? DateFormat.format("HH:mm", d).toString()
-                : DateFormat.getTimeFormat(c).format(d);
+        return U.prefs(c).getBoolean(U.P_CLOCK_24H, false) ? DateFormat.format("HH:mm", d).toString()
+                : DateFormat.format("h:mm a", d).toString();
     }
 
     /** A timer for {@code minutes} from now, with its length and end as the label. */
@@ -165,7 +165,7 @@ final class Sleep {
 
     /**
      * Gets Bedtime ready: within the hour before it, the timer itself; earlier, a look again then. Called whenever
-     * Vesper comes up (a restart drops alarms, and Home is there right after one) and when a timer is over. The look
+     * SuppA comes up (a restart drops alarms, and Home is there right after one) and when a timer is over. The look
      * wakes nothing and may be minutes late.
      */
     static void arm(Context c) {
@@ -220,7 +220,7 @@ final class Sleep {
         return pm == null || pm.isInteractive();
     }
 
-    /** Whether this TV can be put to sleep from Vesper; the quick menu leaves out what can't work. */
+    /** Whether this TV can be put to sleep from SuppA; the quick menu leaves out what can't work. */
     static boolean possible(Context c) {
         return possible(HomeButtonService.canTurnOff(), Settings.Global.getInt(c.getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1,
                 SettingsActivity.isFireTv(Build.MANUFACTURER, c.getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")));
@@ -278,9 +278,9 @@ final class Sleep {
     /**
      * An alarm at {@code at}, on time. Android 12 and later give an app that only with Alarms & reminders; without, a
      * timer could go off late by three quarters of its length (42 s became 74 in the emulator, 16 Dec; 30 minutes could
-     * become 52). Android 12 and 13 give it when asked, and Vesper asks there (1.8.2, GitHub #8), unless you switch it
+     * become 52). Android 12 and 13 give it when asked, and SuppA asks there (1.8.2, GitHub #8), unless you switch it
      * off. Android 14 and later keep it off unless you allow it by hand; a listener is still on time there, as long as
-     * Vesper runs, and behind it, for when it doesn't, an alarm asked for within ten minutes, which Android can still
+     * SuppA runs, and behind it, for when it doesn't, an alarm asked for within ten minutes, which Android can still
      * put off. Android 12 and 13 without Alarms & reminders refuse the listener too (1.8.0 crashed there): then that
      * alarm alone, about ten minutes late, or more while the TV saves power. {@code clock}: what {@code at} counts, the
      * TV's clock or the time that passes.

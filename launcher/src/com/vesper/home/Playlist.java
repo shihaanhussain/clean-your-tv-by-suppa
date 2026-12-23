@@ -33,7 +33,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * "My playlist": your own M3U/M3U8 list (and optionally an XMLTV guide) as one more source in the Live TV
- * guide. Vesper ships no lists. Playlist links usually hold the provider's username and password, so they are
+ * guide. SuppA ships no lists. Playlist links usually hold the provider's username and password, so they are
  * kept only in this app's private storage on the TV, never logged, and never shown again after saving.
  */
 final class Playlist {

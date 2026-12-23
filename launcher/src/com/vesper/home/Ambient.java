@@ -8,7 +8,7 @@ import java.util.Random;
 
 /**
  * The rules of Ambient as the TV's own screensaver (1.7.0): what {@link AmbientDream} shows and how Settings hands
- * the TV's screensaver setting to Vesper and back. Plain Java, no Android, so the host checks run all of it.
+ * the TV's screensaver setting to SuppA and back. Plain Java, no Android, so the host checks run all of it.
  */
 final class Ambient {
     private Ambient() {}
@@ -19,7 +19,7 @@ final class Ambient {
     static final String SETTING = "screensaver_components", SETTING_ON = "screensaver_enabled";
     private static final String DREAM = "AmbientDream";
 
-    /** Vesper's screensaver as Android writes a component: "com.vesper.home/.AmbientDream". */
+    /** SuppA's screensaver as Android writes a component: "com.vesper.home/.AmbientDream". */
     static String component(String pkg) {
         return pkg + "/." + DREAM;
     }
@@ -31,7 +31,7 @@ final class Ambient {
         return f.isEmpty() ? null : f;
     }
 
-    /** Whether the TV's screensaver is Vesper's (written short, or with the full class name). */
+    /** Whether the TV's screensaver is SuppA's (written short, or with the full class name). */
     static boolean isOurs(String setting, String pkg) {
         String f = first(setting);
         return f != null && pkg != null && (f.equals(pkg + "/." + DREAM) || f.equals(pkg + "/" + pkg + "." + DREAM));
@@ -44,15 +44,15 @@ final class Ambient {
     }
 
     /**
-     * What to remember before Vesper takes over, so it can be put back: the TV's own choice, or "" when there's
-     * nothing to keep (it's Vesper's already, it's unset, or it isn't a plain list of components).
+     * What to remember before SuppA takes over, so it can be put back: the TV's own choice, or "" when there's
+     * nothing to keep (it's SuppA's already, it's unset, or it isn't a plain list of components).
      */
     static String toRemember(String current, String pkg) {
         return validSetting(current) && !isOurs(current, pkg) ? current : "";
     }
 
     /**
-     * The shell command that makes Vesper's Ambient the TV's screensaver and makes sure one runs at all (only once
+     * The shell command that makes SuppA's Ambient the TV's screensaver and makes sure one runs at all (only once
      * the first part worked). Names go to the shell in single quotes: a component may hold a $ (an inner class),
      * which the shell would otherwise read as a variable, and {@link #validSetting} lets no quote in.
      */
@@ -197,7 +197,7 @@ final class Ambient {
 
     /**
      * The remote's music buttons (1.9.0): in Home's Ambient they go on to the music app, press and release, and Ambient
-     * stays, as on Home itself, where nothing of Vesper's reads them. The TV's own screensaver still ends on any button.
+     * stays, as on Home itself, where nothing of SuppA's reads them. The TV's own screensaver still ends on any button.
      */
     static boolean music(int keyCode) {
         switch (keyCode) {
@@ -235,7 +235,7 @@ final class Ambient {
     static final long LEFT_MS = 5_000;
 
     /**
-     * Whether the screensaver started over Vesper's Home. Android may keep Home in front behind it or pause it as it
+     * Whether the screensaver started over SuppA's Home. Android may keep Home in front behind it or pause it as it
      * starts. Over any other app, OK only wakes the TV, as with any screensaver.
      */
     static boolean overHome(boolean homeInFront, long homeLeftAt, long startedAt) {

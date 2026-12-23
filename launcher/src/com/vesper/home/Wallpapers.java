@@ -33,10 +33,16 @@ final class Wallpapers {
     /** Goes up when a wallpaper is added or removed, so Home picks the change up. TV-wide, not backed up. */
     static final String P_REV = "wp_rev";
 
-    static final int MAX = 20;
+    static final int MAX = 60;
     static final int W = 1920, H = 1080;
-    /** A new wallpaper after this long on Home. */
-    static final long ROTATE_MS = 30 * 60_000L;
+    /** SuppA: minutes between pictures, in any order or one after the other, and the pictures that are off. TV-wide. */
+    static final String P_EVERY = "wp_every", P_SHUFFLE = "wp_shuffle", P_OFF = "wp_off";
+    static final int[] EVERY = {1, 5, 10, 30, 60};
+    static final int EVERY_DEFAULT = 10;
+
+    static long rotateMs(android.content.SharedPreferences p) {
+        return Math.max(1, p.getInt(P_EVERY, EVERY_DEFAULT)) * 60_000L;
+    }
 
     private static final Object LOCK = new Object();
     private static final SecureRandom RNG = new SecureRandom();
@@ -116,6 +122,100 @@ final class Wallpapers {
 
     static int count(Context c) {
         return ids(c).size();
+    }
+
+    static java.util.Set<String> off(Context c) {
+        return new java.util.HashSet<>(U.prefs(c).getStringSet(P_OFF, Collections.<String>emptySet()));
+    }
+
+    static void setOff(Context c, String id, boolean off) {
+        java.util.Set<String> s = off(c);
+        if (off) s.add(id); else s.remove(id);
+        s.retainAll(ids(c));
+        U.prefs(c).edit().putStringSet(P_OFF, s).apply();
+        bump(c);
+    }
+
+    /** The pictures that take turns on Home: every one that isn't off. */
+    static List<String> on(Context c) { return without(ids(c), off(c)); }
+
+    static List<String> without(List<String> ids, java.util.Set<String> off) {
+        List<String> out = new ArrayList<>(ids);
+        out.removeAll(off);
+        return out;
+    }
+
+    /** Below this average brightness (0 to 1) a picture makes the screen hard to read: Pictures says so. */
+    static final float TOO_DARK = 0.24f;
+
+    static float luma(Bitmap b, Rect part) {
+        Bitmap s = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888);
+        new Canvas(s).drawBitmap(b, part, new Rect(0, 0, 32, 18), new Paint(Paint.FILTER_BITMAP_FLAG));
+        int[] px = new int[32 * 18];
+        s.getPixels(px, 0, 32, 0, 0, 32, 18);
+        s.recycle();
+        double sum = 0;
+        for (int p : px) sum += 0.299 * (p >> 16 & 255) + 0.587 * (p >> 8 & 255) + 0.114 * (p & 255);
+        return (float) (sum / px.length / 255);
+    }
+
+    private static File cutFile(Context c, String id) { return new File(dir(c), id + ".cut.png"); }
+    private static File clockFile(Context c, String id) { return new File(dir(c), id + ".clock"); }
+
+    /** Where the time goes on this picture and what stands in front of it. Never on the main thread: it reads files. */
+    static DepthImage.Depth depth(Context c, String id, Bitmap picture) {
+        try {
+            DepthImage.Spec spec = null;
+            File cf = clockFile(c, id);
+            if (cf.length() > 0 && cf.length() < 200) {
+                spec = DepthImage.Spec.parse(new String(java.nio.file.Files.readAllBytes(cf.toPath()), java.nio.charset.StandardCharsets.US_ASCII));
+            }
+            Bitmap cut = spec == null || !cutFile(c, id).exists() ? null : BitmapFactory.decodeFile(cutFile(c, id).getPath());
+            if (spec == null) spec = DepthImage.Spec.PLAIN;
+            int color = spec.color;
+            if (color == 0) {
+                float k = picture.getWidth() / 1920f;
+                float right = spec.x2 < 0 ? spec.x1 + spec.size * 2.7f : spec.x2 + spec.size * 1.25f;
+                Rect r = new Rect(Math.round(spec.x1 * k), Math.round((spec.y - spec.size * 0.74f) * k), Math.round(right * k), Math.round(spec.y * k));
+                if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
+                color = DepthImage.inkFor(luma(picture, r));
+            }
+            return new DepthImage.Depth(spec, cut, color);
+        } catch (Throwable t) {
+            return null; // the small clock at the top shows instead
+        }
+    }
+
+    /**
+     * Takes in the pictures put in this app's own folder over adb: name.jpg, with name.cut.png and name.clock beside it
+     * where there are any. What was taken in is removed from there. Returns how many.
+     */
+    static int importFolder(Context c) {
+        File from = c.getExternalFilesDir("pictures");
+        File[] fs = from == null ? null : from.listFiles((d, n) -> n.endsWith(".jpg"));
+        if (fs == null) return 0;
+        Arrays.sort(fs);
+        int n = 0;
+        for (File f : fs) {
+            String stem = f.getPath().substring(0, f.getPath().length() - 4);
+            try {
+                String id = save(c, java.nio.file.Files.readAllBytes(f.toPath()));
+                n++;
+                File cut = new File(stem + ".cut.png"), clock = new File(stem + ".clock");
+                if (cut.exists()) java.nio.file.Files.copy(cut.toPath(), cutFile(c, id).toPath());
+                if (clock.exists()) java.nio.file.Files.copy(clock.toPath(), clockFile(c, id).toPath());
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+                //noinspection ResultOfMethodCallIgnored
+                cut.delete();
+                //noinspection ResultOfMethodCallIgnored
+                clock.delete();
+            } catch (Throwable t) {
+                android.util.Log.w("SuppA", "not taken in: " + f.getName() + " " + t);
+            }
+        }
+        bump(c); // the cut-outs came after their pictures
+        return n;
     }
 
     /** For {@link Img}: read straight from the file, never copied into the picture cache. */
@@ -208,7 +308,13 @@ final class Wallpapers {
         File f = file(c, id);
         if (f == null || !f.exists()) return false;
         boolean ok;
-        synchronized (LOCK) { ok = f.delete(); }
+        synchronized (LOCK) {
+            ok = f.delete();
+            //noinspection ResultOfMethodCallIgnored
+            cutFile(c, id).delete();
+            //noinspection ResultOfMethodCallIgnored
+            clockFile(c, id).delete();
+        }
         if (ok) bump(c);
         return ok;
     }
@@ -232,6 +338,7 @@ final class Wallpapers {
     /** The next wallpaper to show: a random one other than {@code current} (when there are two or more). */
     static String next(List<String> ids, String current, java.util.Random rnd) {
         if (ids == null || ids.isEmpty()) return null;
+        if (rnd == null) return ids.get((ids.indexOf(current) + 1) % ids.size()); // one after the other
         if (ids.size() == 1) return ids.get(0);
         List<String> pick = new ArrayList<>(ids);
         pick.remove(current);

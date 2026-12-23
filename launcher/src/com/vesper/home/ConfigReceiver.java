@@ -27,6 +27,26 @@ public class ConfigReceiver extends BroadcastReceiver {
             Updater.fromAdb(context, notice);
             return;
         }
+        if ("import".equals(intent.getStringExtra("pictures"))) { // SuppA: the pictures put in its folder over adb
+            final Context app = context.getApplicationContext();
+            final PendingResult done = goAsync();
+            U.IO.execute(() -> {
+                try {
+                    SharedPreferences.Editor e = U.prefs(app).edit().putString(Wallpapers.P_MODE, Wallpapers.MODE_PHOTOS);
+                    if (!U.prefs(app).contains(U.P_AMBIENT_MIN)) e.putInt(U.P_AMBIENT_MIN, 3); // kind to an OLED, until you choose
+                    e.apply();
+                    Log.i(TAG, "pictures taken in: " + Wallpapers.importFolder(app));
+                } finally {
+                    if (done != null) done.finish();
+                }
+            });
+            return;
+        }
+        String show = intent.getStringExtra("picture"); // SuppA: put one of the pictures up now, 1 being the first in Pictures
+        if (show != null) {
+            if (show.matches("\\d{1,2}")) HomeActivity.showPicture(Integer.parseInt(show));
+            return;
+        }
         SharedPreferences.Editor ed = U.prefs(context).edit();
         boolean changed = false;
 

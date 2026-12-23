@@ -9,7 +9,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lightweight personal Watchlist persisted in Vesper preferences (triggers live Home shelf refresh). */
+/** Lightweight personal Watchlist persisted in SuppA preferences (triggers live Home shelf refresh). */
 final class Watchlist {
     static final String PREF_KEY = "watchlist_v1";
 

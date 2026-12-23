@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * Remote buttons with a job of their own (1.7.0): a spare button on the remote opens an app, All apps, Live TV,
- * Vesper's settings or Home, or does nothing. The Home-button service sees the press first and acts on it; Settings
+ * SuppA's settings or Home, or does nothing. The Home-button service sees the press first and acts on it; Settings
  * edits the list. Plain Java, no Android, so the host checks run all of it.
  *
  * The buttons the TV can't be used without (Home, Back, the arrows, OK, volume, power) can never get a job here: a
@@ -254,7 +254,7 @@ final class Remap {
             case ALL_APPS: return Tr.s(R.string.remote_job_all_apps);
             case GUIDE: return Tr.s(R.string.remote_job_live_tv);
             case SETTINGS: return Tr.s(R.string.remote_job_settings);
-            case HOME: return "Vesper Home"; // a name
+            case HOME: return "SuppA"; // a name
             default: return Tr.s(R.string.remote_job_nothing);
         }
     }

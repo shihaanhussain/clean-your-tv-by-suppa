@@ -1,10 +1,10 @@
 """Runs the song at the top (NowPlaying.java, as it is in the app) against a pretend Android (1.9.0, Codex's recheck).
 
 Android's media sessions, notification access and pictures are small stand-ins: a music app's details and cover come as a
-fresh copy each time Vesper asks (as from another app), and the small cover is made on a worker that runs only when the
+fresh copy each time SuppA asks (as from another app), and the small cover is made on a worker that runs only when the
 probe says so, so a second change can come while the first cover is still being made.
 What it can't tell: how quickly a real TV's music apps answer, and what a real Android 14 does when the access is taken
-back and given again quickly (here: it lets go of Vesper's listener at once and says so later, as Codex read in Android).
+back and given again quickly (here: it lets go of SuppA's listener at once and says so later, as Codex read in Android).
 """
 from pathlib import Path
 import os
@@ -79,7 +79,7 @@ public class MediaMetadata {
     public final Map<String, Object> m = new HashMap<>();
     public CharSequence getText(String k) { Object o = m.get(k); return o instanceof CharSequence ? (CharSequence) o : null; }
     public android.graphics.Bitmap getBitmap(String k) { Object o = m.get(k); return o instanceof android.graphics.Bitmap ? (android.graphics.Bitmap) o : null; }
-    /** As it reaches Vesper from the music app: a copy, its picture a new one too. */
+    /** As it reaches SuppA from the music app: a copy, its picture a new one too. */
     public MediaMetadata copy() {
         MediaMetadata c = new MediaMetadata();
         for (Map.Entry<String, Object> e : m.entrySet()) {
@@ -225,7 +225,7 @@ public class Probe {
         return f.get(o);
     }
 
-    /** The music apps' big pictures Vesper still holds. */
+    /** The music apps' big pictures SuppA still holds. */
     static int bigPictures() throws Exception {
         int n = 0;
         for (Object w : watched()) if (field(w, "art") != null) n++;
@@ -301,7 +301,7 @@ public class Probe {
         covers();
         truth(shownCover != null, "and it's back");
 
-        // 6. The access taken back and given again quickly: Android let go of Vesper's listener at once and says so later
+        // 6. The access taken back and given again quickly: Android let go of SuppA's listener at once and says so later
         fresh();
         music = session("music.app", "Harbour Lights", PLAYING, 0, false);
         android.active.add(music);
@@ -311,7 +311,7 @@ public class Probe {
         final MediaSessionManager.OnActiveSessionsChangedListener l = android.listeners.get(0);
         access.granted = false;
         android.listeners.clear(); // taken back: Android drops the listener at once...
-        access.granted = true; // ...given back before Android's empty list reaches Vesper
+        access.granted = true; // ...given back before Android's empty list reaches SuppA
         l.onActiveSessionsChanged(new ArrayList<>());
         truth(shown == null, "the empty list: nothing shown");
         np.start(); // Home back in front
@@ -329,7 +329,7 @@ public class Probe {
         access.granted = false;
         np.start();
         truth(shown == null && android.listeners.isEmpty() && watched().isEmpty(), "taken back: stopped, and every session let go of");
-        for (MediaController s : Arrays.asList(music, next)) truth(s.callbacks.isEmpty(), "no session still told about Vesper: " + s.pkg);
+        for (MediaController s : Arrays.asList(music, next)) truth(s.callbacks.isEmpty(), "no session still told about SuppA: " + s.pkg);
 
         // 8. The music app moves on to its next song and says it plays before it says which (Codex's second recheck):
         //    the cover read then is the next song's, so its words come from that same read, never the last song's

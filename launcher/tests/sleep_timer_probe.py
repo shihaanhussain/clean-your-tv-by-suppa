@@ -2,7 +2,7 @@
 
 Android's alarms, settings and messages are small stand-ins that keep to Android's rules: an alarm goes off at its time,
 a signal that's already on its way isn't taken back by a new timer, and Android 12 and later refuse exact alarms without
-Alarms & reminders. Vesper's manifest asks for that on Android 12 and 13, which give it unless you switch it off; switched
+Alarms & reminders. SuppA's manifest asks for that on Android 12 and 13, which give it unless you switch it off; switched
 off, those also refuse the on-time listener that 14 lets through (GitHub #8, 1.8.0 crashed there).
 What it can't tell: how late a real TV is, and whether its screen goes off.
 """
@@ -25,9 +25,9 @@ public class AlarmManager {
     public interface OnAlarmListener { void onAlarm(); }
     /** The Android version it acts as: 11 refuses nothing, 12 and 13 every exact alarm without Alarms & reminders, 14 all but a listener. */
     public static int android = 11;
-    /** The newest Android Vesper's manifest asks for Alarms & reminders on (0: none). */
+    /** The newest Android SuppA's manifest asks for Alarms & reminders on (0: none). */
     public static final int ASKS_UP_TO = @@ASKS@@;
-    /** Alarms & reminders: Android 12 and 13 give it when Vesper asks, unless you switch it off; 14 keeps it off. */
+    /** Alarms & reminders: Android 12 and 13 give it when SuppA asks, unless you switch it off; 14 keeps it off. */
     public static boolean alarmsAndReminders;
     /** How long after the start of its window an alarm within a window comes (Android may take up to its whole length). */
     public static long windowDelay;
@@ -193,10 +193,10 @@ public class Probe {
     }
     static void run(long until) { run(until, false); }
     static void broadcast(String action) { c.sent.add(action); arrive(); }
-    /** Android stops Vesper (behind another app, short of memory): its listeners go with it, its other alarms stay. */
+    /** Android stops SuppA (behind another app, short of memory): its listeners go with it, its other alarms stay. */
     static void vesperStops() { c.alarms.all.removeIf(o -> o.l != null); }
 
-    /** As Vesper comes, or with Alarms & reminders switched off in the TV's settings. */
+    /** As SuppA comes, or with Alarms & reminders switched off in the TV's settings. */
     static boolean shipped;
     static void android(int v, boolean asShipped) {
         AlarmManager.android = v;
@@ -303,7 +303,7 @@ public class Probe {
             long stop = Now.up() + 80 * MIN;
             putRight(Now.ms + min * MIN);
             is(80 * MIN, Sleep.at(c) - Now.ms, "the clock moves " + min + " minutes: eighty minutes left all the same");
-            is(Sleep.clock(c, Now.ms + 80 * MIN), Sleep.label(c).substring(Sleep.label(c).length() - 5), "and the end it shows is right");
+            is(true, Sleep.label(c).endsWith(Sleep.clock(c, Now.ms + 80 * MIN)), "and the end it shows is right"); // 5 letters or, on a 12-hour clock, more
             run(Now.ms + 79 * MIN + 30_000L);
             is(1, android.widget.Toast.shown, "the notice comes a minute before the real end");
             is("[]", offs.toString(), "not off early");
@@ -327,7 +327,7 @@ public class Probe {
         run(at(16, 23, 0));
         is("[16 22:00]", offs.toString(), "on the new clock");
 
-        // set by an older version of Vesper, which didn't note the uptime
+        // set by an older version of SuppA, which didn't note the uptime
         evening(16, 20, 0);
         Sleep.start(c, 30);
         c.prefs.edit().remove(Sleep.P_END).putString(Sleep.P_LABEL, "30 min \u00b7 20:30").apply();
@@ -358,7 +358,7 @@ public class Probe {
     }
 
     /**
-     * Android 12 and 13 as Vesper comes (GitHub #8, 1.8.2): with Alarms & reminders the TV goes off on the minute, also
+     * Android 12 and 13 as SuppA comes (GitHub #8, 1.8.2): with Alarms & reminders the TV goes off on the minute, also
      * where Android brings an alarm within ten minutes at their end (the Hisense TV in #8 was ten minutes late each time).
      */
     static void onTime() {
@@ -374,7 +374,7 @@ public class Probe {
         run(at(16, 20, 0)); // the timer is set
         vesperStops();
         run(at(16, 23, 0));
-        is("[16 20:30]", offs.toString(), "also when Android has stopped Vesper before then");
+        is("[16 20:30]", offs.toString(), "also when Android has stopped SuppA before then");
 
         evening(16, 20, 0);
         AlarmManager.windowDelay = 10 * MIN;
@@ -423,7 +423,7 @@ public class Probe {
 
         evening(16, 20, 0);
         Sleep.start(c, 30);
-        c.alarms.all.clear(); // an alarm that never comes (Vesper was stopped)
+        c.alarms.all.clear(); // an alarm that never comes (SuppA was stopped)
         Now.ms = at(16, 20, 44);
         is(true, Sleep.active(c), "a timer whose alarm is gone shows for the quarter of an hour it could still come");
         Now.ms = at(16, 20, 46);
@@ -440,7 +440,7 @@ def asks_up_to():
     if not asks:
         return 0
     if asks[0][1] != "33":
-        sys.exit("FAIL: Vesper asks for Alarms & reminders up to Android 13 only (maxSdkVersion 33), not " + (asks[0][1] or "on every version"))
+        sys.exit("FAIL: SuppA asks for Alarms & reminders up to Android 13 only (maxSdkVersion 33), not " + (asks[0][1] or "on every version"))
     return 13
 
 

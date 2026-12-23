@@ -334,7 +334,7 @@ final class Nuvio {
     }
 
     /**
-     * The other apps that add titles to Continue watching now, Nuvio builds and Vesper left out: the ones "Apps that
+     * The other apps that add titles to Continue watching now, Nuvio builds and SuppA left out: the ones "Apps that
      * fill in" lists. Only Android's Continue watching list (Watch Next) counts, and only rows Home would show: an app
      * with home-screen rows alone, or only titles Home leaves out, adds nothing (Shield, 14 Dec: such apps were
      * listed). Empty when the TV's list can't be read. Off the main thread.

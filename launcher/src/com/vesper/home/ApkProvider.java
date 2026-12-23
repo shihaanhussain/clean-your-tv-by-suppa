@@ -17,7 +17,7 @@ import java.io.FileNotFoundException;
  * to Android's package installer via a content:// URI (no AndroidX FileProvider needed).
  */
 public final class ApkProvider extends ContentProvider {
-    static final String AUTHORITY = "com.vesper.home.apk";
+    static final String AUTHORITY = "tv.suppa.home.apk";
     static final String APK_NAME = "VesperHome.apk";
     static final Uri APK_URI = Uri.parse("content://" + AUTHORITY + "/" + APK_NAME);
     private static final String APK_MIME = "application/vnd.android.package-archive";

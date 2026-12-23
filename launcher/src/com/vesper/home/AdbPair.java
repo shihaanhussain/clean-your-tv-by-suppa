@@ -32,7 +32,7 @@ import javax.net.ssl.X509ExtendedKeyManager;
 import javax.net.ssl.X509ExtendedTrustManager;
 
 /**
- * Pairs Vesper with the TV it runs on (1.8.0, {@link HomeUnlock}): what "adb pair" does on a computer, with the six
+ * Pairs SuppA with the TV it runs on (1.8.0, {@link HomeUnlock}): what "adb pair" does on a computer, with the six
  * digits Android's Wireless debugging shows. After it, Android accepts the key without asking. Our own code, written
  * from how Android does it: TLS 1.3, SPAKE2 on edwards25519 as BoringSSL does it, HKDF-SHA256 and AES-128-GCM.
  * Android 12 and newer: the one part that can't be written by hand is SSLSockets.exportKeyingMaterial (API 31).
@@ -110,7 +110,7 @@ final class AdbPair {
 
     // ---------------------------------------------------------------- TLS, for pairing and for connecting after it
 
-    /** TLS 1.3 over a socket to this TV, showing a certificate with Vesper's own adb key in it. */
+    /** TLS 1.3 over a socket to this TV, showing a certificate with SuppA's own adb key in it. */
     static SSLSocket tls(Socket raw, int port, final KeyPair keys) throws Exception {
         final X509Certificate cert = certificate(keys);
         KeyManager km = new X509ExtendedKeyManager() {

@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 
 /**
  * Quiet once-a-day update checker and 1-click in-app updater (downloads VesperHome.apk from GitHub's
- * latest release, verifies ZIP magic + SHA-256 digest when published, checks that the APK is Vesper,
+ * latest release, verifies ZIP magic + SHA-256 digest when published, checks that the APK is SuppA,
  * signed with the installed app's key and a higher version, and launches Android's native package
  * installer — no Downloader app required).
  */
@@ -83,11 +83,11 @@ final class Updater {
         private Meta() {}
 
         /**
-         * A release title that is a version and nothing else: "Vesper Home v1.5.1", "v1.6.0" or "1.6.0". Anything
+         * A release title that is a version and nothing else: "SuppA v1.5.1", "v1.6.0" or "1.6.0". Anything
          * more (a test build's "-beta.1", a date, a sentence) isn't taken for a version (Codex, RC4). The whole title
          * has to match ({@link Matcher#matches()}).
          */
-        static final Pattern TITLE = Pattern.compile("(?:Vesper Home )?v?(\\d{1,3}\\.\\d{1,3}\\.\\d{1,3})");
+        static final Pattern TITLE = Pattern.compile("(?:SuppA )?v?(\\d{1,3}\\.\\d{1,3}\\.\\d{1,3})");
 
         /** The version in GitHub's release JSON: its top-level "name" (the title), else "tag_name"; "" when neither is one. */
         static String parseVersion(String json) {
@@ -318,7 +318,7 @@ final class Updater {
         }
 
         /**
-         * Why Install now downloads nothing (null: it may go on), with GitHub's version just read: this Vesper's own
+         * Why Install now downloads nothing (null: it may go on), with GitHub's version just read: this SuppA's own
          * version can't be read (then it can't tell what's newer: try again), or what GitHub has isn't newer.
          */
         static String downloadBlock(String current, String latest) {
@@ -329,7 +329,7 @@ final class Updater {
         }
 
         /**
-         * What a check that found nothing newer says: the version this Vesper is on, or that it couldn't be read (then
+         * What a check that found nothing newer says: the version this SuppA is on, or that it couldn't be read (then
          * nothing newer can be told either: try again). Never a made-up version (Codex, RC5: Settings said "v1.0").
          */
         static String upToDate(String current) {
@@ -406,7 +406,7 @@ final class Updater {
 
         static int sessionAnswer(int status) {
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) return ASK; // Android's own "update this app?"
-            // Done (Vesper is being replaced), or Cancel in that question
+            // Done (SuppA is being replaced), or Cancel in that question
             if (status == PackageInstaller.STATUS_SUCCESS || status == PackageInstaller.STATUS_FAILURE_ABORTED) return NOTHING;
             return SAY_FAILED;
         }
@@ -446,7 +446,11 @@ final class Updater {
                 .putLong(K_CHECKED_AT, System.currentTimeMillis()).apply();
     }
 
+    /** SuppA has no releases of its own yet, and the ones found here are Vesper Home's: never looked for, never installed. */
+    static final boolean ON = false;
+
     static boolean hasUpdate(Context c) {
+        if (!ON) return false;
         if (!U.prefs(c).getBoolean(U.P_AUTO_UPD_CHECK, true) && TextUtils.isEmpty(latestRelease(c))) return false;
         return Meta.isNewerVersion(currentVersion(c), latestRelease(c));
     }
@@ -481,7 +485,7 @@ final class Updater {
 
     /**
      * Home's Install now hands Settings this one-use ticket (1.6.0 RC5, Codex's review of RC4): other apps can open
-     * Vesper's Settings, and without it they could have it start a download. 0 is never a ticket.
+     * SuppA's Settings, and without it they could have it start a download. 0 is never a ticket.
      */
     private static long installTicket;
 
@@ -508,6 +512,7 @@ final class Updater {
      * Returns {@code true} if a check was started (callback will fire), or {@code false} if skipped.
      */
     static boolean check(Context c, final boolean manual, final CheckCb cb) {
+        if (!ON) return false;
         final Context app = c.getApplicationContext();
         SharedPreferences p = U.prefs(app);
         if (!manual && !p.getBoolean(U.P_AUTO_UPD_CHECK, true)) return false;
@@ -553,7 +558,7 @@ final class Updater {
 
     /** Refreshes latest release metadata, downloads the APK, verifies ZIP magic + SHA-256, and opens Android's installer. */
     static void downloadAndInstall(final Activity act, final DownloadCb cb) {
-        if (downloading || act == null) return;
+        if (!ON || downloading || act == null) return;
         final Context app = act.getApplicationContext();
         SharedPreferences p = U.prefs(app);
         final String cachedUrl = p.getString(K_APK_URL, DEFAULT_APK_URL);
@@ -589,7 +594,7 @@ final class Updater {
                         block = Meta.downloadBlock(currentVersion(app), fresh.version);
                     }
                 } catch (Throwable ignored) {} // no answer from GitHub: the release found earlier, checked as before
-                // 1.6.0: what GitHub has now isn't newer (a release taken back, or a test value), or this Vesper's own
+                // 1.6.0: what GitHub has now isn't newer (a release taken back, or a test value), or this SuppA's own
                 // version couldn't be read (RC5): nothing to install
                 if (block != null) throw new IOException(block);
                 if (!Meta.isAllowedDownloadUrl(dlUrl)) {
@@ -729,7 +734,7 @@ final class Updater {
         }
     }
 
-    /** Holds no screen: a question can stay unanswered for as long as Vesper runs. */
+    /** Holds no screen: a question can stay unanswered for as long as SuppA runs. */
     private static BroadcastReceiver sessionReceiver(PackageInstaller pi, int id) {
         return new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
@@ -764,7 +769,7 @@ final class Updater {
         i.setDataAndType(ApkProvider.APK_URI, "application/vnd.android.package-archive");
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         boolean started = Apps.start(act, i);
-        // The update stops Vesper while Settings is in front; this tells the Home button service to bring Home back.
+        // The update stops SuppA while Settings is in front; this tells the Home button service to bring Home back.
         if (started) HomeButtonService.noteSelfUpdate(act);
         return started;
     }

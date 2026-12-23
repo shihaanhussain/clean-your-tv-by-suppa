@@ -66,7 +66,7 @@ final class V {
      * The fill of a switch that's on: a colour that is clearly a colour. The accent from pale artwork comes out as a
      * pale tint or near white (see ArtColor.asAccent), and a pale switch reads as white on a TV, not as on. So: the
      * accent's colour made {@link #vivid}; for a white or grey accent the theme's; and when that's grey too (Mono)
-     * Vesper's orange.
+     * SuppA's orange.
      */
     static int switchOn(int accent, int theme) {
         if (colourful(accent)) return vivid(accent);

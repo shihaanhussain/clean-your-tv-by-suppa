@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Vesper Home in Brazilian Portuguese (Português do Brasil).
+    SuppA in Brazilian Portuguese (Português do Brasil).
     Right above each text is the English it was translated from ("en: ..."). Change only the text between the tags.
     When the English changes, the checker says so: update the text, then copy the new English into its
     "en:" comment (launcher/strings_check.py can do that for you: see the top of that file).
     A note of your own goes in a comment above the "en:" ones. Nothing goes inside a <plurals>.
     Keep %s, %d and %1$s as they are: they are filled in on screen. Write ' as \' and a line break as \n.
-    This file is built into Vesper only once the language is listed in translations/OFFERED.
+    This file is built into SuppA only once the language is listed in translations/OFFERED.
 -->
 <resources>
     <!-- en: en -->
     <string name="tr_language">pt</string>
 
-    <!-- en: Vesper Home button -->
-    <string name="a11y_label">Botão Início do Vesper</string>
+    <!-- en: SuppA button -->
+    <string name="a11y_label">Botão Início do SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open Vesper Home. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in Vesper\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in Vesper. -->
-    <string name="a11y_desc">Faz o botão Início do controle remoto abrir o Vesper Home. Ele só reage ao botão Início, a um botão de volume mantido pressionado (para o volume continuar mudando), aos botões a que você deu uma função nas configurações do Vesper e ao app que está na frente; nunca lê a tela. Quando você escolhe isso ou define um timer no Vesper, ele também abre os apps recentes ou coloca a TV em modo de espera.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
+    <string name="a11y_desc">Faz o botão Início do controle remoto abrir o SuppA. Ele só reage ao botão Início, a um botão de volume mantido pressionado (para o volume continuar mudando), aos botões a que você deu uma função nas configurações do SuppA e ao app que está na frente; nunca lê a tela. Quando você escolhe isso ou define um timer no SuppA, ele também abre os apps recentes ou coloca a TV em modo de espera.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Botões do controle remoto</string>
@@ -40,8 +40,8 @@
     <!-- en: Remote buttons need the Home button service -->
     <string name="remote_needs_service_title">Os botões do controle remoto precisam do serviço do botão Início</string>
 
-    <!-- en: Vesper sees the remote\'s buttons through its Home button service. Turn that on first. -->
-    <string name="remote_needs_service_text">O Vesper vê os botões do controle remoto pelo serviço do botão Início. Ative-o primeiro.</string>
+    <!-- en: SuppA sees the remote\'s buttons through its Home button service. Turn that on first. -->
+    <string name="remote_needs_service_text">O SuppA vê os botões do controle remoto pelo serviço do botão Início. Ative-o primeiro.</string>
 
     <!-- en: Turn it on -->
     <string name="remote_needs_service_action">Ativar</string>
@@ -55,17 +55,17 @@
     <!-- en: Fire TV keeps its Home button -->
     <string name="homebtn_firetv_title">O Fire TV fica com o botão Início</string>
 
-    <!-- en: On a Fire TV, Amazon opens its own home screen before any app sees the Home button, so Vesper can\'t take it. Open Vesper from your apps on Amazon\'s home screen. -->
-    <string name="homebtn_firetv_text">Num Fire TV, a Amazon abre a própria tela inicial antes que qualquer app veja o botão Início, então o Vesper não consegue assumi-lo. Abra o Vesper pelos seus apps na tela inicial da Amazon.</string>
+    <!-- en: On a Fire TV, Amazon opens its own home screen before any app sees the Home button, so SuppA can\'t take it. Open SuppA from your apps on Amazon\'s home screen. -->
+    <string name="homebtn_firetv_text">Num Fire TV, a Amazon abre a própria tela inicial antes que qualquer app veja o botão Início, então o SuppA não consegue assumi-lo. Abra o SuppA pelos seus apps na tela inicial da Amazon.</string>
 
-    <!-- en: Not on Fire TV yet: it doesn\'t list Vesper\'s Home button service under Accessibility -->
-    <string name="remote_firetv_help">Ainda não no Fire TV: ele não mostra o serviço do botão Início do Vesper em Acessibilidade</string>
+    <!-- en: Not on Fire TV yet: it doesn\'t list SuppA\'s Home button service under Accessibility -->
+    <string name="remote_firetv_help">Ainda não no Fire TV: ele não mostra o serviço do botão Início do SuppA em Acessibilidade</string>
 
     <!-- en: Not on Fire TV yet -->
     <string name="remote_firetv_title">Ainda não no Fire TV</string>
 
-    <!-- en: Vesper sees the remote\'s buttons through its Home button service, and a Fire TV doesn\'t list that service in its Accessibility settings, so it can\'t be switched on there. -->
-    <string name="remote_firetv_text">O Vesper vê os botões do controle remoto pelo serviço do botão Início, e o Fire TV não mostra esse serviço nas configurações de Acessibilidade, então não dá para ativá-lo lá.</string>
+    <!-- en: SuppA sees the remote\'s buttons through its Home button service, and a Fire TV doesn\'t list that service in its Accessibility settings, so it can\'t be switched on there. -->
+    <string name="remote_firetv_text">O SuppA vê os botões do controle remoto pelo serviço do botão Início, e o Fire TV não mostra esse serviço nas configurações de Acessibilidade, então não dá para ativá-lo lá.</string>
 
     <!-- en: Press the button -->
     <string name="remote_press_title">Aperte o botão</string>
@@ -103,8 +103,8 @@
     <!-- en: %1$s: %2$s -->
     <string name="remote_set_to">%1$s: %2$s</string>
 
-    <!-- en: That\'s as many buttons as Vesper keeps (%d). Give one back first. -->
-    <string name="remote_full">O Vesper guarda no máximo %d botões. Libere um primeiro.</string>
+    <!-- en: That\'s as many buttons as SuppA keeps (%d). Give one back first. -->
+    <string name="remote_full">O SuppA guarda no máximo %d botões. Libere um primeiro.</string>
 
     <!-- en: Change what it does -->
     <string name="remote_change">Mudar o que ele faz</string>
@@ -136,8 +136,8 @@
     <!-- en: Live TV -->
     <string name="remote_job_live_tv">TV ao vivo</string>
 
-    <!-- en: Vesper settings -->
-    <string name="remote_job_settings">Configurações do Vesper</string>
+    <!-- en: SuppA settings -->
+    <string name="remote_job_settings">Configurações do SuppA</string>
 
     <!-- en: Theme -->
     <string name="set_look_theme">Tema</string>
@@ -196,17 +196,17 @@
     <!-- en: Titles from -->
     <string name="set_spotlight_source">Origem dos títulos</string>
 
-    <!-- en: Vesper’s picks or one list of your own. When that list is empty, Vesper’s picks show -->
-    <string name="set_spotlight_source_help">Escolhas do Vesper ou uma lista sua. Se ela estiver vazia, aparecem as escolhas do Vesper</string>
+    <!-- en: SuppA’s picks or one list of your own. When that list is empty, SuppA’s picks show -->
+    <string name="set_spotlight_source_help">Escolhas do SuppA ou uma lista sua. Se ela estiver vazia, aparecem as escolhas do SuppA</string>
 
     <!-- en: source catalog list watchlist continue watching add-on addon own personal backdrops recommendations -->
     <string name="set_spotlight_source_words">origem fonte catálogo lista minha lista continuar assistindo complemento pessoal fundos recomendações</string>
 
-    <!-- en: Set Titles from to Vesper’s picks first -->
-    <string name="set_needs_spotlight_source">Defina antes Origem dos títulos como Escolhas do Vesper</string>
+    <!-- en: Set Titles from to SuppA’s picks first -->
+    <string name="set_needs_spotlight_source">Defina antes Origem dos títulos como Escolhas do SuppA</string>
 
-    <!-- en: Vesper’s picks -->
-    <string name="spot_source_picks">Escolhas do Vesper</string>
+    <!-- en: SuppA’s picks -->
+    <string name="spot_source_picks">Escolhas do SuppA</string>
 
     <!-- en: Spotlight shows -->
     <string name="set_spotlight_type">Os destaques mostram</string>
@@ -382,8 +382,8 @@
     <!-- en: Welcome animation -->
     <string name="set_layout_intro">Animação de boas-vindas</string>
 
-    <!-- en: A short starry Vesper welcome when the TV turns on, then Home by itself. Any button skips it -->
-    <string name="set_layout_intro_help">Breves boas-vindas estreladas do Vesper quando a TV liga; depois, a tela inicial abre sozinha. Qualquer botão pula</string>
+    <!-- en: A short starry SuppA welcome when the TV turns on, then Home by itself. Any button skips it -->
+    <string name="set_layout_intro_help">Breves boas-vindas estreladas do SuppA quando a TV liga; depois, a tela inicial abre sozinha. Qualquer botão pula</string>
 
     <!-- en: intro startup start splash boot logo stars sky welcome turn on -->
     <string name="set_layout_intro_words">intro inicialização início abertura splash boot logo estrelas céu boas-vindas ligar</string>
@@ -424,8 +424,8 @@
     <!-- en: stills idle -->
     <string name="set_layout_ambient_art_words">cenas imagens ocioso parado</string>
 
-    <!-- en: Set Ambient mode after, or make Vesper\'s Ambient the TV screensaver, first -->
-    <string name="set_needs_device_ambient">Defina “Modo Ambient após” ou faça do Ambient do Vesper o protetor de tela da TV antes</string>
+    <!-- en: Set Ambient mode after, or make SuppA\'s Ambient the TV screensaver, first -->
+    <string name="set_needs_device_ambient">Defina “Modo Ambient após” ou faça do Ambient do SuppA o protetor de tela da TV antes</string>
 
     <!-- en: Clock in Ambient mode -->
     <string name="set_layout_ambient_clock">Relógio no modo Ambient</string>
@@ -592,8 +592,8 @@
     <!-- en: Continue watching access -->
     <string name="set_sources_cw_access">Acesso a Continuar assistindo</string>
 
-    <!-- en: Whether Vesper may read Continue watching from Nuvio and your other apps -->
-    <string name="set_sources_cw_access_help">Se o Vesper pode ler Continuar assistindo do Nuvio e dos seus outros apps</string>
+    <!-- en: Whether SuppA may read Continue watching from Nuvio and your other apps -->
+    <string name="set_sources_cw_access_help">Se o SuppA pode ler Continuar assistindo do Nuvio e dos seus outros apps</string>
 
     <!-- en: nuvio permission progress -->
     <string name="set_sources_cw_access_words">nuvio permissão progresso acesso</string>
@@ -601,8 +601,8 @@
     <!-- en: Add-ons -->
     <string name="set_sources_addons">Complementos</string>
 
-    <!-- en: Stremio-compatible add-ons: the links Stremio and Nuvio use, read by Vesper itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR) -->
-    <string name="set_sources_addons_help">Complementos compatíveis com o Stremio: os links que o Stremio e o Nuvio usam, lidos pelo próprio Vesper. Complementos de TV adicionam canais à TV ao vivo; complementos de listas preenchem a fileira Minha lista. Adicione-os com a Configuração pelo celular (QR)</string>
+    <!-- en: Stremio-compatible add-ons: the links Stremio and Nuvio use, read by SuppA itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR) -->
+    <string name="set_sources_addons_help">Complementos compatíveis com o Stremio: os links que o Stremio e o Nuvio usam, lidos pelo próprio SuppA. Complementos de TV adicionam canais à TV ao vivo; complementos de listas preenchem a fileira Minha lista. Adicione-os com a Configuração pelo celular (QR)</string>
 
     <!-- en: addons catalogs extensions -->
     <string name="set_sources_addons_words">complementos addons add-ons catálogos extensões stremio</string>
@@ -628,8 +628,8 @@
     <!-- en: Live TV opens -->
     <string name="set_livetv_opens">TV ao vivo abre</string>
 
-    <!-- en: Vesper\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app -->
-    <string name="set_livetv_opens_help">O guia de TV do Vesper, ou outro app com guia próprio, como o Nuvio ou um app de IPTV</string>
+    <!-- en: SuppA\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app -->
+    <string name="set_livetv_opens_help">O guia de TV do SuppA, ou outro app com guia próprio, como o Nuvio ou um app de IPTV</string>
 
     <!-- en: iptv app guide channels -->
     <string name="set_livetv_opens_words">iptv app guide channels canais guia</string>
@@ -637,8 +637,8 @@
     <!-- en: Turn on Live TV on Home first -->
     <string name="set_needs_livetv_home">Ative primeiro TV ao vivo na tela inicial</string>
 
-    <!-- en: Vesper\'s TV guide -->
-    <string name="set_livetv_opens_vesper">Guia de TV do Vesper</string>
+    <!-- en: SuppA\'s TV guide -->
+    <string name="set_livetv_opens_vesper">Guia de TV do SuppA</string>
 
     <!-- en: Another app… -->
     <string name="set_livetv_opens_other">Outro app…</string>
@@ -697,8 +697,8 @@
     <!-- en: launcher default google tv accessibility remote boot home button -->
     <string name="set_device_home_screen_words">launcher padrão google tv acessibilidade controle remoto inicialização botão início</string>
 
-    <!-- en: Make Vesper your home screen (Network debugging) -->
-    <string name="home_menu_adb_make">Definir Vesper como tela inicial (depuração de rede)</string>
+    <!-- en: Make SuppA your home screen (Network debugging) -->
+    <string name="home_menu_adb_make">Definir SuppA como tela inicial (depuração de rede)</string>
 
     <!-- en: Go back to Google TV home screen (Network debugging) -->
     <string name="home_menu_adb_back">Voltar à tela inicial do Google TV (depuração de rede)</string>
@@ -757,8 +757,8 @@
     <!-- en: screensaver idle timeout -->
     <string name="set_device_ambient_words">protetor de tela ocioso tempo</string>
 
-    <!-- en: Use Vesper\'s Ambient as this TV\'s own screensaver, whatever app is open -->
-    <string name="set_device_screensaver_help">Usa o Ambient do Vesper como protetor de tela desta TV, seja qual for o app aberto</string>
+    <!-- en: Use SuppA\'s Ambient as this TV\'s own screensaver, whatever app is open -->
+    <string name="set_device_screensaver_help">Usa o Ambient do SuppA como protetor de tela desta TV, seja qual for o app aberto</string>
 
     <!-- en: daydream dream idle art frame -->
     <string name="set_device_screensaver_words">daydream sonho protetor ocioso art frame quadro</string>
@@ -790,8 +790,8 @@
     <!-- en: android tv picture sound display keystone projector -->
     <string name="set_device_system_words">android tv imagem som tela keystone projetor trapézio trapezoidal</string>
 
-    <!-- en: Uninstall Vesper -->
-    <string name="set_device_uninstall">Desinstalar o Vesper</string>
+    <!-- en: Uninstall SuppA -->
+    <string name="set_device_uninstall">Desinstalar o SuppA</string>
 
     <!-- en: Safely restores Google\'s home screen and accessibility first, then opens Android\'s uninstall screen -->
     <string name="set_device_uninstall_help">Restaura com segurança a tela inicial do Google e a acessibilidade, depois abre a tela de desinstalação do Android</string>
@@ -811,8 +811,8 @@
     <!-- en: Check for updates -->
     <string name="set_backup_auto_update">Procurar atualizações</string>
 
-    <!-- en: Quietly check GitHub once a day for new Vesper versions -->
-    <string name="set_backup_auto_update_help">Verifica discretamente no GitHub, uma vez por dia, se há novas versões do Vesper</string>
+    <!-- en: Quietly check GitHub once a day for new SuppA versions -->
+    <string name="set_backup_auto_update_help">Verifica discretamente no GitHub, uma vez por dia, se há novas versões do SuppA</string>
 
     <!-- en: update version daily -->
     <string name="set_backup_auto_update_words">atualização atualizar versão diário</string>
@@ -820,8 +820,8 @@
     <!-- en: What’s new -->
     <string name="set_backup_whats_new">Novidades</string>
 
-    <!-- en: The highlights of this Vesper version -->
-    <string name="set_backup_whats_new_help">O principal desta versão do Vesper</string>
+    <!-- en: The highlights of this SuppA version -->
+    <string name="set_backup_whats_new_help">O principal desta versão do SuppA</string>
 
     <!-- en: changelog release notes -->
     <string name="set_backup_whats_new_words">changelog notas versão lançamento novidades</string>
@@ -841,8 +841,8 @@
     <!-- en: off bedtime -->
     <string name="set_rail_sleep_words">desligar dormir sleep timer noite</string>
 
-    <!-- en: Give a spare button on the remote a job: an app, All apps, Live TV or Vesper\'s settings -->
-    <string name="set_device_remote_help">Dê uma função a um botão livre do controle remoto: um app, Todos os apps, TV ao vivo ou as configurações do Vesper</string>
+    <!-- en: Give a spare button on the remote a job: an app, All apps, Live TV or SuppA\'s settings -->
+    <string name="set_device_remote_help">Dê uma função a um botão livre do controle remoto: um app, Todos os apps, TV ao vivo ou as configurações do SuppA</string>
 
     <!-- en: remap key shortcut map assign netflix -->
     <string name="set_device_remote_words">atalho atribuir tecla botão mapear remapear netflix</string>
@@ -859,14 +859,14 @@
     <!-- en: Set -->
     <string name="screensaver_set">Definir</string>
 
-    <!-- en: Android starts the screensaver when the TV has been idle, whatever app is open. Vesper\'s shows what Ambient shows: your wallpapers or the spotlight\'s titles, with the clock.\n\nIf the TV\'s own screensaver settings don\'t list Vesper Ambient, come back and choose the first option. -->
-    <string name="screensaver_explain">O Android inicia o protetor de tela quando a TV fica um tempo sem uso, seja qual for o app aberto. O do Vesper mostra o que o Ambient mostra: seus papéis de parede ou os títulos em destaque, com o relógio.\n\nSe as configurações de protetor de tela da TV não mostrarem o Vesper Ambient, volte aqui e escolha a primeira opção.</string>
+    <!-- en: Android starts the screensaver when the TV has been idle, whatever app is open. SuppA\'s shows what Ambient shows: your wallpapers or the spotlight\'s titles, with the clock.\n\nIf the TV\'s own screensaver settings don\'t list SuppA Ambient, come back and choose the first option. -->
+    <string name="screensaver_explain">O Android inicia o protetor de tela quando a TV fica um tempo sem uso, seja qual for o app aberto. O do SuppA mostra o que o Ambient mostra: seus papéis de parede ou os títulos em destaque, com o relógio.\n\nSe as configurações de protetor de tela da TV não mostrarem o SuppA Ambient, volte aqui e escolha a primeira opção.</string>
 
-    <!-- en: Vesper\'s Ambient is this TV\'s screensaver. The TV decides when it starts, in its own settings. -->
-    <string name="screensaver_is_ours">O Ambient do Vesper é o protetor de tela desta TV. A TV decide quando ele começa, nas configurações dela.</string>
+    <!-- en: SuppA\'s Ambient is this TV\'s screensaver. The TV decides when it starts, in its own settings. -->
+    <string name="screensaver_is_ours">O Ambient do SuppA é o protetor de tela desta TV. A TV decide quando ele começa, nas configurações dela.</string>
 
-    <!-- en: Use Vesper\'s Ambient -->
-    <string name="screensaver_use">Usar o Ambient do Vesper</string>
+    <!-- en: Use SuppA\'s Ambient -->
+    <string name="screensaver_use">Usar o Ambient do SuppA</string>
 
     <!-- en: Give it back to the TV\'s own -->
     <string name="screensaver_give_back">Voltar ao protetor de tela da TV</string>
@@ -877,20 +877,20 @@
     <!-- en: This TV has no screensaver page of its own. Use the first option instead. -->
     <string name="screensaver_no_page">Esta TV não tem uma página própria de protetor de tela. Use a primeira opção.</string>
 
-    <!-- en: Use Vesper\'s Ambient as the screensaver? -->
-    <string name="screensaver_use_title">Usar o Ambient do Vesper como protetor de tela?</string>
+    <!-- en: Use SuppA\'s Ambient as the screensaver? -->
+    <string name="screensaver_use_title">Usar o Ambient do SuppA como protetor de tela?</string>
 
     <!-- en: This changes Android\'s screensaver setting on this TV. You can give it back here at any time. -->
     <string name="screensaver_use_text">Isso muda a configuração de protetor de tela do Android nesta TV. Você pode devolvê-lo aqui a qualquer momento.</string>
 
-    <!-- en: Vesper\'s Ambient is now this TV\'s screensaver -->
-    <string name="screensaver_now_ours">O Ambient do Vesper agora é o protetor de tela desta TV</string>
+    <!-- en: SuppA\'s Ambient is now this TV\'s screensaver -->
+    <string name="screensaver_now_ours">O Ambient do SuppA agora é o protetor de tela desta TV</string>
 
     <!-- en: Give the screensaver back? -->
     <string name="screensaver_give_back_title">Devolver o protetor de tela?</string>
 
-    <!-- en: The TV goes back to the screensaver it had before Vesper\'s. -->
-    <string name="screensaver_give_back_text">A TV volta ao protetor de tela que tinha antes do Vesper.</string>
+    <!-- en: The TV goes back to the screensaver it had before SuppA\'s. -->
+    <string name="screensaver_give_back_text">A TV volta ao protetor de tela que tinha antes do SuppA.</string>
 
     <!-- en: The TV has its own screensaver again -->
     <string name="screensaver_given_back">A TV voltou a ter o próprio protetor de tela</string>
@@ -898,17 +898,17 @@
     <!-- en: Fire TV\'s own -->
     <string name="screensaver_firetv_value">O do Fire TV</string>
 
-    <!-- en: This Fire TV shows Amazon\'s Ambient Experience as its screensaver, whatever screensaver is set, so Vesper\'s Ambient can\'t take its place. Over Vesper\'s Home, Vesper\'s Ambient still comes on by itself: set Ambient mode after. -->
-    <string name="screensaver_firetv_text">Este Fire TV mostra o Ambient Experience da Amazon como protetor de tela, seja qual for o configurado, então o Ambient do Vesper não pode tomar o lugar dele. Na tela inicial do Vesper, o Ambient do Vesper ainda aparece sozinho: ajuste “Modo Ambient após”.</string>
+    <!-- en: This Fire TV shows Amazon\'s Ambient Experience as its screensaver, whatever screensaver is set, so SuppA\'s Ambient can\'t take its place. Over SuppA\'s Home, SuppA\'s Ambient still comes on by itself: set Ambient mode after. -->
+    <string name="screensaver_firetv_text">Este Fire TV mostra o Ambient Experience da Amazon como protetor de tela, seja qual for o configurado, então o Ambient do SuppA não pode tomar o lugar dele. Na tela inicial do SuppA, o Ambient do SuppA ainda aparece sozinho: ajuste “Modo Ambient após”.</string>
 
     <!-- en: Fire TV doesn\'t allow this -->
     <string name="firetv_no_tweaks_title">O Fire TV não permite isso</string>
 
-    <!-- en: This Fire TV\'s ADB debugging is on, but it only answers a computer, never an app on the TV itself, so Vesper can\'t make this change from here. -->
-    <string name="firetv_no_tweaks_text">A depuração ADB está ativada neste Fire TV, mas só responde a um computador, nunca a um app na própria TV, então o Vesper não pode fazer essa mudança daqui.</string>
+    <!-- en: This Fire TV\'s ADB debugging is on, but it only answers a computer, never an app on the TV itself, so SuppA can\'t make this change from here. -->
+    <string name="firetv_no_tweaks_text">A depuração ADB está ativada neste Fire TV, mas só responde a um computador, nunca a um app na própria TV, então o SuppA não pode fazer essa mudança daqui.</string>
 
-    <!-- en: This tweak uses ADB debugging on the TV itself:\n1. Settings → My Fire TV → Developer options (not there? About → press your Fire TV\'s name 7 times)\n2. Turn on ADB debugging\n3. Try again and pick \"Always allow\" if a prompt appears\n\nNewer Fire TVs only let a computer use it; Vesper then says so. -->
-    <string name="firetv_debugging_steps">Este ajuste usa a depuração ADB na própria TV:\n1. Configurações → Meu Fire TV → Opções do desenvolvedor (não aparece? Sobre → aperte 7 vezes o nome do seu Fire TV)\n2. Ative a depuração ADB\n3. Tente de novo e escolha “Sempre permitir” se aparecer um aviso\n\nFire TVs mais novos só deixam um computador usar isso; aí o Vesper avisa.</string>
+    <!-- en: This tweak uses ADB debugging on the TV itself:\n1. Settings → My Fire TV → Developer options (not there? About → press your Fire TV\'s name 7 times)\n2. Turn on ADB debugging\n3. Try again and pick \"Always allow\" if a prompt appears\n\nNewer Fire TVs only let a computer use it; SuppA then says so. -->
+    <string name="firetv_debugging_steps">Este ajuste usa a depuração ADB na própria TV:\n1. Configurações → Meu Fire TV → Opções do desenvolvedor (não aparece? Sobre → aperte 7 vezes o nome do seu Fire TV)\n2. Ative a depuração ADB\n3. Tente de novo e escolha “Sempre permitir” se aparecer um aviso\n\nFire TVs mais novos só deixam um computador usar isso; aí o SuppA avisa.</string>
 
     <!-- en: Fire TV shows Amazon\'s Ambient Experience as its screensaver -->
     <string name="screensaver_firetv_help">O Fire TV mostra o Ambient Experience da Amazon como protetor de tela</string>
@@ -916,8 +916,8 @@
     <!-- en: Opens Android\'s uninstall screen. Amazon\'s home screen stays on a Fire TV -->
     <string name="uninstall_firetv_help">Abre a tela de desinstalação do Android. A tela inicial da Amazon continua num Fire TV</string>
 
-    <!-- en: Uninstall Vesper? -->
-    <string name="uninstall_firetv_title">Desinstalar o Vesper?</string>
+    <!-- en: Uninstall SuppA? -->
+    <string name="uninstall_firetv_title">Desinstalar o SuppA?</string>
 
     <!-- en: Amazon\'s home screen stays on a Fire TV, so nothing needs to be put back first. Android\'s uninstall screen opens next. -->
     <string name="uninstall_firetv_text">A tela inicial da Amazon continua num Fire TV, então nada precisa ser devolvido antes. Em seguida abre a tela de desinstalação do Android.</string>
@@ -925,8 +925,8 @@
     <!-- en: Uninstall -->
     <string name="uninstall_firetv_yes">Desinstalar</string>
 
-    <!-- en: Amazon\'s home screen is switched off on this Fire TV, so without Vesper it would have none. Switch it back on from a computer first: adb shell pm enable com.amazon.tv.launcher -->
-    <string name="uninstall_firetv_no_home">A tela inicial da Amazon está desativada neste Fire TV, então sem o Vesper ele ficaria sem nenhuma. Reative-a primeiro de um computador: adb shell pm enable com.amazon.tv.launcher</string>
+    <!-- en: Amazon\'s home screen is switched off on this Fire TV, so without SuppA it would have none. Switch it back on from a computer first: adb shell pm enable com.amazon.tv.launcher -->
+    <string name="uninstall_firetv_no_home">A tela inicial da Amazon está desativada neste Fire TV, então sem o SuppA ele ficaria sem nenhuma. Reative-a primeiro de um computador: adb shell pm enable com.amazon.tv.launcher</string>
 
     <!-- en: OK -->
     <string name="ok">OK</string>
@@ -1096,8 +1096,8 @@
     <!-- en: TV tweaks & system -->
     <string name="sec_tv_tweaks">Ajustes da TV e sistema</string>
 
-    <!-- en: Vesper settings -->
-    <string name="rail_brand">Configurações do Vesper</string>
+    <!-- en: SuppA settings -->
+    <string name="rail_brand">Configurações do SuppA</string>
 
     <!-- en: Checking Nuvio… -->
     <string name="rail_checking_nuvio">Verificando o Nuvio…</string>
@@ -1430,32 +1430,32 @@
     <!-- en: Go back to the Google TV home screen? -->
     <string name="home_go_back_title">Voltar para a tela inicial do Google TV?</string>
 
-    <!-- en: Turns Google\'s home and its recommendations back on and makes it the home screen. Vesper stays installed: open it from your apps any time to switch back. -->
-    <string name="home_go_back_recs">Reativa o launcher do Google com as recomendações dele e o define como tela inicial. O Vesper continua instalado: abra-o pelos seus apps quando quiser voltar.</string>
+    <!-- en: Turns Google\'s home and its recommendations back on and makes it the home screen. SuppA stays installed: open it from your apps any time to switch back. -->
+    <string name="home_go_back_recs">Reativa o launcher do Google com as recomendações dele e o define como tela inicial. O SuppA continua instalado: abra-o pelos seus apps quando quiser voltar.</string>
 
-    <!-- en: Turns Google\'s home back on and makes it the home screen. Vesper stays installed: open it from your apps any time to switch back. -->
-    <string name="home_go_back_text">Reativa o launcher do Google e o define como tela inicial. O Vesper continua instalado: abra-o pelos seus apps quando quiser voltar.</string>
+    <!-- en: Turns Google\'s home back on and makes it the home screen. SuppA stays installed: open it from your apps any time to switch back. -->
+    <string name="home_go_back_text">Reativa o launcher do Google e o define como tela inicial. O SuppA continua instalado: abra-o pelos seus apps quando quiser voltar.</string>
 
-    <!-- en: Switch \"Vesper Home button\" off in Accessibility. If Home still opens Vesper, choose your TV\'s own home screen as the default home app in the TV\'s settings. -->
-    <string name="home_go_back_a11y">Desative “Botão Início do Vesper” em Acessibilidade. Se Início ainda abrir o Vesper, escolha a tela inicial da sua TV como app de início padrão nas configurações da TV.</string>
+    <!-- en: Switch \"SuppA button\" off in Accessibility. If Home still opens SuppA, choose your TV\'s own home screen as the default home app in the TV\'s settings. -->
+    <string name="home_go_back_a11y">Desative “Botão Início do SuppA” em Acessibilidade. Se Início ainda abrir o SuppA, escolha a tela inicial da sua TV como app de início padrão nas configurações da TV.</string>
 
-    <!-- en: Make Vesper your home screen? -->
-    <string name="home_make_title">Usar o Vesper como tela inicial?</string>
+    <!-- en: Make SuppA your home screen? -->
+    <string name="home_make_title">Usar o SuppA como tela inicial?</string>
 
-    <!-- en: Sets Vesper as your default home and enables the Home-button service. Google\'s launcher stays enabled in the background so uninstalling Vesper is always safe. -->
-    <string name="home_make_text">Define o Vesper como tela inicial padrão e ativa o serviço do botão Início. O launcher do Google continua ativo em segundo plano, então desinstalar o Vesper é sempre seguro.</string>
+    <!-- en: Sets SuppA as your default home and enables the Home-button service. Google\'s launcher stays enabled in the background so uninstalling SuppA is always safe. -->
+    <string name="home_make_text">Define o SuppA como tela inicial padrão e ativa o serviço do botão Início. O launcher do Google continua ativo em segundo plano, então desinstalar o SuppA é sempre seguro.</string>
 
-    <!-- en: Vesper (Home button) -->
-    <string name="home_label_button">Vesper (botão Início)</string>
+    <!-- en: SuppA (Home button) -->
+    <string name="home_label_button">SuppA (botão Início)</string>
 
-    <!-- en: Android didn\'t make Vesper the home app on this device -->
-    <string name="home_fail_choose">O Android não definiu o Vesper como tela inicial neste dispositivo</string>
+    <!-- en: Android didn\'t make SuppA the home app on this device -->
+    <string name="home_fail_choose">O Android não definiu o SuppA como tela inicial neste dispositivo</string>
 
-    <!-- en: Vesper is the home app now, but Android kept its Home button (Accessibility) off -->
-    <string name="home_fail_a11y">O Vesper agora é a tela inicial, mas o Android deixou o botão Início (Acessibilidade) desativado</string>
+    <!-- en: SuppA is the home app now, but Android kept its Home button (Accessibility) off -->
+    <string name="home_fail_a11y">O SuppA agora é a tela inicial, mas o Android deixou o botão Início (Acessibilidade) desativado</string>
 
-    <!-- en: Vesper is already the default home app -->
-    <string name="home_already">O Vesper já é a tela inicial padrão</string>
+    <!-- en: SuppA is already the default home app -->
+    <string name="home_already">O SuppA já é a tela inicial padrão</string>
 
     <!-- en: On · NextDNS -->
     <string name="dns_on">Ativado · NextDNS</string>
@@ -1522,11 +1522,11 @@
     <!-- en: Picture, keystone, 3D, sound -->
     <string name="system_projector_help">Imagem, correção trapezoidal, 3D, som</string>
 
-    <!-- en: Uninstall Vesper safely? -->
-    <string name="uninst_title">Desinstalar o Vesper com segurança?</string>
+    <!-- en: Uninstall SuppA safely? -->
+    <string name="uninst_title">Desinstalar o SuppA com segurança?</string>
 
-    <!-- en: Re-enables Google\'s home screen and removes Vesper\'s Home-button service first (so your TV always keeps a working launcher), then opens Android\'s uninstall dialog. -->
-    <string name="uninst_text">Reativa a tela inicial do Google e remove antes o serviço do botão Início do Vesper (para a TV sempre ter uma tela inicial funcionando), depois abre a janela de desinstalação do Android.</string>
+    <!-- en: Re-enables Google\'s home screen and removes SuppA\'s Home-button service first (so your TV always keeps a working launcher), then opens Android\'s uninstall dialog. -->
+    <string name="uninst_text">Reativa a tela inicial do Google e remove antes o serviço do botão Início do SuppA (para a TV sempre ter uma tela inicial funcionando), depois abre a janela de desinstalação do Android.</string>
 
     <!-- en: Restore & uninstall -->
     <string name="uninst_yes">Restaurar e desinstalar</string>
@@ -1534,14 +1534,14 @@
     <!-- en: Restoring Google TV home… -->
     <string name="uninst_restoring">Restaurando a tela inicial do Google TV…</string>
 
-    <!-- en: This TV has no Google home screen for Vesper to put back. Choose another home app in Android\'s settings first, then uninstall Vesper from its apps. -->
-    <string name="restore_no_google">Esta TV não tem uma tela inicial do Google para o Vesper devolver. Escolha antes outro app de tela inicial nas configurações do Android e depois desinstale o Vesper pelos apps.</string>
+    <!-- en: This TV has no Google home screen for SuppA to put back. Choose another home app in Android\'s settings first, then uninstall SuppA from its apps. -->
+    <string name="restore_no_google">Esta TV não tem uma tela inicial do Google para o SuppA devolver. Escolha antes outro app de tela inicial nas configurações do Android e depois desinstale o SuppA pelos apps.</string>
 
-    <!-- en: Turn on Network debugging (or run the uninstall-vesper script) first, so Google\'s home screen can be put back before Vesper is uninstalled. -->
-    <string name="restore_needs_adb">Ative antes a Depuração de rede (ou rode o script uninstall-vesper), para que a tela inicial do Google possa voltar antes de o Vesper ser desinstalado.</string>
+    <!-- en: Turn on Network debugging (or run the uninstall-vesper script) first, so Google\'s home screen can be put back before SuppA is uninstalled. -->
+    <string name="restore_needs_adb">Ative antes a Depuração de rede (ou rode o script uninstall-vesper), para que a tela inicial do Google possa voltar antes de o SuppA ser desinstalado.</string>
 
-    <!-- en: Google\'s home screen didn\'t come back, so Vesper stays installed: your TV needs a working home screen. Try again, or run the uninstall-vesper script from a computer. -->
-    <string name="restore_failed">A tela inicial do Google não voltou, então o Vesper continua instalado: a TV precisa de uma tela inicial funcionando. Tente de novo ou rode o script uninstall-vesper de um computador.</string>
+    <!-- en: Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-vesper script from a computer. -->
+    <string name="restore_failed">A tela inicial do Google não voltou, então o SuppA continua instalado: a TV precisa de uma tela inicial funcionando. Tente de novo ou rode o script uninstall-vesper de um computador.</string>
 
     <!-- en: Allow the network debugging prompt on screen (tick Always allow), then try again -->
     <string name="adb_allow_prompt">Permita a depuração de rede no aviso que aparece na tela (marque “Sempre permitir”) e tente de novo</string>
@@ -1555,8 +1555,8 @@
     <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-vesper-home or use-original-home script from that computer. -->
     <string name="adb_help_gtv13">O Google TV no Android 13 ou mais recente não tem Depuração de rede, só Depuração por Wi-Fi, então isso precisa de um computador uma vez:\n1. Configurações → Sistema → Sobre → aperte 7 vezes “Build do SO do Android TV”\n2. Opções do desenvolvedor → ative a Depuração por Wi-Fi e conecte o computador com adb\n3. Rode adb tcpip 5555 nele (vale até a TV reiniciar), tente de novo e escolha “Sempre permitir”\n\nOu rode o script use-vesper-home ou use-original-home nesse computador.</string>
 
-    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf Vesper still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv">Este ajuste usa a depuração pela rede:\n1. Configurações → Sistema → Sobre → aperte 7 vezes “Build do SO do Android TV”\n2. Configurações → Sistema → Opções do desenvolvedor → ative a Depuração de rede se aparecer; se não, a Depuração USB\n3. Tente de novo e escolha “Sempre permitir” no aviso\n\nSe o Vesper ainda não conectar: conecte um computador com adb, rode adb tcpip 5555 nele e tente de novo, ou rode o script use-vesper-home ou use-original-home nesse computador.</string>
+    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-vesper-home or use-original-home script from that computer. -->
+    <string name="adb_help_gtv">Este ajuste usa a depuração pela rede:\n1. Configurações → Sistema → Sobre → aperte 7 vezes “Build do SO do Android TV”\n2. Configurações → Sistema → Opções do desenvolvedor → ative a Depuração de rede se aparecer; se não, a Depuração USB\n3. Tente de novo e escolha “Sempre permitir” no aviso\n\nSe o SuppA ainda não conectar: conecte um computador com adb, rode adb tcpip 5555 nele e tente de novo, ou rode o script use-vesper-home ou use-original-home nesse computador.</string>
 
     <!-- en: This tweak uses on-device Network debugging:\n1. System settings → Device Preferences → About → press Build 7 times\n2. Back → Developer options → turn on Network debugging\n3. Try again and pick \"Always allow\" on the prompt\n\n(Google TV boxes that only offer Wireless debugging don\'t support this tweak.) -->
     <string name="adb_help_atv">Este ajuste usa a Depuração de rede no próprio aparelho:\n1. Configurações do sistema → Preferências do dispositivo → Sobre → aperte 7 vezes “Build”\n2. Voltar → Opções do desenvolvedor → ative a Depuração de rede\n3. Tente de novo e escolha “Sempre permitir” no aviso\n\n(Aparelhos Google TV que só oferecem Depuração por Wi-Fi não aceitam este ajuste.)</string>
@@ -1567,8 +1567,8 @@
     <!-- en: Export or restore a single backup file, upload profile photos & icons, or paste TMDB & Live TV links -->
     <string name="backup_card_desc">Exporte ou restaure um único arquivo de backup, envie fotos de perfil e ícones, ou cole links do TMDB e da TV ao vivo</string>
 
-    <!-- en: The highlights of Vesper %s, as Home shows them once after an update -->
-    <string name="whats_new_help">O principal do Vesper %s, como a tela inicial mostra uma vez após uma atualização</string>
+    <!-- en: The highlights of SuppA %s, as Home shows them once after an update -->
+    <string name="whats_new_help">O principal do SuppA %s, como a tela inicial mostra uma vez após uma atualização</string>
 
     <!-- en: Update v%s -->
     <string name="upd_value">Atualização v%s</string>
@@ -1603,8 +1603,8 @@
     <!-- en: Allow installing updates -->
     <string name="upd_perm_title">Permitir instalar atualizações</string>
 
-    <!-- en: Android needs permission for Vesper Home to install updates. Allow \"Install unknown apps\" for Vesper Home, then press Back to install. -->
-    <string name="upd_perm_text">O Android precisa de permissão para o Vesper Home instalar atualizações. Permita “Instalar apps desconhecidos” para o Vesper Home e aperte Voltar para instalar.</string>
+    <!-- en: Android needs permission for SuppA to install updates. Allow \"Install unknown apps\" for SuppA, then press Back to install. -->
+    <string name="upd_perm_text">O Android precisa de permissão para o SuppA instalar atualizações. Permita “Instalar apps desconhecidos” para o SuppA e aperte Voltar para instalar.</string>
 
     <!-- en: Open permission -->
     <string name="upd_perm_open">Abrir permissão</string>
@@ -1618,8 +1618,8 @@
     <!-- en: Update v%s available -->
     <string name="upd_available">Atualização v%s disponível</string>
 
-    <!-- en: Download and install Vesper Home v%s right here? Android will ask you to confirm the install. Your settings stay intact. -->
-    <string name="upd_install_here">Baixar e instalar o Vesper Home v%s aqui mesmo? O Android vai pedir para confirmar a instalação. Suas configurações continuam.</string>
+    <!-- en: Download and install SuppA v%s right here? Android will ask you to confirm the install. Your settings stay intact. -->
+    <string name="upd_install_here">Baixar e instalar o SuppA v%s aqui mesmo? O Android vai pedir para confirmar a instalação. Suas configurações continuam.</string>
 
     <!-- en: Install now -->
     <string name="upd_install_now_button">Instalar agora</string>
@@ -1639,20 +1639,20 @@
     <!-- en: 2. Default home app -->
     <string name="check_2">2. Tela inicial padrão</string>
 
-    <!-- en: Let Android boot straight into Vesper (no computer or debugging needed) -->
-    <string name="check_2_help">Deixe o Android iniciar direto no Vesper (sem computador nem depuração)</string>
+    <!-- en: Let Android boot straight into SuppA (no computer or debugging needed) -->
+    <string name="check_2_help">Deixe o Android iniciar direto no SuppA (sem computador nem depuração)</string>
 
     <!-- en: 3. Home button (Accessibility) -->
     <string name="check_3">3. Botão Início (Acessibilidade)</string>
 
-    <!-- en: Makes the remote\'s Home button always open Vesper while keeping double-press and hold -->
-    <string name="check_3_help">Faz o botão Início do controle remoto sempre abrir o Vesper; apertar duas vezes e segurar continuam funcionando</string>
+    <!-- en: Makes the remote\'s Home button always open SuppA while keeping double-press and hold -->
+    <string name="check_3_help">Faz o botão Início do controle remoto sempre abrir o SuppA; apertar duas vezes e segurar continuam funcionando</string>
 
     <!-- en: 4. Continue watching access -->
     <string name="check_4">4. Acesso a Continuar assistindo</string>
 
-    <!-- en: Lets Vesper show what you\'re watching in Nuvio, VesperTV, Jellyfin apps and other TV apps that share it -->
-    <string name="check_4_help">Permite ao Vesper mostrar o que você está assistindo no Nuvio, no VesperTV, em apps do Jellyfin e em outros apps de TV que compartilham isso</string>
+    <!-- en: Lets SuppA show what you\'re watching in Nuvio, VesperTV, Jellyfin apps and other TV apps that share it -->
+    <string name="check_4_help">Permite ao SuppA mostrar o que você está assistindo no Nuvio, no VesperTV, em apps do Jellyfin e em outros apps de TV que compartilham isso</string>
 
     <!-- en: ✓ Saved -->
     <string name="check_saved">✓ Salva</string>
@@ -1691,8 +1691,8 @@
     <!-- en: Enable the Home button -->
     <string name="a11y_title">Ativar o botão Início</string>
 
-    <!-- en: In the next screen, find \"Vesper Home button\" and switch it on. Android shows a standard warning about full control — Vesper only acts on the Home key (and on buttons you give a job under Remote buttons) and never reads your screen. -->
-    <string name="a11y_text">Na próxima tela, encontre “Botão Início do Vesper” e ative. O Android mostra um aviso padrão sobre controle total — o Vesper só age no botão Início (e nos botões a que você deu uma função em Botões do controle remoto) e nunca lê a tela.</string>
+    <!-- en: In the next screen, find \"SuppA button\" and switch it on. Android shows a standard warning about full control — SuppA only acts on the Home key (and on buttons you give a job under Remote buttons) and never reads your screen. -->
+    <string name="a11y_text">Na próxima tela, encontre “Botão Início do SuppA” e ative. O Android mostra um aviso padrão sobre controle total — o SuppA só age no botão Início (e nos botões a que você deu uma função em Botões do controle remoto) e nunca lê a tela.</string>
 
     <!-- en: Android blocks this switch for apps installed outside a store. Your phone unlocks it, without a computer: scan the code and follow the steps. -->
     <string name="a11y_restricted">O Android bloqueia esta opção para apps instalados fora de uma loja. Com o celular dá para desbloquear, sem computador: leia o código e siga os passos.</string>
@@ -1767,11 +1767,11 @@
     <!-- en: This TV doesn\'t let apps share what you\'re watching (Android TV\'s Continue watching list), so there\'s nothing to allow here. -->
     <string name="cw_not_here">Esta TV não deixa os apps compartilharem o que você está assistindo (a lista Continuar assistindo do Android TV), então não há nada para permitir aqui.</string>
 
-    <!-- en: This TV is managed, and its administrator doesn\'t allow apps to read TV listings, so Vesper can\'t show Continue watching here. -->
-    <string name="cw_policy">Esta TV é gerenciada, e o administrador não permite que apps leiam a programação de TV, então o Vesper não pode mostrar Continuar assistindo aqui.</string>
+    <!-- en: This TV is managed, and its administrator doesn\'t allow apps to read TV listings, so SuppA can\'t show Continue watching here. -->
+    <string name="cw_policy">Esta TV é gerenciada, e o administrador não permite que apps leiam a programação de TV, então o SuppA não pode mostrar Continuar assistindo aqui.</string>
 
-    <!-- en: Android won\'t ask again from here (or this TV never asks). Open Vesper\'s App info, then Permissions, and allow its TV listings permission. -->
-    <string name="cw_app_info">O Android não vai perguntar de novo por aqui (ou esta TV nunca pergunta). Abra as Informações do app do Vesper, depois Permissões, e permita o acesso à programação de TV.</string>
+    <!-- en: Android won\'t ask again from here (or this TV never asks). Open SuppA\'s App info, then Permissions, and allow its TV listings permission. -->
+    <string name="cw_app_info">O Android não vai perguntar de novo por aqui (ou esta TV nunca pergunta). Abra as Informações do app do SuppA, depois Permissões, e permita o acesso à programação de TV.</string>
 
     <!-- en: Allow Continue watching access -->
     <string name="cw_allow_title">Permitir acesso a Continuar assistindo</string>
@@ -1950,29 +1950,29 @@
     <!-- en: Deletes the temporary files apps keep. Your sign-ins, downloads and settings stay intact -->
     <string name="storage_card_help">Apaga os arquivos temporários que os apps guardam. Seus logins, downloads e configurações continuam</string>
 
-    <!-- en: Lets Vesper read how much space each app takes (Usage access) -->
-    <string name="biggest_help">Permite ao Vesper ler quanto espaço cada app ocupa (Acesso ao uso)</string>
+    <!-- en: Lets SuppA read how much space each app takes (Usage access) -->
+    <string name="biggest_help">Permite ao SuppA ler quanto espaço cada app ocupa (Acesso ao uso)</string>
 
-    <!-- en: Let Vesper see app sizes? -->
-    <string name="biggest_title">Deixar o Vesper ver o tamanho dos apps?</string>
+    <!-- en: Let SuppA see app sizes? -->
+    <string name="biggest_title">Deixar o SuppA ver o tamanho dos apps?</string>
 
-    <!-- en: Turns on Usage access for Vesper, so it can list the apps that take the most space. -->
-    <string name="biggest_text">Ativa o Acesso ao uso para o Vesper, para ele listar os apps que ocupam mais espaço.</string>
+    <!-- en: Turns on Usage access for SuppA, so it can list the apps that take the most space. -->
+    <string name="biggest_text">Ativa o Acesso ao uso para o SuppA, para ele listar os apps que ocupam mais espaço.</string>
 
     <!-- en: Show the song that’s playing? -->
     <string name="now_playing_allow_title">Mostrar a música que está tocando?</string>
 
-    <!-- en: Turns on Android’s Notification access for Vesper. It also covers notifications, which Vesper ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page. -->
-    <string name="now_playing_allow">Ativa o Acesso a notificações do Android para o Vesper. Ele também cobre as notificações, que o Vesper ignora: só lê a música, o artista e a capa para mostrá-los, não guarda dados de reprodução e não envia nada. Desligar a música deixa o acesso ativo; retire-o na página Acesso a notificações da TV.</string>
+    <!-- en: Turns on Android’s Notification access for SuppA. It also covers notifications, which SuppA ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page. -->
+    <string name="now_playing_allow">Ativa o Acesso a notificações do Android para o SuppA. Ele também cobre as notificações, que o SuppA ignora: só lê a música, o artista e a capa para mostrá-los, não guarda dados de reprodução e não envia nada. Desligar a música deixa o acesso ativo; retire-o na página Acesso a notificações da TV.</string>
 
-    <!-- en: A Fire TV doesn’t let Vesper switch on Notification access from the TV itself, so Vesper can’t turn the song on here. -->
-    <string name="now_playing_fire_tv">Uma Fire TV não deixa o Vesper ativar o Acesso a notificações pela própria TV, então o Vesper não pode ativar a música aqui.</string>
+    <!-- en: A Fire TV doesn’t let SuppA switch on Notification access from the TV itself, so SuppA can’t turn the song on here. -->
+    <string name="now_playing_fire_tv">Uma Fire TV não deixa o SuppA ativar o Acesso a notificações pela própria TV, então o SuppA não pode ativar a música aqui.</string>
 
     <!-- en: Allow it in the TV’s settings -->
     <string name="now_playing_page_title">Permita nas configurações da TV</string>
 
-    <!-- en: Vesper can’t switch it on from here. The TV’s Notification access page opens next: choose Vesper Home, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it. -->
-    <string name="now_playing_page">O Vesper não consegue ativar daqui. Agora abre a página Acesso a notificações da TV: escolha Vesper Home, permita e depois aperte Voltar. Enquanto não for permitido, a música fica desligada. Se a TV chamar isso de configuração restrita, configurar o Botão Início (com Configuração pelo celular ou o script do computador) pode liberá-la.</string>
+    <!-- en: SuppA can’t switch it on from here. The TV’s Notification access page opens next: choose SuppA, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it. -->
+    <string name="now_playing_page">O SuppA não consegue ativar daqui. Agora abre a página Acesso a notificações da TV: escolha SuppA, permita e depois aperte Voltar. Enquanto não for permitido, a música fica desligada. Se a TV chamar isso de configuração restrita, configurar o Botão Início (com Configuração pelo celular ou o script do computador) pode liberá-la.</string>
 
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Abrir Acesso a notificações</string>
@@ -2169,11 +2169,11 @@
     <!-- en: %1$s, %2$s -->
     <string name="hm_greeting_name">%1$s, %2$s</string>
 
-    <!-- en: Welcome to Vesper -->
-    <string name="hm_welcome">Boas-vindas ao Vesper</string>
+    <!-- en: Welcome to SuppA -->
+    <string name="hm_welcome">Boas-vindas ao SuppA</string>
 
-    <!-- en: Set up Vesper -->
-    <string name="hm_setup_title">Configure o Vesper</string>
+    <!-- en: Set up SuppA -->
+    <string name="hm_setup_title">Configure o SuppA</string>
 
     <!-- en: 4 steps: TMDB key (QR), default home, Home button & Continue watching -->
     <string name="hm_setup_line">4 passos: chave do TMDB (QR), tela inicial padrão, botão Início e Continuar assistindo</string>
@@ -2184,8 +2184,8 @@
     <!-- en: More info (long-press for Details or Open) -->
     <string name="hm_more_info_desc">Mais informações (segure para Detalhes ou Abrir)</string>
 
-    <!-- en: Vesper settings -->
-    <string name="hm_settings">Configurações do Vesper</string>
+    <!-- en: SuppA settings -->
+    <string name="hm_settings">Configurações do SuppA</string>
 
     <!-- en: Switch profile -->
     <string name="hm_switch_profile">Trocar de perfil</string>
@@ -2214,8 +2214,8 @@
     <!-- en: Voice search isn\'t available — type in the search box -->
     <string name="hm_voice_missing">A busca por voz não está disponível — digite na caixa de busca</string>
 
-    <!-- en: Vesper Home %s is here -->
-    <string name="hm_update_title">O Vesper Home %s chegou</string>
+    <!-- en: SuppA %s is here -->
+    <string name="hm_update_title">O SuppA %s chegou</string>
 
     <!-- en: Install it now, or later from Settings › Backup & updates. Your settings stay as they are. -->
     <string name="hm_update_text">Instale agora ou depois em Configurações › Backup e atualizações. Suas configurações continuam como estão.</string>
@@ -2458,8 +2458,8 @@
     <!-- en: Loading %s… -->
     <string name="gd_loading_country">Carregando %s…</string>
 
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="gd_addon_unreadable">o complemento enviou uma lista que o Vesper não consegue ler</string>
+    <!-- en: the add-on sent a list SuppA can\'t read -->
+    <string name="gd_addon_unreadable">o complemento enviou uma lista que o SuppA não consegue ler</string>
 
     <!-- en: This add-on was removed -->
     <string name="gd_addon_removed">Este complemento foi removido</string>
@@ -2796,8 +2796,8 @@
     <!-- en: To play this, first install Nuvio, Stremio or VesperTV (1.0.77 or newer) -->
     <string name="st_no_player">Para reproduzir, instale primeiro o Nuvio, o Stremio ou o VesperTV (1.0.77 ou mais recente)</string>
 
-    <!-- en: Vesper Home Setup -->
-    <string name="ps_page_title">Configuração do Vesper Home</string>
+    <!-- en: SuppA Setup -->
+    <string name="ps_page_title">Configuração do SuppA</string>
 
     <!-- en: Phone connected -->
     <string name="ps_phone_connected">Celular conectado</string>
@@ -2990,8 +2990,8 @@
     <!-- en: Home button -->
     <string name="ps_home_title">Botão Início</string>
 
-    <!-- en: Makes Home on your remote open Vesper, without a computer. Vesper\'s Home button service never reads your screen. -->
-    <string name="ps_home_intro">Faz o botão Início do controle remoto abrir o Vesper, sem computador. O serviço do botão Início do Vesper nunca lê a tela.</string>
+    <!-- en: Makes Home on your remote open SuppA, without a computer. SuppA\'s Home button service never reads your screen. -->
+    <string name="ps_home_intro">Faz o botão Início do controle remoto abrir o SuppA, sem computador. O serviço do botão Início do SuppA nunca lê a tela.</string>
 
     <!-- en: This TV isn\'t on Wi-Fi. If %s won\'t switch on, connect the TV to your Wi-Fi first. -->
     <string name="ps_home_wifi">Esta TV não está no Wi-Fi. Se %s não ativar, conecte antes a TV ao seu Wi-Fi.</string>
@@ -3020,8 +3020,8 @@
     <!-- en: Look at your TV. -->
     <string name="ps_home_look">Olhe para a TV.</string>
 
-    <!-- en: Vesper isn\'t on the TV screen any more. Open %s there and scan the QR code again. -->
-    <string name="ps_home_away">O Vesper não está mais na tela da TV. Abra %s nela e leia o código QR de novo.</string>
+    <!-- en: SuppA isn\'t on the TV screen any more. Open %s there and scan the QR code again. -->
+    <string name="ps_home_away">O SuppA não está mais na tela da TV. Abra %s nela e leia o código QR de novo.</string>
 
     <!-- en: Type the six digits your TV shows -->
     <string name="ps_home_digits">Digite os seis dígitos que a TV mostra</string>
@@ -3029,8 +3029,8 @@
     <!-- en: Setting up the Home button… This takes a few seconds. -->
     <string name="ps_home_busy">Configurando o botão Início… Leva alguns segundos.</string>
 
-    <!-- en: Done. Press Home on your remote: Vesper opens. -->
-    <string name="ps_home_done">Pronto. Aperte o botão Início do controle remoto: o Vesper abre.</string>
+    <!-- en: Done. Press Home on your remote: SuppA opens. -->
+    <string name="ps_home_done">Pronto. Aperte o botão Início do controle remoto: o SuppA abre.</string>
 
     <!-- en: Pairing didn\'t finish. Check the six digits and keep them on the TV screen while you try again. -->
     <string name="ps_home_wrong">O pareamento não foi concluído. Confira os seis dígitos e deixe-os na tela da TV enquanto tenta de novo.</string>
@@ -3044,8 +3044,8 @@
     <!-- en: \"%s\" is still on. Switch it off on the TV if you don\'t need it any more. -->
     <string name="ps_home_left_on">“%s” ainda está ativado. Desative na TV se não precisar mais.</string>
 
-    <!-- en: The Home button now opens Vesper -->
-    <string name="ps_home_done_tv">O botão Início agora abre o Vesper</string>
+    <!-- en: The Home button now opens SuppA -->
+    <string name="ps_home_done_tv">O botão Início agora abre o SuppA</string>
 
     <!-- en: Wireless debugging -->
     <string name="tv_wireless_debugging">Depuração por Wi-Fi</string>
@@ -3119,8 +3119,8 @@
     <!-- en: http://… or https://…/playlist.m3u -->
     <string name="ps_pl_example">http://… ou https://…/playlist.m3u</string>
 
-    <!-- en: Its channels show up in Live TV next to the free ones. The link stays on this TV and isn\'t shown again, as it often holds your login. Vesper comes with no lists. -->
-    <string name="ps_pl_hint">Os canais dela aparecem na TV ao vivo ao lado dos gratuitos. O link fica nesta TV e não é mostrado de novo, pois muitas vezes contém seu login. O Vesper não vem com nenhuma lista.</string>
+    <!-- en: Its channels show up in Live TV next to the free ones. The link stays on this TV and isn\'t shown again, as it often holds your login. SuppA comes with no lists. -->
+    <string name="ps_pl_hint">Os canais dela aparecem na TV ao vivo ao lado dos gratuitos. O link fica nesta TV e não é mostrado de novo, pois muitas vezes contém seu login. O SuppA não vem com nenhuma lista.</string>
 
     <!-- en: Guide (XMLTV) link -->
     <string name="ps_guide_label">Link do guia (XMLTV)</string>
@@ -3568,8 +3568,8 @@
         <item quantity="other">já existem %d complementos nesta TV; remova um antes</item>
     </plurals>
 
-    <!-- en: this add-on has no channel lists or film and series lists Vesper can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
-    <string name="ad_nothing_to_show">este complemento não tem listas de canais nem listas de filmes e séries que o Vesper possa mostrar (complementos que só fornecem links, como os de torrent, são para o Nuvio ou o Stremio)</string>
+    <!-- en: this add-on has no channel lists or film and series lists SuppA can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
+    <string name="ad_nothing_to_show">este complemento não tem listas de canais nem listas de filmes e séries que o SuppA possa mostrar (complementos que só fornecem links, como os de torrent, são para o Nuvio ou o Stremio)</string>
 
     <!-- en: the add-on was removed from this TV -->
     <string name="ad_gone">o complemento foi removido desta TV</string>
@@ -3850,17 +3850,17 @@
     <!-- en: Crown -->
     <string name="av_crown">Coroa</string>
 
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="sm_bad_list">o complemento enviou uma lista que o Vesper não consegue ler</string>
+    <!-- en: the add-on sent a list SuppA can\'t read -->
+    <string name="sm_bad_list">o complemento enviou uma lista que o SuppA não consegue ler</string>
 
-    <!-- en: the add-on sent a schedule Vesper can\'t read -->
-    <string name="sm_bad_schedule">o complemento enviou uma programação que o Vesper não consegue ler</string>
+    <!-- en: the add-on sent a schedule SuppA can\'t read -->
+    <string name="sm_bad_schedule">o complemento enviou uma programação que o SuppA não consegue ler</string>
 
-    <!-- en: the add-on sent links Vesper can\'t read -->
-    <string name="sm_bad_links">o complemento enviou links que o Vesper não consegue ler</string>
+    <!-- en: the add-on sent links SuppA can\'t read -->
+    <string name="sm_bad_links">o complemento enviou links que o SuppA não consegue ler</string>
 
-    <!-- en: the add-on sent Vesper somewhere it can\'t follow -->
-    <string name="sm_bad_redirect">o complemento mandou o Vesper para um endereço que ele não consegue abrir</string>
+    <!-- en: the add-on sent SuppA somewhere it can\'t follow -->
+    <string name="sm_bad_redirect">o complemento mandou o SuppA para um endereço que ele não consegue abrir</string>
 
     <!-- en: the add-on redirected too many times -->
     <string name="sm_redirects">o complemento redirecionou vezes demais</string>
@@ -3901,8 +3901,8 @@
     <!-- en: GitHub has no version to install right now. Try again later -->
     <string name="upd_none_on_github">O GitHub não tem nenhuma versão para instalar agora. Tente mais tarde</string>
 
-    <!-- en: Couldn\'t read this Vesper\'s version. Try again in a moment -->
-    <string name="upd_own_version_unread">Não foi possível ler a versão deste Vesper. Tente de novo em instantes</string>
+    <!-- en: Couldn\'t read this SuppA\'s version. Try again in a moment -->
+    <string name="upd_own_version_unread">Não foi possível ler a versão deste SuppA. Tente de novo em instantes</string>
 
     <!-- en: You\'re on the latest version (v%s) -->
     <string name="upd_latest">Você está na versão mais recente (v%s)</string>
@@ -3910,14 +3910,14 @@
     <!-- en: Download wasn\'t a valid APK -->
     <string name="upd_not_apk">O download não era um APK válido</string>
 
-    <!-- en: That download isn\'t Vesper Home, so it wasn\'t installed -->
-    <string name="upd_not_vesper">Esse download não é o Vesper Home, então não foi instalado</string>
+    <!-- en: That download isn\'t SuppA, so it wasn\'t installed -->
+    <string name="upd_not_vesper">Esse download não é o SuppA, então não foi instalado</string>
 
     <!-- en: Couldn\'t check who signed the update. Use Downloader code 4975548 -->
     <string name="upd_signer_unread">Não foi possível verificar quem assinou a atualização. Use o código 4975548 no Downloader</string>
 
-    <!-- en: The update isn\'t signed like your Vesper Home, so it wasn\'t installed -->
-    <string name="upd_other_signer">A atualização não está assinada como o seu Vesper Home, então não foi instalada</string>
+    <!-- en: The update isn\'t signed like your SuppA, so it wasn\'t installed -->
+    <string name="upd_other_signer">A atualização não está assinada como o seu SuppA, então não foi instalada</string>
 
     <!-- en: This TV already has this version or newer -->
     <string name="upd_not_newer">Esta TV já tem esta versão ou uma mais nova</string>
@@ -3973,8 +3973,8 @@
     <!-- en: Evening mode screensaver -->
     <string name="wn_evening_title">A noite no protetor de tela</string>
 
-    <!-- en: With Evening mode on, Vesper’s Ambient screensaver also dims and warms after sunset. -->
-    <string name="wn_evening">Com o Modo noturno, o protetor de tela Ambient do Vesper também escurece e ganha tons quentes após o pôr do sol.</string>
+    <!-- en: With Evening mode on, SuppA’s Ambient screensaver also dims and warms after sunset. -->
+    <string name="wn_evening">Com o Modo noturno, o protetor de tela Ambient do SuppA também escurece e ganha tons quentes após o pôr do sol.</string>
 
     <!-- en: Spotlight keeps rotating -->
     <string name="wn_spotlight_title">Os destaques continuam</string>
@@ -4181,8 +4181,8 @@
     <!-- en: Empty backup file -->
     <string name="bk_empty">Arquivo de backup vazio</string>
 
-    <!-- en: Not a Vesper Home backup file -->
-    <string name="bk_not_vesper">Não é um arquivo de backup do Vesper Home</string>
+    <!-- en: Not a SuppA backup file -->
+    <string name="bk_not_vesper">Não é um arquivo de backup do SuppA</string>
 
     <!-- en: Backup is missing settings -->
     <string name="bk_no_settings">Faltam configurações no backup</string>
@@ -4190,8 +4190,8 @@
     <!-- en: This backup file is damaged or incomplete. Nothing on the TV was changed. -->
     <string name="bk_damaged">Este arquivo de backup está danificado ou incompleto. Nada foi alterado na TV.</string>
 
-    <!-- en: This backup was locked in a way this Vesper can\'t open. Nothing on the TV was changed. -->
-    <string name="bk_unknown_lock">Este backup foi protegido de um jeito que este Vesper não consegue abrir. Nada foi alterado na TV.</string>
+    <!-- en: This backup was locked in a way this SuppA can\'t open. Nothing on the TV was changed. -->
+    <string name="bk_unknown_lock">Este backup foi protegido de um jeito que este SuppA não consegue abrir. Nada foi alterado na TV.</string>
 
     <!-- en: Restored settings from backup -->
     <string name="bk_restored">Configurações restauradas do backup</string>
@@ -4215,14 +4215,14 @@
     <!-- en: Pick a passphrase of %1$d to %2$d characters. -->
     <string name="bk_passphrase_length">Escolha uma senha de %1$d a %2$d caracteres.</string>
 
-    <!-- en: Vesper Home kept stopping -->
-    <string name="safe_title">O Vesper Home parou várias vezes</string>
+    <!-- en: SuppA kept stopping -->
+    <string name="safe_title">O SuppA parou várias vezes</string>
 
-    <!-- en: Home stopped several times in a row, so this plain screen is here instead. Your settings and profiles are untouched. Try again, or look for an update in Vesper settings: a new version brings Home back by itself. -->
-    <string name="safe_why">A tela inicial parou várias vezes seguidas, então esta tela simples aparece no lugar. Suas configurações e perfis estão intactos. Tente de novo ou procure uma atualização nas Configurações do Vesper: uma versão nova traz a tela inicial de volta sozinha.</string>
+    <!-- en: Home stopped several times in a row, so this plain screen is here instead. Your settings and profiles are untouched. Try again, or look for an update in SuppA settings: a new version brings Home back by itself. -->
+    <string name="safe_why">A tela inicial parou várias vezes seguidas, então esta tela simples aparece no lugar. Suas configurações e perfis estão intactos. Tente de novo ou procure uma atualização nas Configurações do SuppA: uma versão nova traz a tela inicial de volta sozinha.</string>
 
-    <!-- en: Try Vesper again -->
-    <string name="safe_try_again">Tentar o Vesper de novo</string>
+    <!-- en: Try SuppA again -->
+    <string name="safe_try_again">Tentar o SuppA de novo</string>
 
     <!-- en: Android settings -->
     <string name="safe_android_settings">Configurações do Android</string>
@@ -4233,8 +4233,8 @@
     <!-- en: For a bug report: -->
     <string name="safe_bug_report">Para relatar um bug:</string>
 
-    <!-- en: Couldn\'t open Vesper\'s Home -->
-    <string name="safe_home_failed">Não foi possível abrir a tela inicial do Vesper</string>
+    <!-- en: Couldn\'t open SuppA\'s Home -->
+    <string name="safe_home_failed">Não foi possível abrir a tela inicial do SuppA</string>
 
     <!-- en: Couldn\'t open it -->
     <string name="safe_open_failed">Não foi possível abrir</string>
@@ -4287,8 +4287,8 @@
     <!-- en: Sleep timer: going to sleep in 1 minute -->
     <string name="sl_one_minute">Timer de desligamento: modo de espera em 1 minuto</string>
 
-    <!-- en: To turn off the TV, switch on Vesper Home button (Android 9+) or Network debugging -->
-    <string name="sl_cant">Para desligar a TV, ative “Botão Início do Vesper” (Android 9+) ou a Depuração de rede</string>
+    <!-- en: To turn off the TV, switch on SuppA button (Android 9+) or Network debugging -->
+    <string name="sl_cant">Para desligar a TV, ative “Botão Início do SuppA” (Android 9+) ou a Depuração de rede</string>
 
     <!-- en: Automatic -->
     <string name="wx_automatic">Automático</string>

@@ -83,7 +83,7 @@ final class PhoneSetup {
     private volatile ThreadPoolExecutor pool;
     private volatile boolean running;
     private volatile boolean phoneConnected;
-    /** Vesper is on the TV, not gone behind another app: from there Android lets it open the TV's own settings, else it quietly doesn't. */
+    /** SuppA is on the TV, not gone behind another app: from there Android lets it open the TV's own settings, else it quietly doesn't. */
     volatile boolean onTv = true;
     private String token = "";
 
@@ -497,7 +497,7 @@ final class PhoneSetup {
             return;
         }
         homeStarted = true;
-        // Once it works Vesper's Home comes up, and that closes this page: the phone still gets its answer (Chromecast, 17 Dec).
+        // Once it works SuppA's Home comes up, and that closes this page: the phone still gets its answer (Chromecast, 17 Dec).
         synchronized (activeSockets) { activeSockets.remove(sock); }
         int r = HomeUnlock.run(app, code);
         if (r == HomeUnlock.DONE) {
@@ -611,7 +611,7 @@ final class PhoneSetup {
                 }
             }
         }
-        // A Stremio add-on (its own button on the page). Its manifest is read first: only an add-on Vesper can use is
+        // A Stremio add-on (its own button on the page). Its manifest is read first: only an add-on SuppA can use is
         // saved. Like a playlist link, the link is never sent back to the page.
         if (o.has("addon")) {
             String raw = o.optString("addon", "").trim();
@@ -797,7 +797,7 @@ final class PhoneSetup {
         for (Apps.App a : all) if (!dockSet.contains(a.pkg)) ordered.add(a);
 
         JSONArray arr = new JSONArray();
-        // Built-in Vesper dock/header buttons first so monochrome icon setups can theme them too
+        // Built-in SuppA dock/header buttons first so monochrome icon setups can theme them too
         String[][] tiles = {
                 {Apps.ICON_LIVETV, Tr.s(R.string.hm_live_tv)},
                 {Apps.ICON_ALLAPPS, Tr.s(R.string.hm_all_apps)},
@@ -808,7 +808,7 @@ final class PhoneSetup {
                 JSONObject obj = new JSONObject();
                 obj.put("pkg", t[0]);
                 obj.put("label", t[1]);
-                obj.put("badge", "Vesper");
+                obj.put("badge", "SuppA");
                 obj.put("custom", Apps.hasCustomIcon(app, t[0]));
                 arr.put(obj);
             } catch (Throwable ignored) {}
@@ -911,7 +911,7 @@ final class PhoneSetup {
     static final String LIVE_TV_GUIDE = "https://github.com/KC900/vesper-home#live-tv-optional";
 
     /**
-     * The setup page (1.7.0: in the language of Vesper's texts). Every text is made safe for HTML, or for the script in
+     * The setup page (1.7.0: in the language of SuppA's texts). Every text is made safe for HTML, or for the script in
      * T; links and bold names go in where a text has a placeholder for them, so no translation carries markup.
      * {@code liveTv}, {@code nextId} and {@code weatherCity} come escaped; {@code addonsHtml} and {@code homeCard} are
      * markup. Plain Java, so the checks build it.
@@ -959,7 +959,7 @@ final class PhoneSetup {
                 + ".wp{position:relative}.wp img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#1a2030}"
                 + ".wp button{position:absolute;right:6px;top:6px}"
                 + "</style></head><body><div class=wrap>"
-                + "<h1>Vesper Home</h1><p class=sub>" + html(Tr.s(R.string.ps_sub)) + "</p>"
+                + "<h1>SuppA</h1><p class=sub>" + html(Tr.s(R.string.ps_sub)) + "</p>"
                 + (tmdbHint.isEmpty() ? "" : homeCard) // a new TV: the TMDB key first
                 + "<div class=card><h2>" + html(Tr.s(R.string.ps_card_setup)) + "</h2>"
                 + "<label style='margin-top:0'>" + html(Tr.s(R.string.ps_tmdb_label)) + " \u00b7 " + getKey + "</label>"

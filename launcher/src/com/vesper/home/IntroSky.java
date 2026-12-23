@@ -20,8 +20,8 @@ import android.view.WindowManager;
 import java.util.Random;
 
 /**
- * The welcome when the TV starts with Vesper as its home screen (1.6.0): a night sky in Vesper's colours with the
- * evening star, its two rings and the coloured stars of the Vesper brain, then "vesper" and "HOME". It builds up in
+ * The welcome when the TV starts with SuppA as its home screen (1.6.0): a night sky in SuppA's colours with the
+ * evening star, its two rings and the coloured stars of the SuppA brain, then "vesper" and "HOME". It builds up in
  * about three seconds, holds a moment (a shooting star goes by) and then fades into Home by itself: about five
  * seconds in all, with nothing to press (1.6.0 RC5; before, it waited for a button). A button skips it at once, and
  * that press goes no further than the welcome. The profile picker, What's new and an update notice come after it.
@@ -35,7 +35,7 @@ final class IntroSky {
 
     // ------------------------------------------------------------------ colours (branding/README.md, the brain's icon)
 
-    /** The coloured stars: the eight colours round the star on the Vesper brain's icon. */
+    /** The coloured stars: the eight colours round the star on the SuppA brain's icon. */
     static final int[] HUES = {0xFFE8B47B, 0xFF6FC3FF, 0xFF9BE29B, 0xFFF2A7C3, 0xFFC7A6FF, 0xFFFFD86F, 0xFF7FE0D4, 0xFFF59A7A};
     static final int WARM_WHITE = 0xFFF8EDDC, COOL_WHITE = 0xFFDDE6FF, AMBER = 0xFFE8B47B, HORIZON = 0xFFD5AB77, GLOW = 0xFFB77A42;
     static final int SKY_TOP = 0xFF141C36, SKY_MID = 0xFF090C15, SKY_EDGE = 0xFF05070D, GROUND_TOP = 0xFF17130F, GROUND = 0xFF080A11;
@@ -72,8 +72,8 @@ final class IntroSky {
     /** Once shown, not again for this long: Android can report one start twice (the screen, then the HDMI picture). */
     static final long AGAIN_AFTER_MS = 2 * 60_000L;
     /**
-     * Vesper starting this soon after the box itself started is the TV starting, and gets the welcome. Later, a first
-     * Home is Android starting Vesper again (or the box booted into an app): no welcome. Shorter than who's watching's
+     * SuppA starting this soon after the box itself started is the TV starting, and gets the welcome. Later, a first
+     * Home is Android starting SuppA again (or the box booted into an app): no welcome. Shorter than who's watching's
      * window ({@link Profiles.Wake#BOOT_WINDOW_MS}): an app the box started into can't get it when you go Home.
      */
     static final long BOOT_START_MS = 2 * 60_000L;
@@ -94,18 +94,18 @@ final class IntroSky {
         return lastShownAt <= 0 || now < lastShownAt || now - lastShownAt > AGAIN_AFTER_MS;
     }
 
-    /** Whether Vesper's first Home, {@code elapsed} ms after the box started, is the TV starting (see {@link #BOOT_START_MS}). */
+    /** Whether SuppA's first Home, {@code elapsed} ms after the box started, is the TV starting (see {@link #BOOT_START_MS}). */
     static boolean bootStart(long elapsed) {
         return elapsed >= 0 && elapsed <= BOOT_START_MS;
     }
 
     /**
      * When the welcome last showed, as this TV notes it ("boot elapsed", in a file of its own: not in a backup, and
-     * kept when Android restarts Vesper). A note from an earlier start of the box doesn't count (0): its clock has
+     * kept when Android restarts SuppA). A note from an earlier start of the box doesn't count (0): its clock has
      * started again. {@code boot} is the box's start count ({@link CrashGuard#bootId}), -1 when it can't be read.
      * <p>
      * Unknown on both sides counts as the same start, on purpose (RC5-RC6 review, P3-4; kept for 1.6.1). Android has
-     * the count from 7.0 and Vesper needs 8.0, so it's unknown only where the firmware hides it. There, a welcome from
+     * the count from 7.0 and SuppA needs 8.0, so it's unknown only where the firmware hides it. There, a welcome from
      * the start before can make this start skip its welcome (when it showed earlier in that start's clock and less
      * than {@link #AGAIN_AFTER_MS} before now). Telling starts apart there would take the wall clock, which jumps
      * when a box without a clock battery sets its time, and then one start can get two welcomes: worse than a

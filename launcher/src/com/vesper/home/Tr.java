@@ -63,7 +63,7 @@ final class Tr {
     }
 
     /**
-     * How a date is written: in English Vesper's own pattern ({@code english}, like "EEEE, d MMMM"); in another
+     * How a date is written: in English SuppA's own pattern ({@code english}, like "EEEE, d MMMM"); in another
      * language Android's best pattern for the same fields ({@code fields}, like "EEEEdMMMM"), as its day and month
      * names already are.
      */
@@ -85,7 +85,7 @@ final class Tr {
 
     /**
      * The language the texts on screen are in, for the names that go with them (languages, countries): the TV's when
-     * Vesper has its texts in the TV's language, else English. A TV in Swedish shows the English texts, so English
+     * SuppA has its texts in the TV's language, else English. A TV in Swedish shows the English texts, so English
      * names too ("German", not "Tyska"): every strings.xml says its own language in tr_language.
      */
     static Locale locale() {
@@ -102,7 +102,7 @@ final class Tr {
 
     /**
      * A language's name in the language {@code in} ({@code code}: ISO 639-1, or 639-2 where there's none): English
-     * keeps Vesper's own; another language gets the name Android and Java know in it, with a capital as at the start
+     * keeps SuppA's own; another language gets the name Android and Java know in it, with a capital as at the start
      * of a menu item; one they don't know, the English.
      */
     static String languageName(String code, String english, Locale in) {

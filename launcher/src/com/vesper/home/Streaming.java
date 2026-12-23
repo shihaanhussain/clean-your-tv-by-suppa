@@ -212,7 +212,7 @@ final class Streaming {
 
         /**
          * The link that opens a title's page in VesperTV, as agreed on GitHub #9: both ids when known (the best match),
-         * and only real ones. Vesper keeps "tmdb:603" where a title has no IMDb id. Null without any id.
+         * and only real ones. SuppA keeps "tmdb:603" where a title has no IMDb id. Null without any id.
          */
         static String vesperTvUri(String type, String imdbId, long tmdbId) {
             String imdb = Addons.imdbOf(imdbId);
@@ -1228,7 +1228,7 @@ final class Streaming {
             R.string.st_genre_action_adventure, R.string.st_genre_kids, R.string.st_genre_news, R.string.st_genre_reality,
             R.string.st_genre_scifi_fantasy, R.string.st_genre_soap, R.string.st_genre_talk, R.string.st_genre_war_politics};
 
-    /** A genre's name in the TV's language (a title keeps the one it was saved with), or null for one Vesper doesn't know. */
+    /** A genre's name in the TV's language (a title keeps the one it was saved with), or null for one SuppA doesn't know. */
     static String genreName(int id) {
         for (int i = 0; i < GENRE_IDS.length; i++) if (GENRE_IDS[i] == id) return Tr.t(GENRE_TEXTS[i]);
         return null;
@@ -1977,9 +1977,9 @@ final class Streaming {
         private Trailer() {}
 
         /**
-         * Asks the player to close when the trailer is done, so Back from it is Vesper again (1.9.0, asked on Reddit).
+         * Asks the player to close when the trailer is done, so Back from it is SuppA again (1.9.0, asked on Reddit).
          * Without it YouTube for Android TV went to its own menu on Back, then its side menu, then its sign-in screen
-         * (seen on the Shield); with it, one Back was Vesper. SmartTube went back to Vesper either way; an app that
+         * (seen on the Shield); with it, one Back was SuppA. SmartTube went back to SuppA either way; an app that
          * doesn't know it ignores it. YouTube for Fire TV not tried.
          */
         static final String FINISH_ON_ENDED = "finish_on_ended";

@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * The Home button without a computer (1.8.0). From Android 13 on, Android blocks the accessibility service of an app
  * installed outside a store, and Google TV's App info can't allow it. Someone switches on Wireless debugging on the TV
- * and types the six digits it shows on the phone page; Vesper pairs with its own TV ({@link AdbPair}), lifts the block,
+ * and types the six digits it shows on the phone page; SuppA pairs with its own TV ({@link AdbPair}), lifts the block,
  * switches its service on and switches Wireless debugging off again. Its key is made for this one time and never saved.
  * The TV's own home app stays the default one, so switching the service off is all it takes to go back (Android TV's
  * settings have no page to choose another). Google TV opens its own for Home anyway, whatever the default.
@@ -51,7 +51,7 @@ final class HomeUnlock {
         List<Integer> ports(String type) throws Exception;
         /** An {@link AdbPair} answer. */
         int pair(int port) throws Exception;
-        /** Runs the command; whether Vesper's service is on after it. */
+        /** Runs the command; whether SuppA's service is on after it. */
         boolean unlock(int port) throws Exception;
         /** Only switches Wireless debugging off. */
         void debuggingOff(int port) throws Exception;
@@ -62,7 +62,7 @@ final class HomeUnlock {
     /**
      * A TV can still name a port nobody listens on any more next to the real one ("name" and "name (2)", seen on a
      * Chromecast), so every port counts. Never with a quick test connection first: Android drops the connection that
-     * follows a quickly closed one. However it ends once paired, Wireless debugging goes off if Vesper can still reach it.
+     * follows a quickly closed one. However it ends once paired, Wireless debugging goes off if SuppA can still reach it.
      */
     static int run(Tv tv) throws Exception {
         int paired = AdbPair.UNREACHABLE;
@@ -115,7 +115,7 @@ final class HomeUnlock {
             KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");
             g.initialize(2048);
             final KeyPair keys = g.generateKeyPair();
-            final String name = AdbLocal.pubKey((RSAPublicKey) keys.getPublic()) + " Vesper-Home";
+            final String name = AdbLocal.pubKey((RSAPublicKey) keys.getPublic()) + " SuppA-Home";
             int r = run(new Tv() {
                 @Override public List<Integer> ports(String type) throws Exception { return announced(c, type); }
                 @Override public int pair(int port) { return AdbPair.pair(port, code, keys, name); }
@@ -229,7 +229,7 @@ final class HomeUnlock {
     }
 
     /**
-     * A row of the TV's own settings as this TV writes it: Vesper can be in another language than the TV, and a TV's
+     * A row of the TV's own settings as this TV writes it: SuppA can be in another language than the TV, and a TV's
      * maker can word it differently. Android's usual name for it where the TV's settings app doesn't tell.
      */
     private static String menuName(Context c, String name, String usual) {

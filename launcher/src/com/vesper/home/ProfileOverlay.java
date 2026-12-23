@@ -270,7 +270,7 @@ final class ProfileOverlay {
         col.addView(status, lp(U.WRAP, V.dp(STATUS_H), 0, 3, 0, 0));
     }
 
-    /** Vesper's evening light: a faint, still amber glow rising from below the picker. Drawn once per size. */
+    /** SuppA's evening light: a faint, still amber glow rising from below the picker. Drawn once per size. */
     private static final class DuskGlow extends View {
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 

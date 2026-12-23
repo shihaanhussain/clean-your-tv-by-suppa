@@ -24,7 +24,7 @@ import java.lang.ref.WeakReference;
 import java.util.Arrays;
 
 /**
- * What Vesper's own surfaces are made of (Settings › Look &amp; feel › Finish, 1.8.0): Frost, the dark glass it always
+ * What SuppA's own surfaces are made of (Settings › Look &amp; feel › Finish, 1.8.0): Frost, the dark glass it always
  * had; Crystal, clear glass whose edges bend the picture behind them; Basalt, dark matte stone.
  *
  * Every surface still makes its Frost drawing and hands it in here: with Frost chosen it comes back untouched.

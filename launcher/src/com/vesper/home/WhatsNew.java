@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * "What's new": a glass card with the highlights of this release. Home shows it once after Vesper was updated on
+ * "What's new": a glass card with the highlights of this release. Home shows it once after SuppA was updated on
  * the TV (a first install doesn't need it), and Settings › Backup &amp; updates opens it again. The notes, and when
  * they're due, are plain Java (the host checks run them); {@link Card} is the view.
  */
@@ -73,7 +73,7 @@ final class WhatsNew {
 
     /**
      * The highlights this TV gets: only what's true on it. A Fire TV keeps Amazon's screensaver, so it isn't promised
-     * Vesper's in the evening; a TV without a TMDB key gets no second pictures. Pure.
+     * SuppA's in the evening; a TV without a TMDB key gets no second pictures. Pure.
      */
     static Item[] items(boolean fireTv, boolean tmdbKey) {
         java.util.List<Item> out = new java.util.ArrayList<>();
@@ -91,7 +91,7 @@ final class WhatsNew {
     static final int NOTHING = 0, SHOW = 1, MARK_SEEN = 2;
 
     /**
-     * {@code seen}: the notes this TV had last (null: none yet). {@code updated}: Vesper was updated on this TV, not
+     * {@code seen}: the notes this TV had last (null: none yet). {@code updated}: SuppA was updated on this TV, not
      * installed fresh. A first install's news isn't news: it's remembered as seen, so a later small update that
      * keeps the same notes doesn't bring them up either.
      */
@@ -116,7 +116,7 @@ final class WhatsNew {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(K_SEEN, RELEASE).apply();
     }
 
-    /** Vesper was updated on this TV (in the app, with Downloader, with adb...), not only installed. */
+    /** SuppA was updated on this TV (in the app, with Downloader, with adb...), not only installed. */
     private static boolean updated(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
@@ -202,7 +202,7 @@ final class WhatsNew {
             star.setColor(accent);
             star.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             brand.addView(star, lp(15, 15, 0, 0, 7, 0));
-            TextView word = V.caps(act, "Vesper", 10.5f, 0xD9F4F5F7);
+            TextView word = V.caps(act, "SuppA", 10.5f, 0xD9F4F5F7);
             word.setLetterSpacing(0.26f);
             brand.addView(word);
             card.addView(brand, lp(U.WRAP, U.WRAP, 0, 0, 0, 9));
@@ -211,7 +211,7 @@ final class WhatsNew {
             title.setLetterSpacing(-0.02f);
             card.addView(title, lp(U.WRAP, U.WRAP, 0, 0, 0, 9));
 
-            TextView pill = V.text(act, "Vesper " + RELEASE, 11, 700, U.mix(accent, 0xFFFFFFFF, 0.38f));
+            TextView pill = V.text(act, "SuppA " + RELEASE, 11, 700, U.mix(accent, 0xFFFFFFFF, 0.38f));
             pill.setPadding(V.dp(11), V.dp(5), V.dp(11), V.dp(5));
             pill.setBackground(V.shape(U.alpha(accent, 0.20f), 11, U.alpha(accent, 0.34f)));
             card.addView(pill, lp(U.WRAP, U.WRAP, 0, 0, 0, 16));

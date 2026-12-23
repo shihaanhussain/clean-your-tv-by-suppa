@@ -15,10 +15,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The live TV picture in the TV guide and behind Home's Live TV tile: the part of Android's VideoView that Vesper
+ * The live TV picture in the TV guide and behind Home's Live TV tile: the part of Android's VideoView that SuppA
  * uses, with one change. VideoView resets and releases a channel's player on the main thread, and while a stream
  * is still connecting MediaPlayer.reset() waits for the network. Leaving the guide during "Buffering…" (or zapping
- * away from such a channel) froze all of Vesper for up to ~20 s, and Android dropped the remote's keys meanwhile
+ * away from such a channel) froze all of SuppA for up to ~20 s, and Android dropped the remote's keys meanwhile
  * (an ANR in Settings). Here an old player is handed to a background thread to be reset and released.
  *
  * <p>A player stuck on the network can take a long time to let go of the picture's surface, and no other player

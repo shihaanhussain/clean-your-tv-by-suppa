@@ -25,7 +25,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
 /**
- * Talks to the TV's own debugging port (127.0.0.1:5555, or Wireless debugging's) so Vesper can run a shell command
+ * Talks to the TV's own debugging port (127.0.0.1:5555, or Wireless debugging's) so SuppA can run a shell command
  * with shell rights, without a PC (the Home button unlock, the sleep timer's TV off, Settings' tweaks). The first time,
  * the TV asks "Allow debugging?" once; choose Always allow with the remote.
  */
@@ -39,10 +39,10 @@ final class AdbLocal {
 
     static String exec(Context c, String cmd) { return exec(c, cmd, true); }
 
-    /** {@code ask} false: where debugging hasn't been allowed for Vesper yet, give up instead of asking on screen (1.8.0). */
+    /** {@code ask} false: where debugging hasn't been allowed for SuppA yet, give up instead of asking on screen (1.8.0). */
     static String exec(Context c, String cmd, boolean ask) { return exec(c, 5555, null, cmd, ask); }
 
-    /** {@code own}: the key to show (null: Vesper's saved one). {@code port}: Wireless debugging has its own, over TLS. */
+    /** {@code own}: the key to show (null: SuppA's saved one). {@code port}: Wireless debugging has its own, over TLS. */
     static synchronized String exec(Context c, int port, KeyPair own, String cmd, boolean ask) {
         state = "idle"; // this attempt's own answer: an earlier prompt on screen doesn't stay "waiting" (sweep, 21 Dec)
         Socket s = new Socket();

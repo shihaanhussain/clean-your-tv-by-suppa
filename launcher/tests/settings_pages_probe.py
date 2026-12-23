@@ -53,7 +53,7 @@ class Context {
     int checkSelfPermission(String p) { return mine.contains(p) ? 0 : -1; }
     void startActivity(Intent i) {
         tried.add(i);
-        if (!has.contains(i.name != null ? i.name : i.action)) throw new RuntimeException("no such page, or not for Vesper");
+        if (!has.contains(i.name != null ? i.name : i.action)) throw new RuntimeException("no such page, or not for SuppA");
         opened = i;
     }
 }
@@ -85,7 +85,7 @@ public class Probe {
 
         fire.pm.page(WIFI, null); fire.pm.page(SOUND, "amazon.only");
         eq(true, Apps.mayOpen(fire, WIFI), "a page for everyone is offered");
-        eq(false, Apps.mayOpen(fire, SOUND), "a page Vesper may not open is left out");
+        eq(false, Apps.mayOpen(fire, SOUND), "a page SuppA may not open is left out");
         fire.mine.add("amazon.only");
         eq(true, Apps.mayOpen(fire, SOUND), "with the permission it's offered");
         eq(false, Apps.mayOpen(bare, WIFI), "a page that isn't there is left out");

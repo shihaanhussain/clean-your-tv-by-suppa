@@ -49,7 +49,7 @@ final class Apps {
     }
 
     private static final Map<String, String> KNOWN = new HashMap<>();
-    static final Set<String> HIDDEN = new HashSet<>(); // never listed (Vesper itself, system helpers)
+    static final Set<String> HIDDEN = new HashSet<>(); // never listed (SuppA itself, system helpers)
     /** Default order before the launcher has learned what you use. */
     static final String[] SEED = {
             "com.nuvio.tv.test", "com.nuvio.tv", "com.nuvio.tv.ke", "com.nuvio.enhanced", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom",
@@ -85,7 +85,7 @@ final class Apps {
         for (String s : play) KNOWN.put(s, PLAY);
         for (String s : listen) KNOWN.put(s, LISTEN);
         for (String s : tools) KNOWN.put(s, TOOLS);
-        Collections.addAll(HIDDEN, "com.vesper.home", "com.android.camera2", "com.xgimi.bugreportsender",
+        Collections.addAll(HIDDEN, "tv.suppa.home", "com.vesper.home", "com.android.camera2", "com.xgimi.bugreportsender",
                 "com.mediatek.wwtv.webview", "com.thorium.webview", "com.android.tv.settings.system",
                 "com.xgimi.uiconfiguration");
     }
@@ -414,8 +414,8 @@ final class Apps {
     }
 
     /**
-     * The app Live TV opens (1.7.0), or null for Vesper's own TV guide: the one chosen, when it's a real package name,
-     * not Vesper itself, and still on the TV. One that was uninstalled (or a backup's, from another TV) falls back to
+     * The app Live TV opens (1.7.0), or null for SuppA's own TV guide: the one chosen, when it's a real package name,
+     * not SuppA itself, and still on the TV. One that was uninstalled (or a backup's, from another TV) falls back to
      * the guide, so Live TV never goes nowhere. Pure: {@code installed} says what's on the TV.
      */
     static String liveTvApp(String chosen, String self, java.util.function.Predicate<String> installed) {
@@ -493,7 +493,7 @@ final class Apps {
 
     static boolean start(Context c, Intent i) {
         // Fire OS (seen on 8) opens its settings through Amazon's home screen, and Back ended there. Asked for by name, Back
-        // is Vesper again. Other TVs don't have this page and go on with the ordinary request.
+        // is SuppA again. Other TVs don't have this page and go on with the ordinary request.
         if (Settings.ACTION_SETTINGS.equals(i.getAction()) && start(c, new Intent().setClassName("com.amazon.tv.launcher",
                 "com.amazon.tv.launcher.ui.MainSettingsActivity").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))) return true;
         try {
@@ -505,12 +505,12 @@ final class Apps {
         }
     }
 
-    /** A page of Android's own settings: it starts fresh, or Back would go to the page left open there, not to Vesper. */
+    /** A page of Android's own settings: it starts fresh, or Back would go to the page left open there, not to SuppA. */
     static boolean ownPage(String action) {
         return action != null && action.startsWith("android.settings.");
     }
 
-    /** Whether this TV has a page for {@code action} that Vesper may open: a Fire TV keeps its sound page for Amazon's own apps. */
+    /** Whether this TV has a page for {@code action} that SuppA may open: a Fire TV keeps its sound page for Amazon's own apps. */
     static boolean mayOpen(Context c, String action) {
         ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(action), PackageManager.MATCH_DEFAULT_ONLY);
         if (r == null || r.activityInfo == null) return false;
@@ -604,7 +604,7 @@ final class Apps {
         p.edit().putInt(U.P_ICON_REV, p.getInt(U.P_ICON_REV, 0) + 1).apply();
     }
 
-    /** Encodes the app's (or built-in Vesper tile's) current icon as a small PNG for the Phone Setup page. */
+    /** Encodes the app's (or built-in SuppA tile's) current icon as a small PNG for the Phone Setup page. */
     static byte[] iconPngBytes(Context c, String pkg) {
         if (c == null || !U.isValidPackageName(pkg)) return null;
         try {

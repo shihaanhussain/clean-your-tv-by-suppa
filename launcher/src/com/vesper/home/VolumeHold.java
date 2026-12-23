@@ -3,7 +3,7 @@ package com.vesper.home;
 /**
  * Holding Volume up or down where Android loses the key's repeats (1.9.0, GitHub #19 and #5).
  *
- * <p>The Vesper Home button service asks Android for every key (it has to, for the Home key and the button jobs).
+ * <p>The SuppA button service asks Android for every key (it has to, for the Home key and the button jobs).
  * On some TVs (a Xiaomi on Android 11, Hisense on Android 12) the repeats of a held key are lost on that path: the
  * volume moves one step and stops, however long the key is held. Android can't tell us in advance which TVs do this,
  * so the service watches the volume and steps it itself only when the TV has shown it: the press moved the volume
@@ -28,7 +28,7 @@ final class VolumeHold {
         boolean fixed();
         /** One step up (+1) or down (-1), with the TV's volume bar. */
         void step(int dir);
-        /** The first step of Vesper's own that landed as expected, once for this helper: the line in the TV's log. */
+        /** The first step of SuppA's own that landed as expected, once for this helper: the line in the TV's log. */
         void steppingHere();
     }
 

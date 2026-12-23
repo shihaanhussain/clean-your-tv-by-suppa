@@ -11,7 +11,7 @@ import android.view.View;
 final class Icon extends View {
     static final int HDMI = 4, GEAR = 5, SLIDERS = 6, WALL = 7, SEARCH = 8, PLAY = 9, INFO = 10, NEXT = 12, APPS = 14,
             CHECK = 15, SUN = 17, MOON = 18, MIC = 26, CLOSE = 27, GRID9 = 28, USER = 29, STORAGE = 31, BACKUP = 32,
-            VESPER_STAR = 33, NOTE = 38;
+            VESPER_STAR = 33, NOTE = 38, SHIELD = 39;
 
     private final int type;
     private int color = 0xFFFFFFFF;
@@ -104,6 +104,12 @@ final class Icon extends View {
                 c.drawCircle(12, 12, 9, p);
                 c.drawLine(12, 11, 12, 16.5f, p);
                 c.drawCircle(12, 7.6f, 1.1f, fill);
+                break;
+            case SHIELD: // SuppA: a VPN is on
+                path.reset(); path.moveTo(12, 3); path.lineTo(19.5f, 6); path.lineTo(19.5f, 11.5f);
+                path.cubicTo(19.5f, 16.5f, 16.5f, 19.5f, 12, 21.3f); path.cubicTo(7.5f, 19.5f, 4.5f, 16.5f, 4.5f, 11.5f); path.lineTo(4.5f, 6); path.close();
+                path.moveTo(8.7f, 12); path.lineTo(11.2f, 14.5f); path.lineTo(15.5f, 9.6f);
+                c.drawPath(path, p);
                 break;
             case NEXT:
                 path.reset(); path.moveTo(9.5f, 6); path.lineTo(15.5f, 12); path.lineTo(9.5f, 18);

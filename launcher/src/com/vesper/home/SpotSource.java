@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Where the spotlight's titles come from (Settings › Titles from, per profile; 1.8.0, GitHub #4): Vesper's picks
+ * Where the spotlight's titles come from (Settings › Titles from, per profile; 1.8.0, GitHub #4): SuppA's picks
  * ({@link Streaming#trending}), or one list of your own, in its own order: Continue watching, the Watchlist or a list
- * of one of your add-ons. While that list is empty, or can't be read, Vesper's picks show.
+ * of one of your add-ons. While that list is empty, or can't be read, SuppA's picks show.
  */
 final class SpotSource {
     private SpotSource() {}
 
-    /** The two lists Vesper keeps itself; "" is Vesper's picks, anything else an add-on list's {@link Addons.HomeList#key}. */
+    /** The two lists SuppA keeps itself; "" is SuppA's picks, anything else an add-on list's {@link Addons.HomeList#key}. */
     static final String PICKS = "", CW = "cw", WL = "wl";
 
     static String of(SharedPreferences p) {
@@ -31,7 +31,7 @@ final class SpotSource {
 
     /**
      * Whether a list of your own is picked that can have titles. An add-on list that's gone for good (its add-on was
-     * removed, or no longer has it) counts as Vesper's picks; one that isn't read yet counts as yours.
+     * removed, or no longer has it) counts as SuppA's picks; one that isn't read yet counts as yours.
      */
     static boolean own(Context c) {
         String src = of(U.prefs(c));
@@ -82,7 +82,7 @@ final class SpotSource {
     }
 
     /**
-     * The spotlight's titles for Vesper as the TV's screensaver, which runs without Home: the same source, read here.
+     * The spotlight's titles for SuppA as the TV's screensaver, which runs without Home: the same source, read here.
      * On a background thread.
      */
     static List<Nuvio.Item> forScreensaver(Context app) {

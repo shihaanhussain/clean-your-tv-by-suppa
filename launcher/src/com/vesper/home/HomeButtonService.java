@@ -16,17 +16,17 @@ import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityEvent;
 
 /**
- * The remote's buttons, as far as Vesper needs them. Android TV sends the Home key to the system's own
+ * The remote's buttons, as far as SuppA needs them. Android TV sends the Home key to the system's own
  * home screen; an accessibility service that filters key events is the one supported way to get it first.
  * It started from Veil's HomeButtonService (github.com/trbrnt/Veil, Copyright trbrnt, GPL-3.0), by way of
  * Horizon Home Kit.
  * This service asks for key events and for "a different window is now in front", nothing more: it can't read
  * what's on the screen (canRetrieveWindowContent is off in res/xml/home_button_service.xml).
  *
- * Home button: opens Vesper. Two quick presses open recent apps and holding it opens All apps, as on the
+ * Home button: opens SuppA. Two quick presses open recent apps and holding it opens All apps, as on the
  * stock home screen (Android only does that itself when it gets the key, and here it never does). If the
- * stock home screen still comes up some other way (a system dialog), Vesper is put back in front. An update
- * of Vesper itself is caught when this service starts again (see onServiceConnected).
+ * stock home screen still comes up some other way (a system dialog), SuppA is put back in front. An update
+ * of SuppA itself is caught when this service starts again (see onServiceConnected).
  *
  * "Ask who's watching on wake": when the screen turns on, or the TV is switched back on while this box stayed
  * awake (its HDMI comes back), Home comes to the front with the profile picker, unless a different app came up
@@ -53,13 +53,13 @@ public class HomeButtonService extends AccessibilityService {
     private String netflixJob;          // the Netflix button's job at that press (null: none), 1.7.0
     private boolean netflixJobDone;     // and whether it has run over Netflix since
     private String lastApp, appAtPress; // the app in front now / when the Netflix button was pressed
-    private String lastCls, clsAtPress; // and its screen (Vesper's Settings comes back as Settings)
+    private String lastCls, clsAtPress; // and its screen (SuppA's Settings comes back as Settings)
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private String appAtSleep;          // the app in front when the screen (or the TV) went off
     private long tvOffAt, lastAskAt;    // elapsedRealtime: HDMI went away / we last asked who's watching
     private boolean screenRxOn, hdmiRxOn;
-    /** Context.RECEIVER_NOT_EXPORTED (API 33); Vesper compiles against an older SDK. */
+    /** Context.RECEIVER_NOT_EXPORTED (API 33); SuppA compiles against an older SDK. */
     private static final int RECEIVER_NOT_EXPORTED_FLAG = 0x4;
     /** Android's (hidden) HDMI hotplug broadcast, sticky, extra "state": the TV on the other end on or off. */
     private static final String ACTION_HDMI_PLUGGED = "android.intent.action.HDMI_PLUGGED";
@@ -122,7 +122,7 @@ public class HomeButtonService extends AccessibilityService {
     /** How soon after an update this service must be back for it to count as "the update just stopped Home". */
     static final long REOPEN_WINDOW_MS = 30_000;
 
-    /** Called by Home from onResume (true) and onPause (false). An update stops Vesper without an onPause. */
+    /** Called by Home from onResume (true) and onPause (false). An update stops SuppA without an onPause. */
     static void noteHomeInFront(Context c, boolean inFront) {
         c.getSharedPreferences(STATE, Context.MODE_PRIVATE).edit().putBoolean(K_IN_FRONT, inFront).apply();
     }
@@ -136,13 +136,13 @@ public class HomeButtonService extends AccessibilityService {
         c.getSharedPreferences(STATE, Context.MODE_PRIVATE).edit().putLong(K_SELF_UPDATE_AT, System.currentTimeMillis()).apply();
     }
 
-    /** Home was on screen when Vesper was updated, and that update was just now. */
+    /** Home was on screen when SuppA was updated, and that update was just now. */
     static boolean reopenAfterUpdate(boolean homeWasInFront, long updatedAtMs, long nowMs) {
         return reopenAfterUpdate(homeWasInFront, 0L, updatedAtMs, nowMs);
     }
 
     /**
-     * The update was just now, and either Home was on screen or the update is the one Vesper's own
+     * The update was just now, and either Home was on screen or the update is the one SuppA's own
      * "Install now" started (from Settings, so Home wasn't on screen, but that's where you want to land).
      */
     static boolean reopenAfterUpdate(boolean homeWasInFront, long selfUpdateAtMs, long updatedAtMs, long nowMs) {
@@ -203,7 +203,7 @@ public class HomeButtonService extends AccessibilityService {
         if (!hdmiRxOn) {
             // On its own: HDMI_PLUGGED is a hidden action. Where a ROM doesn't list it as a system-only broadcast,
             // Android 14+ refuses an unflagged registration, and that must not cost the screen on/off one above.
-            // Not exported: only Android itself (and Vesper) can send it to us.
+            // Not exported: only Android itself (and SuppA) can send it to us.
             try {
                 IntentFilter f = new IntentFilter(ACTION_HDMI_PLUGGED);
                 if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenRx, f, RECEIVER_NOT_EXPORTED_FLAG);
@@ -213,9 +213,9 @@ public class HomeButtonService extends AccessibilityService {
                 android.util.Log.w(TAG, "no HDMI events: " + t.getClass().getSimpleName());
             }
         }
-        // An update stops Vesper, and Android puts its own home screen in front about a second before this
+        // An update stops SuppA, and Android puts its own home screen in front about a second before this
         // service is running again, so the "stock home came up" event below is missed and the TV stays there.
-        // If Home was on screen when the update came, or Vesper's own "Install now" started it, put Home back.
+        // If Home was on screen when the update came, or SuppA's own "Install now" started it, put Home back.
         try {
             android.content.SharedPreferences st = getSharedPreferences(STATE, MODE_PRIVATE);
             boolean wasInFront = st.getBoolean(K_IN_FRONT, false);
@@ -224,13 +224,13 @@ public class HomeButtonService extends AccessibilityService {
             long updatedAt = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
             if (reopenAfterUpdate(wasInFront, selfUpdateAt, updatedAt, System.currentTimeMillis())) {
                 android.util.Log.i(TAG, wasInFront ? "updated while Home was on screen: back to Home"
-                        : "updated from Vesper's Install now: back to Home");
+                        : "updated from SuppA's Install now: back to Home");
                 openVesper();
             }
         } catch (Throwable ignored) {
-            // Never take the service down over this; the next Home press still brings Vesper.
+            // Never take the service down over this; the next Home press still brings SuppA.
         }
-        Sleep.arm(this); // after a restart of a TV where Vesper isn't the home app
+        Sleep.arm(this); // after a restart of a TV where SuppA isn't the home app
     }
 
     @Override public void onDestroy() {
@@ -251,6 +251,29 @@ public class HomeButtonService extends AccessibilityService {
         }
         super.onDestroy();
     }
+
+    /**
+     * SuppA: Android hands this service the remote's keys only while a button has a job or Settings asks for one. On a
+     * BRAVIA, a service that sees the keys makes a held Volume move one step per press. Home comes through the TV's own
+     * home screen instead (onAccessibilityEvent).
+     */
+    static void watchKeys() {
+        HomeButtonService s = live;
+        if (s == null) return;
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo i = s.getServiceInfo();
+            if (i == null) return;
+            int bit = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+            int want = needsKeys(ask != null, Remap.current.size(), U.isShield()) ? i.flags | bit : i.flags & ~bit;
+            if (want == i.flags) return;
+            i.flags = want;
+            s.setServiceInfo(i);
+        } catch (Throwable t) {
+            android.util.Log.w(TAG, "keys: " + t);
+        }
+    }
+
+    static boolean needsKeys(boolean asking, int jobs, boolean shield) { return asking || jobs > 0 || shield; }
 
     @Override public boolean onKeyEvent(KeyEvent e) {
         watchVolume(e); // never takes the key: every event below still goes where it went before
@@ -341,6 +364,7 @@ public class HomeButtonService extends AccessibilityService {
         } catch (Throwable t) {
             Remap.current = java.util.Collections.emptyMap();
         }
+        watchKeys(); // a button got its first job, or gave back its last
     }
 
     /**
@@ -378,7 +402,7 @@ public class HomeButtonService extends AccessibilityService {
             } else if (Remap.HOME.equals(job)) {
                 openVesper();
             } else if (Remap.GUIDE.equals(job)) {
-                // "Live TV" opens what Live TV on Home opens (1.7.0): the app chosen for it, else Vesper's guide
+                // "Live TV" opens what Live TV on Home opens (1.7.0): the app chosen for it, else SuppA's guide
                 String app = Apps.liveTvApp(this);
                 if (app == null || !Apps.launchPackage(this, app)) Apps.start(this, new Intent(this, GuideActivity.class));
             } else if (Remap.SETTINGS.equals(job)) {
@@ -421,7 +445,7 @@ public class HomeButtonService extends AccessibilityService {
     @Override public void onInterrupt() {}
 
     /**
-     * One press: Vesper. Two quick presses: recent apps (without flashing Vesper first). Hold: All apps.
+     * One press: SuppA. Two quick presses: recent apps (without flashing SuppA first). Hold: All apps.
      */
     private void onHomeKey(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
@@ -495,7 +519,7 @@ public class HomeButtonService extends AccessibilityService {
     private void bounceBack(String pkg, String cls) {
         android.util.Log.i(TAG, "netflix button: back to " + pkg);
         if (pkg != null && pkg.equals(getPackageName()) && SettingsActivity.class.getName().equals(cls)) {
-            try { // Vesper's own Settings, as it was (Press the button waits there for an answer)
+            try { // SuppA's own Settings, as it was (Press the button waits there for an answer)
                 startActivity(new Intent(this, SettingsActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 return;

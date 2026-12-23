@@ -9,16 +9,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.LongSupplier;
 
 /**
- * A safety net for the Home screen (1.6.0-beta.5). Vesper is the TV's home screen, so a version whose Home stops
+ * A safety net for the Home screen (1.6.0-beta.5). SuppA is the TV's home screen, so a version whose Home stops
  * every time it starts would leave the TV with nothing to come back to. When Home stops {@link #LIMIT} times within
  * {@link #WINDOW_MS}, the next start shows {@link SafeActivity} instead: a plain screen with the TV's apps,
- * Android's settings, Vesper's settings and "Try Vesper again". "Try Vesper again" is one try: one more stop within
- * the window brings the plain screen back. Another build of Vesper (an update) starts Home normally by itself.
+ * Android's settings, SuppA's settings and "Try SuppA again". "Try SuppA again" is one try: one more stop within
+ * the window brings the plain screen back. Another build of SuppA (an update) starts Home normally by itself.
  *
  * Only the times of those stops (counted from the TV's start, so a clock that's set or reset doesn't change them,
  * with Android's count of the TV's starts; on a TV without that count, stops are never added up, so the plain screen
  * only comes from a hold over ADB there), the version, and where the last one happened (the kind of fault and the place in
- * Vesper's code, never its message) are kept, in one small file on the TV. Nothing is sent anywhere: the plain
+ * SuppA's code, never its message) are kept, in one small file on the TV. Nothing is sent anywhere: the plain
  * screen shows that last line so it can go into a bug report by hand.
  * Not seen from here: a freeze (ANR) and a crash in native code, neither of which reaches this handler.
  */
@@ -48,7 +48,7 @@ final class CrashGuard {
     /**
      * The plain screen that's starting or in front (null: none): an uncaught error on any thread is the plain
      * screen's, even one that only Android's own drawing code shows in its trace (1.6.0-beta.7). Cleared when it's
-     * paused, so a fault in Vesper settings opened from it isn't. Per copy, like {@link #homeUp}.
+     * paused, so a fault in SuppA settings opened from it isn't. Per copy, like {@link #homeUp}.
      */
     private static final java.util.concurrent.atomic.AtomicReference<Object> safeUp = new java.util.concurrent.atomic.AtomicReference<>();
     private static boolean installed;
@@ -140,7 +140,7 @@ final class CrashGuard {
         }
 
         /**
-         * "Try Vesper again" at {@code now} in start {@code boot}: the hold is dropped, and Home is one stop within
+         * "Try SuppA again" at {@code now} in start {@code boot}: the hold is dropped, and Home is one stop within
          * the window away from being held again (so a Home that still stops shows the plain screen after one stop,
          * not {@link #LIMIT}).
          */
@@ -208,7 +208,7 @@ final class CrashGuard {
     }
 
     /**
-     * One line for a bug report: the kind of fault and the place in Vesper's code where it surfaced (else where it
+     * One line for a bug report: the kind of fault and the place in SuppA's code where it surfaced (else where it
      * started), such as "NullPointerException at HomeActivity.buildUi:1234". Never the fault's message: that can
      * hold an address, a title or a name.
      */
@@ -306,7 +306,7 @@ final class CrashGuard {
         }
     }
 
-    /** "Try Vesper again": one try (see {@link Tally#onProbation}); if that can't be saved, a clean tally. */
+    /** "Try SuppA again": one try (see {@link Tally#onProbation}); if that can't be saved, a clean tally. */
     static void release(Context c) {
         try {
             write(file(c), Tally.onProbation(android.os.SystemClock.elapsedRealtime(), bootId(c)));
@@ -319,7 +319,7 @@ final class CrashGuard {
 
     /**
      * For testing over ADB (ConfigReceiver: only senders holding android.permission.DUMP, such as the shell): "hold" shows the plain screen from Home's next start,
-     * "release" ends that, and "stop" makes Vesper stop once, the way a real fault does (it counts when Home is in
+     * "release" ends that, and "stop" makes SuppA stop once, the way a real fault does (it counts when Home is in
      * front, like any other).
      */
     static void fromAdb(Context c, String what) {
@@ -410,7 +410,7 @@ final class CrashGuard {
         }
     }
 
-    @SuppressWarnings("deprecation") // versionCode: the long one needs API 28, and Vesper's fits an int
+    @SuppressWarnings("deprecation") // versionCode: the long one needs API 28, and SuppA's fits an int
     private static int version(Context c) {
         return versionOf(() -> {
             android.content.pm.PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);

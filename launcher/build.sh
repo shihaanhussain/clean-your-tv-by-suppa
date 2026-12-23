@@ -51,7 +51,7 @@ for L in $OFFERED_LANGS; do
   LANG_FLATS+=("build/res/values-${L}_strings.arsc.flat")
 done
 "$BT/aapt2" link -I "$JAR" -A build/assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip ${LANG_FLATS[@]+"${LANG_FLATS[@]}"} \
-    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay
+    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay --rename-manifest-package tv.suppa.home
 # The built app must hold exactly the offered languages, whatever kind of resource brought one in, each with every text.
 "$BT/aapt2" dump badging build/base.apk > build/res/badging.txt
 "$BT/aapt2" dump resources build/base.apk > build/res/resources.txt

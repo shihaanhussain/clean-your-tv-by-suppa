@@ -234,10 +234,10 @@ final class Profiles {
 
     /**
      * When "Ask who's watching on wake" may show the picker: right after the TV starts or wakes, not whenever
-     * Android happens to restart Vesper. Times are SystemClock.elapsedRealtime(). Pure, so it's host-tested.
+     * Android happens to restart SuppA. Times are SystemClock.elapsedRealtime(). Pure, so it's host-tested.
      */
     static final class Wake {
-        /** A cold start this soon after boot is the TV starting (later ones are Android restarting Vesper). */
+        /** A cold start this soon after boot is the TV starting (later ones are Android restarting SuppA). */
         static final long BOOT_WINDOW_MS = 5 * 60_000L;
         /** A wake older than this no longer asks (the first visit Home came long after the TV woke). */
         static final long WAKE_WINDOW_MS = 2 * 60_000L;
@@ -258,7 +258,7 @@ final class Profiles {
 
         /**
          * Whether waking should bring Home up with the picker right away. Yes when the TV just comes back to what
-         * it showed when it went to sleep (any app, Vesper or not). No when something else came up since: a cast
+         * it showed when it went to sleep (any app, SuppA or not). No when something else came up since: a cast
          * from a phone or an app the TV started itself; then the picker waits for the next visit Home.
          */
         static boolean takeOverOnWake(String appAtSleep, String appNow, String vesperPkg) {
@@ -484,13 +484,13 @@ final class Profiles {
         return list(c).size() > 1;
     }
 
-    /** False on a TV that never added a profile or turned them off: Vesper then stands in a default "Me". */
+    /** False on a TV that never added a profile or turned them off: SuppA then stands in a default "Me". */
     static boolean hasProfiles(Context c) {
         return !TextUtils.isEmpty(U.prefs(c).getString(U.P_PROFILES, ""));
     }
 
     /**
-     * Turns profiles off from the last profile left: Vesper goes back to one shared Home, as on a TV that never had
+     * Turns profiles off from the last profile left: SuppA goes back to one shared Home, as on a TV that never had
      * profiles. That profile's Watchlist, theme, language, For you and Live TV favourites stay as the TV's own (they
      * live in "home" while it's active); its name, avatar and colour go, and so does who-watches-what in Continue
      * watching, so adding profiles again starts fresh.

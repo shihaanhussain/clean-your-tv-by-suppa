@@ -75,7 +75,7 @@ final class U {
     static final String P_QUIET_NETFLIX = "quiet_netflix";
     /** Home shows its HDMI button (on a TV with HDMI inputs); TV-wide, 1.7.0. */
     static final String P_HDMI_BUTTON = "hdmi_button";
-    /** 1.7.0 (asked for on Reddit): what Live TV opens. Empty: Vesper's TV guide; else the package of the app chosen
+    /** 1.7.0 (asked for on Reddit): what Live TV opens. Empty: SuppA's TV guide; else the package of the app chosen
      *  (one with its own guide). TV-wide, like Live TV on Home: the TV's apps, not a profile's. */
     static final String P_LIVE_OPENS = "live_opens";
     /** 1.7.0: apps that may not fill in Continue watching (and Home's picks) under "Fill in from other apps", one
@@ -200,9 +200,11 @@ final class U {
         static boolean isStremio(String pkg) {
             return pkg != null && (pkg.equals("com.stremio.one") || pkg.equals("com.stremio.android") || pkg.startsWith("com.stremio."));
         }
+        /** SuppA, or the Vesper Home it was built from (both can be on one TV). */
+        static boolean ours(String pkg) { return "tv.suppa.home".equals(pkg) || "com.vesper.home".equals(pkg); }
         /** True when a stremio:// intent handler is actually Stremio (Nuvio also handles stremio:// for addon installs). */
         static boolean acceptStremioHandler(String pkg, Set<String> nuvioPkgs) {
-            if (pkg == null || pkg.isEmpty() || "com.vesper.home".equals(pkg)) return false;
+            if (pkg == null || pkg.isEmpty() || ours(pkg)) return false;
             return !matches(pkg) && (nuvioPkgs == null || !nuvioPkgs.contains(pkg));
         }
         static String fallbackLabel(String pkg) {
@@ -230,7 +232,7 @@ final class U {
             for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
                 if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
                     String p = ri.activityInfo.packageName;
-                    if (!"com.vesper.home".equals(p)) found.add(p);
+                    if (!Forks.ours(p)) found.add(p);
                 }
             }
         } catch (Throwable ignored) {}
@@ -356,7 +358,7 @@ final class U {
 
     /**
      * The Netflix button on the SHIELD remote. NVIDIA's system handles it (see HomeButtonService), and
-     * Vesper has no use for it. Every Vesper screen swallows it: a key no screen takes is turned by
+     * SuppA has no use for it. Every SuppA screen swallows it: a key no screen takes is turned by
      * Android into an OK press, which would open or start whatever has focus.
      */
     static boolean isNetflixButton(KeyEvent e) {
@@ -372,7 +374,7 @@ final class U {
         measure(a, a.getWindowManager().getDefaultDisplay());
     }
 
-    /** The screen's size for something that isn't one of Vesper's screens (the screensaver): no counting. */
+    /** The screen's size for something that isn't one of SuppA's screens (the screensaver): no counting. */
     static void initScreen(Context c) {
         measure(c, ((android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay());
     }

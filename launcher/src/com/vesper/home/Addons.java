@@ -104,7 +104,7 @@ final class Addons {
         return out;
     }
 
-    /** A Stremio catalog type Vesper shows on Home ("movie" and "series"). */
+    /** A Stremio catalog type SuppA shows on Home ("movie" and "series"). */
     static boolean homeType(String type) {
         return "movie".equals(type) || "series".equals(type);
     }
@@ -252,13 +252,13 @@ final class Addons {
     // ------------------------------------------------------------------ health (1.6.0)
 
     /**
-     * How an add-on has been doing, from the requests Vesper makes anyway (manifest reloads, the guide's lists,
+     * How an add-on has been doing, from the requests SuppA makes anyway (manifest reloads, the guide's lists,
      * Watchlist-shelf lists, schedules and channel links): nothing is ever fetched just to check, and nothing about it
      * shows on Home. Kept per add-on fingerprint, never its link; the error is a Stremio.Failure message, which never
      * contains the link either. Plain Java, for the host checks.
      */
     static final class Health {
-        /** When a request to the add-on last worked, and last failed (0 = not since Vesper started). */
+        /** When a request to the add-on last worked, and last failed (0 = not since SuppA started). */
         long okAt, failAt;
         /** What the last failure was, as Stremio.Failure says it; null after a success. */
         String error;
@@ -370,7 +370,7 @@ final class Addons {
         }
     }
 
-    /** How the add-on has been doing since Vesper started (a copy; nothing known yet reads as such). */
+    /** How the add-on has been doing since SuppA started (a copy; nothing known yet reads as such). */
     static Health health(Addon a) {
         return healthOf(a.fp);
     }
@@ -885,7 +885,7 @@ final class Addons {
     /**
      * Counts each add-on's reloads (removing it or adding it again counts as one), and remembers under which one a
      * list's saved titles were asked for: asked before the last reload, they are read again, however late that answer
-     * came in (the clock can't tell). Kept while Vesper runs. Plain Java.
+     * came in (the clock can't tell). Kept while SuppA runs. Plain Java.
      */
     static final class Reloads {
         private final Map<String, Integer> done = new HashMap<>(), asked = new HashMap<>();

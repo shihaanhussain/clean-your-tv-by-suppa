@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The Stremio add-on protocol, as far as Vesper uses it: an add-on's manifest, its catalogs (TV channels for the
+ * The Stremio add-on protocol, as far as SuppA uses it: an add-on's manifest, its catalogs (TV channels for the
  * guide, films and series for the Home shelf), a TV channel's schedule (its meta's "videos") and its stream links.
  * See github.com/Stremio/stremio-addon-sdk/tree/master/docs/api.
  *
@@ -197,7 +197,7 @@ final class Stremio {
         final List<String> genres = new ArrayList<>();
         /** The add-on only answers with a genre picked (TV add-ons that list their channels per group). */
         boolean genreRequired;
-        /** Needs something Vesper can't give (a search text, say): not shown. */
+        /** Needs something SuppA can't give (a search text, say): not shown. */
         boolean otherRequired;
         boolean skip;
     }
@@ -583,7 +583,7 @@ final class Stremio {
 
     /**
      * Reads a JSON answer with the value of every field named {@code key} replaced by null, as it arrives, so a part
-     * Vesper doesn't use is never held in memory: a page of 20 series that carry all their episodes can be 10 MB,
+     * SuppA doesn't use is never held in memory: a page of 20 series that carry all their episodes can be 10 MB,
      * and a few hundred KB without them. Keys are matched as written (an escaped key isn't recognised, and is kept).
      * A broken answer stays broken (the JSON reader then says so). Plain Java, so the host checks run it.
      */

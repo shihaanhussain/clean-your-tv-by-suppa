@@ -144,7 +144,7 @@ final class SettingsIndex {
         return add(new Def(id, cat, title, new int[] {title}, help, words, null, 0, null));
     }
 
-    /** A setting that shapes Vesper's picks: shown while the spotlight's Titles from is set to those (1.8.0). */
+    /** A setting that shapes SuppA's picks: shown while the spotlight's Titles from is set to those (1.8.0). */
     private static Def picks(String id, int title, int help, int words) {
         return add(new Def(id, "spotlight", title, new int[] {title}, help, words, "spotlight.source", R.string.set_needs_spotlight_source, null));
     }
@@ -217,7 +217,7 @@ final class SettingsIndex {
     // ---- Spotlight & feeds (Spotlight, For you, language & region side by side, add-ons and Watchlist lists)
     static final Def SPOT_SOURCE = def("spotlight.source", "spotlight", R.string.set_spotlight_source,
             R.string.set_spotlight_source_help, R.string.set_spotlight_source_words);
-    /** The four that shape Vesper's picks; a list of your own shows as it is. */
+    /** The four that shape SuppA's picks; a list of your own shows as it is. */
     static final Def SPOT_TYPE = picks("spotlight.type", R.string.set_spotlight_type,
             R.string.set_spotlight_type_help, R.string.set_spotlight_type_words);
     static final Def SPOT_RATING = picks("spotlight.rating", R.string.set_spotlight_rating,
