@@ -30,9 +30,8 @@ final class WidePanel extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Shader across;
-    private final Paint over = new Paint(Paint.ANTI_ALIAS_FLAG), frost = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint over = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int kind = Finish.kind;
-    private boolean snow;
     private final Matrix wide = new Matrix();
     private final float z = WideRowView.z();
     private CharSequence shown;
@@ -66,7 +65,6 @@ final class WidePanel extends View {
             over.setShader(new BitmapShader(Finish.grain(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
             rim.setColor(0x1CFFFFFF);
         }
-        frost.setShader(new LinearGradient(0, 0, 0, 46 * z, new int[] {0x8CF4F9FF, 0x3DE6F2FF, 0x00E6F2FF}, new float[] {0f, .4f, 1f}, Shader.TileMode.CLAMP));
         text.setTypeface(V.font(c, 700));
         text.setTextSize(44 * z);
         text.setLetterSpacing(-0.02f);
@@ -85,13 +83,6 @@ final class WidePanel extends View {
 
     /** An app's colour in the finish you chose: on Basalt darker and quieter, as if it were set in the stone. */
     static int made(int color, int finish) { return finish == Finish.BASALT ? AppArt.mix(color, 0xFF1B1D21, 0.5f) : color; }
-
-    /** Snow lies along its top while it snows. */
-    void snow(boolean on) {
-        if (on == snow) return;
-        snow = on;
-        invalidate();
-    }
 
     /** 0: narrow, 1: open. */
     void setOpen(float f) {
@@ -123,7 +114,6 @@ final class WidePanel extends View {
             c.drawText(shown, 0, shown.length(), pad, h - 36 * z, text);
         }
         if (kind == Finish.CRYSTAL) c.drawRect(0, 0, w, h, over);
-        if (snow) c.drawRect(0, 0, w, 46 * z, frost);
         c.drawRoundRect(0, 0, w, h, WideRow.RADIUS * z, WideRow.RADIUS * z, rim);
     }
 }

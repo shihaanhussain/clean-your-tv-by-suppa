@@ -36,6 +36,9 @@ final class WideRowView extends LinearLayout {
         super(c);
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(RING * z);
+        // lit from above, blue in its own shade, with a soft edge: it also shows on a white panel
+        flakes.setShader(new android.graphics.LinearGradient(0, (ROOM - 6) * z, 0, (ROOM + 22) * z, 0xFFFFFFFF, 0xFFC9DCF0, android.graphics.Shader.TileMode.CLAMP));
+        flakes.setShadowLayer(5 * z, 0, 3 * z, 0x66122436);
         setClipChildren(false);
     }
 
@@ -58,15 +61,28 @@ final class WideRowView extends LinearLayout {
     /** The app being moved ({@code tag}; null: none): its ring is in the accent colour, wherever focus is. */
     void moving(Object tag) { movingTag = tag; invalidate(); }
 
-    /** While it snows, on every panel; also on those made later. */
+    /** While it snows it lies on every panel. */
     void snow(boolean on) {
+        if (on == snow) return;
         snow = on;
-        for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof WidePanel) ((WidePanel) getChildAt(i)).snow(on);
+        invalidate();
     }
 
-    @Override public void onViewAdded(View v) {
-        super.onViewAdded(v);
-        if (v instanceof WidePanel) ((WidePanel) v).snow(snow);
+    private final Paint flakes = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path heap = new android.graphics.Path();
+
+    /** The snow on one panel: a little above its top, a little over its front, round its corners. */
+    private void heap(Canvas c, float x, float w, int seed) {
+        final float r = 39;
+        heap.rewind();
+        for (int pass = 0; pass < 2; pass++) for (float k = 0; k <= w; k += 6) {
+            float px = pass == 0 ? k : w - k, in = Math.min(px, w - px), corner = in >= r ? 0 : r - (float) Math.sqrt(r * r - (r - in) * (r - in));
+            float d = WideRow.drift(px, w, seed), y = ROOM + corner + (pass == 0 ? -0.25f * d : 0.75f * d);
+            if (pass == 0 && k == 0) heap.moveTo((x + px) * z, y * z);
+            else heap.lineTo((x + px) * z, y * z);
+        }
+        heap.close();
+        c.drawPath(heap, flakes);
     }
 
     private void find() {
@@ -149,6 +165,10 @@ final class WideRowView extends LinearLayout {
         super.dispatchDraw(c);
         int n = getChildCount();
         if (n == 0 || now.length != 2 * n + 2) return;
+        if (snow) for (int i = 0; i < n; i++) {
+            Object tag = getChildAt(i).getTag();
+            heap(c, now[2 * i] + getChildAt(i).getTranslationX() / z, now[2 * i + 1], tag == null ? i : tag.hashCode() & 7);
+        }
         View on = getChildAt(openAt);
         boolean moved = movingTag != null && movingTag.equals(on.getTag());
         if (!moved && !on.isFocused()) return;

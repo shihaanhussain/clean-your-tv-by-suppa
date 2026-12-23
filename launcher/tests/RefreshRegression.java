@@ -13899,6 +13899,18 @@ public final class RefreshRegression {
         truth(java.util.Arrays.equals(was, WideRow.carry(was, a, a)), "nothing swapped: as it was");
         truth(WideRow.carry(was, a, java.util.Arrays.asList((Object) "x", "y", "q")) == null, "another app: no slide");
         truth(WideRow.carry(was, a, java.util.Arrays.asList((Object) "x", "y")) == null, "one fewer: no slide");
+        // the snow on the panels: a tint nobody saw on the TV, now it lies there
+        for (int seed = 0; seed < 8; seed++) for (float w : new float[] {206, 588}) {
+            float lo = 99, hi = 0;
+            for (float x = 0; x <= w; x++) {
+                float d = WideRow.drift(x, w, seed);
+                truth(d >= 0 && d <= 26, "never thicker than a hand's width of it");
+                if (x > 60 && x < w - 60) { lo = Math.min(lo, d); hi = Math.max(hi, d); }
+            }
+            truth(WideRow.drift(0, w, seed) == 0 && Math.abs(WideRow.drift(w, w, seed)) < 0.01f, "nothing over the edge");
+            truth(lo >= 12, "a layer you can see from the sofa");
+            truth(hi - lo > 2, "uneven, as it falls");
+        }
         // 8, 9
         truth(cut(home, "private void nudge(final View v, boolean right) {", "\n    }\n").contains("setUpdateListener("), "the ring goes along with the bump at the end");
         truth(cut(strip, "void refresh() {", "\n    }\n").contains("paint("), "a picture that couldn't be had is asked for again");

@@ -37,6 +37,13 @@ final class WideRow {
         return Math.max(0, Math.min(to, end));
     }
 
+    /** How thick the snow lies {@code x} along a panel's top (px at 1920): nothing at its ends, uneven between them. */
+    static float drift(float x, float w, int seed) {
+        float t = Math.max(0f, Math.min(1f, Math.min(x, w - x) / 56f));
+        double wave = 0.5 + 0.3 * Math.sin(x / 47 + seed * 1.7) + 0.2 * Math.sin(x / 19 + seed * 2.9);
+        return (float) (t * t * (3 - 2 * t) * (13 + 11 * wave));
+    }
+
     /** Filled again with the same apps in another order: each one's place goes along with it. Null: they aren't the same. */
     static float[] carry(float[] now, java.util.List<Object> was, java.util.List<Object> is) {
         if (was.size() != is.size() || now.length != 2 * is.size() + 2) return null;
