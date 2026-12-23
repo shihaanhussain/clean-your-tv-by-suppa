@@ -1,5 +1,5 @@
 #!/bin/bash
-# Undo install-vesper: original home screen and Home button (keeps any other accessibility services intact).
+# Undo install-suppa: original home screen and Home button (keeps any other accessibility services intact).
 set -e
 . "$(dirname "$0")/_common.sh"
 A shell pm enable com.google.android.tvlauncher >/dev/null 2>&1 || true
@@ -13,6 +13,6 @@ else
     || A shell cmd package set-home-activity com.google.android.apps.tv.launcherx/.home.HomeActivity >/dev/null 2>&1 \
     || { echo "Error: couldn't restore a stock Home activity."; exit 1; }
 fi
-a11y_disable_vesper
+a11y_disable_suppa
 A shell input keyevent KEYCODE_HOME
-echo "Back on the original home screen. Vesper is still installed; use-vesper-home.command switches back."
+echo "Back on the original home screen. SuppA is still installed; use-suppa-home.command switches back."

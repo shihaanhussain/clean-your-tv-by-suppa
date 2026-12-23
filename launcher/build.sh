@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds VesperHome.apk without Gradle.
+# Builds SuppA.apk without Gradle.
 # Needs: JDK 17+, Python 3.8+, and the Android SDK (build-tools 30+ and platform android-30).
 #   ANDROID_HOME   path to the Android SDK            (default: ~/Android/Sdk)
 #   BUILD_TOOLS    build-tools version to use         (default: newest installed)
@@ -51,7 +51,7 @@ for L in $OFFERED_LANGS; do
   LANG_FLATS+=("build/res/values-${L}_strings.arsc.flat")
 done
 "$BT/aapt2" link -I "$JAR" -A build/assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip ${LANG_FLATS[@]+"${LANG_FLATS[@]}"} \
-    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay --rename-manifest-package tv.suppa.home
+    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay
 # The built app must hold exactly the offered languages, whatever kind of resource brought one in, each with every text.
 "$BT/aapt2" dump badging build/base.apk > build/res/badging.txt
 "$BT/aapt2" dump resources build/base.apk > build/res/resources.txt
@@ -64,9 +64,9 @@ java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "
 cp build/base.apk build/unsigned.apk
 (cd build/dex && zip -q -j ../unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-"$(pwd)/sign.sh" build/aligned.apk build/VesperHome.apk
+"$(pwd)/sign.sh" build/aligned.apk build/SuppA.apk
 # The finished app holds the licences, word for word (Codex's GPL review, 19 Dec)
-python3 - build/VesperHome.apk <<'PY'
+python3 - build/SuppA.apk <<'PY'
 import sys, zipfile
 apk = zipfile.ZipFile(sys.argv[1])
 for entry, source in (("assets/licenses/LICENSE", "../LICENSE"), ("assets/licenses/NOTICE", "../NOTICE"),
@@ -75,4 +75,4 @@ for entry, source in (("assets/licenses/LICENSE", "../LICENSE"), ("assets/licens
         sys.exit("The app's " + entry + " is missing or differs from " + source)
 print("Licences in the app: LICENSE, NOTICE, OFL-Manrope.txt")
 PY
-ls -la build/VesperHome.apk
+ls -la build/SuppA.apk

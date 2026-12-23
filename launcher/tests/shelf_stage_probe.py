@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "launcher/src/com/vesper/home"
+src = root / "launcher/src/tv/suppa/home"
 home = (src / "HomeActivity.java").read_text(encoding="utf-8")
 
 
@@ -78,7 +78,7 @@ keys = part("            View f = getCurrentFocus();\n            if (f != null 
 back = part("        if (cinemaDock && shelvesOpen) { setShelvesOpen(false, true); return; }", "\n        View f = getCurrentFocus();")
 
 stub = r'''
-package com.vesper.home;
+package tv.suppa.home;
 
 import java.util.*;
 import java.util.function.BooleanSupplier;
@@ -833,9 +833,9 @@ javac = str(Path(java_home) / "bin/javac") if java_home else shutil.which("javac
 java = str(Path(java_home) / "bin/java") if java_home else shutil.which("java")
 if not javac or not java:
     raise SystemExit("The shelf probe needs a JDK on PATH or JAVA_HOME")
-with tempfile.TemporaryDirectory(prefix="vesper-shelf-probe-") as work:
+with tempfile.TemporaryDirectory(prefix="suppa-shelf-probe-") as work:
     folder = Path(work)
     (folder / "HomeActivity.java").write_text(code, encoding="utf-8")
     shutil.copy(src / "ShelfStage.java", folder)
     subprocess.run([javac, "-nowarn", "-encoding", "UTF-8", "-d", ".", "HomeActivity.java", "ShelfStage.java"], cwd=folder, check=True)
-    subprocess.run([java, "-cp", ".", "com.vesper.home.HomeActivity", "3000"], cwd=folder, check=True)
+    subprocess.run([java, "-cp", ".", "tv.suppa.home.HomeActivity", "3000"], cwd=folder, check=True)

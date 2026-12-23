@@ -8,13 +8,13 @@ Build the harness from the repository root:
 bash launcher/tests/runtime/build.sh
 ```
 
-The script only builds and verifies `/tmp/vesper-runtime-tests/VesperRuntimeTests.apk`; it never contacts a device. `ANDROID_HOME`, `JAVA_HOME`, `BUILD_TOOLS` and `RUNTIME_TEST_BUILD_DIR` can override its local defaults.
+The script only builds and verifies `/tmp/suppa-runtime-tests/SuppARuntimeTests.apk`; it never contacts a device. `ANDROID_HOME`, `JAVA_HOME`, `BUILD_TOOLS` and `RUNTIME_TEST_BUILD_DIR` can override its local defaults.
 
 With the intended device already selected through ADB, run:
 
 ```sh
-adb install -r /tmp/vesper-runtime-tests/VesperRuntimeTests.apk
-adb shell am instrument -w com.vesper.home.runtime.tests/.RefreshRuntimeInstrumentation
+adb install -r /tmp/suppa-runtime-tests/SuppARuntimeTests.apk
+adb shell am instrument -w tv.suppa.home.runtime.tests/.RefreshRuntimeInstrumentation
 ```
 
 Do not navigate manually while checks run. The harness opens Home and Settings, temporarily injects cloned/synthetic lists into the real refresh callbacks, and checks:
@@ -33,11 +33,11 @@ The test holds background API tasks while fixtures are active, restores original
 After recording results, remove the harness and restart the launcher so its normal process and refresh tasks start cleanly:
 
 ```sh
-adb uninstall com.vesper.home.runtime.tests
-adb shell am force-stop com.vesper.home
-bash mac/use-vesper-home.command
+adb uninstall tv.suppa.home.runtime.tests
+adb shell am force-stop tv.suppa.home
+bash mac/use-suppa-home.command
 ```
 
-The last step matters: stopping the launcher (here, and when `am instrument` starts and finishes) also switches off its Home-button accessibility service, so the remote's Home button stops opening Vesper until `mac/use-vesper-home.command` turns it back on and returns to Home.
+The last step matters: stopping the launcher (here, and when `am instrument` starts and finishes) also switches off its Home-button accessibility service, so the remote's Home button stops opening SuppA until `mac/use-suppa-home.command` turns it back on and returns to Home.
 
 Results include a pass/fail line per group, assertion count and failure count. These assertions verify native state transitions and focus behavior; visual smoothness and reading comfort still benefit from looking at the TV.

@@ -1,15 +1,15 @@
 #!/bin/bash
-# Shared helpers for the Mac versions of the Vesper Home Kit scripts.
-# Reads config from ~/.config/vesper-kit/config.env (local, outside iCloud) if present,
+# Shared helpers for the Mac versions of the SuppA Kit scripts.
+# Reads config from ~/.config/suppa-kit/config.env (local, outside iCloud) if present,
 # otherwise falls back to windows/config.bat. Backups live in windows/backup.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKUP_DIR="$ROOT/windows/backup"
-VESPER_PKG="com.vesper.home"
-VESPER_A11Y="$VESPER_PKG/$VESPER_PKG.HomeButtonService"
+SUPPA_PKG="tv.suppa.home"
+SUPPA_A11Y="$SUPPA_PKG/$SUPPA_PKG.HomeButtonService"
 cd "$ROOT/windows" || exit 1
 
-LOCAL_ENV="$HOME/.config/vesper-kit/config.env"
+LOCAL_ENV="$HOME/.config/suppa-kit/config.env"
 get() {
   local val=""
   if [ -f "$LOCAL_ENV" ]; then
@@ -24,7 +24,7 @@ back() { [ -f "$BACKUP_DIR/$1" ] && tr -d '\r\n' < "$BACKUP_DIR/$1" 2>/dev/null;
 command -v adb >/dev/null || { echo "ADB is missing: brew install --cask android-platform-tools"; exit 1; }
 
 IP=$(get IP)
-[ -n "$IP" ] || { echo "No device address set (check ~/.config/vesper-kit/config.env or windows/config.bat)."; exit 1; }
+[ -n "$IP" ] || { echo "No device address set (check ~/.config/suppa-kit/config.env or windows/config.bat)."; exit 1; }
 adb connect "$IP" >/dev/null 2>&1 || true
 found=""
 if ! adb -s "$IP" get-state >/dev/null 2>&1; then
@@ -82,7 +82,7 @@ backup_home_and_a11y() {
     cur_home=$(A shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -n 1" | tr -d '\r\n') \
       || { echo "Error: couldn't read current Home activity for backup."; exit 1; }
     case "$cur_home" in
-      "$VESPER_PKG"/*) ;; # already Vesper — don't record Vesper as the "original" home
+      "$SUPPA_PKG"/*) ;; # already SuppA — don't record SuppA as the "original" home
       */*) write_backup_once "home.txt" "$cur_home" ;;
       *) echo "Error: unexpected Home activity '$cur_home'; aborting before changing settings."; exit 1 ;;
     esac
@@ -105,22 +105,22 @@ a11y_without() {
     }'
 }
 
-a11y_enable_vesper() {
+a11y_enable_suppa() {
   local cur rest next
   cur=$(A shell settings get secure enabled_accessibility_services | tr -d '\r\n') || { echo "Error: couldn't read accessibility services."; exit 1; }
-  rest=$(a11y_without "$cur" "$VESPER_PKG")
-  next="${rest:+$rest:}$VESPER_A11Y"
+  rest=$(a11y_without "$cur" "$SUPPA_PKG")
+  next="${rest:+$rest:}$SUPPA_A11Y"
   # Android 13+: a sideloaded app's accessibility service is a "restricted setting" Android keeps off (Google TV
   # has no way to allow it in App info). Allow it first; older Android has no such op, so its error is ignored.
-  A shell appops set "$VESPER_PKG" ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1 || true
+  A shell appops set "$SUPPA_PKG" ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1 || true
   A shell settings put secure enabled_accessibility_services "$next"
   A shell settings put secure accessibility_enabled 1
 }
 
-a11y_disable_vesper() {
+a11y_disable_suppa() {
   local cur rest prev_en
   cur=$(A shell settings get secure enabled_accessibility_services | tr -d '\r\n') || { echo "Error: couldn't read accessibility services."; exit 1; }
-  rest=$(a11y_without "$cur" "$VESPER_PKG")
+  rest=$(a11y_without "$cur" "$SUPPA_PKG")
   if [ -n "$rest" ]; then
     A shell settings put secure enabled_accessibility_services "$rest"
   else

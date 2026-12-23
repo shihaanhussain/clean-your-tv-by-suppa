@@ -1,4 +1,4 @@
-package com.vesper.home.runtime.tests;
+package tv.suppa.home.runtime.tests;
 
 import android.app.Activity;
 import android.app.Instrumentation;
@@ -55,7 +55,7 @@ public final class RefreshRuntimeInstrumentation extends Instrumentation {
 
     @Override public void callActivityOnResume(Activity activity) {
         super.callActivityOnResume(activity);
-        if ("com.vesper.home.HomeActivity".equals(activity.getClass().getName())) home = activity;
+        if ("tv.suppa.home.HomeActivity".equals(activity.getClass().getName())) home = activity;
     }
 
     @Override public void onStart() {
@@ -89,14 +89,14 @@ public final class RefreshRuntimeInstrumentation extends Instrumentation {
         // Android may relaunch its singleTask HOME while instrumentation attaches. Observe that
         // resumed instance instead of waiting indefinitely for startActivitySync's exact intent.
         getTargetContext().startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                .setClassName("com.vesper.home", "com.vesper.home.HomeActivity")
+                .setClassName("tv.suppa.home", "tv.suppa.home.HomeActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         await("resumed Home activity", 12000, () -> home != null);
         ClassLoader loader = getTargetContext().getClassLoader();
-        itemClass = Class.forName("com.vesper.home.Nuvio$Item", true, loader);
-        resultClass = Class.forName("com.vesper.home.Nuvio$Result", true, loader);
-        utilClass = Class.forName("com.vesper.home.U", true, loader);
-        imgClass = Class.forName("com.vesper.home.Img", true, loader);
+        itemClass = Class.forName("tv.suppa.home.Nuvio$Item", true, loader);
+        resultClass = Class.forName("tv.suppa.home.Nuvio$Result", true, loader);
+        utilClass = Class.forName("tv.suppa.home.U", true, loader);
+        imgClass = Class.forName("tv.suppa.home.Img", true, loader);
         await("Home rows", 12000, () -> read(() -> field(home, "dockRow") != null && ((ViewGroup) field(home, "dockRow")).getChildCount() > 0));
         SystemClock.sleep(1000);
         main(() -> pauseRefresh());
@@ -117,7 +117,7 @@ public final class RefreshRuntimeInstrumentation extends Instrumentation {
             set(home, "firstKeyDone", true);
             logoA = Bitmap.createBitmap(12, 8, Bitmap.Config.ARGB_8888); logoA.eraseColor(Color.RED);
             logoB = Bitmap.createBitmap(12, 8, Bitmap.Config.ARGB_8888); logoB.eraseColor(Color.BLUE);
-            logoUriA = "vesper-runtime://logo-a"; logoUriB = "vesper-runtime://logo-b";
+            logoUriA = "suppa-runtime://logo-a"; logoUriB = "suppa-runtime://logo-b";
             for (int dp : new int[] {80, 340, 420, 440}) { cache(logoUriA, dp, logoA); cache(logoUriB, dp, logoB); }
         });
         stream("Startup settled; native fixtures isolated from background IO.");
@@ -191,7 +191,7 @@ public final class RefreshRuntimeInstrumentation extends Instrumentation {
         for (int i = 0; i < 3; i++) images.execute(() -> { held.countDown(); try { releaseImages.await(15, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
         try {
             if (!held.await(20, TimeUnit.SECONDS)) throw new AssertionError("Image workers did not settle");
-            String staleUri = "vesper-runtime://delayed-stale-logo";
+            String staleUri = "suppa-runtime://delayed-stale-logo";
             File file = (File) staticCall(imgClass, "file", getTargetContext(), staleUri); files.add(file);
             try (FileOutputStream out = new FileOutputStream(file)) { logoA.compress(Bitmap.CompressFormat.PNG, 100, out); }
             main(() -> { call(home, "rememberTrendLogo", trendKey(a), staleUri); call(home, "showTrend", 1); });
@@ -223,7 +223,7 @@ public final class RefreshRuntimeInstrumentation extends Instrumentation {
     }
 
     private void settingsRoundTrip() throws Exception {
-        ActivityMonitor monitor = addMonitor("com.vesper.home.SettingsActivity", null, false);
+        ActivityMonitor monitor = addMonitor("tv.suppa.home.SettingsActivity", null, false);
         main(() -> {
             List<?> buttons = (List<?>) field(home, "topBarBtns");
             ((View) buttons.get(buttons.size() - 1)).performClick();
@@ -331,7 +331,7 @@ public final class RefreshRuntimeInstrumentation extends Instrumentation {
     private void assertDetails(Object expected,String name) throws Exception { checkMain(()->{ Object details=field(home,"detailsSheet"); require((Boolean)field(details,"open"),name+" (sheet opens)"); require(trendKey(expected).equals(trendKey(field(field(details,"current"),"item"))),name); }); }
     private void dismissDetails() throws Exception { main(()->call(field(home,"detailsSheet"),"dismiss")); SystemClock.sleep(260); }
     private void keyEvent(Activity activity,int key) { activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,key)); activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,key)); }
-    private void cache(String uri,int dp,Bitmap bitmap) throws Exception { Class<?> v=Class.forName("com.vesper.home.V",true,getTargetContext().getClassLoader()); int px=(Integer)staticCall(v,"dp",(float)dp); String key=uri+"@"+px; ((LruCache<String,Bitmap>)field(imgClass,"mem")).put(key,bitmap); cacheKeys.add(key); }
+    private void cache(String uri,int dp,Bitmap bitmap) throws Exception { Class<?> v=Class.forName("tv.suppa.home.V",true,getTargetContext().getClassLoader()); int px=(Integer)staticCall(v,"dp",(float)dp); String key=uri+"@"+px; ((LruCache<String,Bitmap>)field(imgClass,"mem")).put(key,bitmap); cacheKeys.add(key); }
 
     private void cleanup() throws Exception {
         if (!captured || home==null) return;

@@ -5,8 +5,8 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-source = root / "launcher/src/com/vesper/home/SettingsActivity.java"
-menu_source = (root / "launcher/src/com/vesper/home/GlassMenu.java").read_text()
+source = root / "launcher/src/tv/suppa/home/SettingsActivity.java"
+menu_source = (root / "launcher/src/tv/suppa/home/GlassMenu.java").read_text()
 
 def method(text, signature):
     a = text.index(signature)
@@ -142,7 +142,7 @@ javac = str(Path(java_home)/"bin/javac") if java_home else shutil.which("javac")
 java = str(Path(java_home)/"bin/java") if java_home else shutil.which("java")
 if not javac or not java:
     raise SystemExit("Settings navigation probe needs a JDK on PATH or JAVA_HOME")
-with tempfile.TemporaryDirectory(prefix="vesper-settings-probe-") as work:
+with tempfile.TemporaryDirectory(prefix="suppa-settings-probe-") as work:
     folder=Path(work)
     (folder/"NavProbe.java").write_text(code, encoding="utf-8")
     subprocess.run([javac,"-encoding","UTF-8","NavProbe.java"],cwd=folder,check=True)

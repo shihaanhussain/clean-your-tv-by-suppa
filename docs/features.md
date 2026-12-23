@@ -1,12 +1,12 @@
-# Vesper Home · Features & Live TV
+# SuppA · Features & Live TV
 
-Full overview of what's in Vesper Home 1.9.0. Back to the [README](../README.md), or see [Help & privacy](help-and-privacy.md) and [Build & tools](build-and-tools.md).
+Full overview of what's in SuppA 1.9.1. Back to the [README](../README.md), or see [Help & privacy](help-and-privacy.md) and [Build & tools](build-and-tools.md).
 
 ## Home
 
 - **Spotlight:** Full-screen trending, new and popular movies and shows with official title logos and "Because you watched…" picks. Set a content region (*Auto* uses your TV's country) for local releases and country-specific picks. **New at home** highlights digital releases from the last 45 days in your region. Any speed you pick under **Settings → Spotlight & feeds → Change title every** holds day and night; on the default speed, Evening mode slows rotation from 12 s to 20 s after sunset. The Spotlight keeps rotating while you rest on **More info**, a Cinema Dock app or the top bar's buttons, and stays put on **Live TV** and **All apps**.
   - **Second country:** Under **Settings → Spotlight & feeds → Second country**, movies and series made in a second country take turns with your region's in the Spotlight (labelled "From \<country\>"), and service pages add **Series from** and **Movies from** rows for it. Release dates and services still follow your main region. Needs a TMDB key.
-  - **Titles from:** Under **Settings → Spotlight & feeds → Titles from**, each profile can feed Spotlight (and Ambient) from **Vesper's picks**, **Continue watching** (with episode progress), **Watchlist**, or a movie/series add-on list. Custom lists show in their own order without filters or For you mixed in, and fall back to Vesper's picks if empty.
+  - **Titles from:** Under **Settings → Spotlight & feeds → Titles from**, each profile can feed Spotlight (and Ambient) from **SuppA's picks**, **Continue watching** (with episode progress), **Watchlist**, or a movie/series add-on list. Custom lists show in their own order without filters or For you mixed in, and fall back to SuppA's picks if empty.
 - **Cinema Dock:** Holds up to 10 of your apps alongside an optional **Live TV** tile (toggle under **Settings → Apps & Live TV → Live TV on Home**) and **All apps**. Hold **OK** on an app on Home or in All apps to pin, unpin, move, hide, or open App info. Use **Change order** in All apps to sort a group manually (shared across profiles).
 - **Quick menu:** Hold **OK** on the Settings gear on Home for **Turn off**, **Sleep timer**, **Wi-Fi**, **Sound**, **Recent apps**, and system settings. Unsupported items are hidden automatically ([What works on each TV](../README.md#what-works-on-each-tv)).
 - **Shelves:** On Cinema Dock, pressing **Down** opens one shelf at a time (a small label underneath shows the next shelf). **Up** steps back, **Back** returns straight to the dock, and each shelf remembers your position until you return to the dock. Turn off **Settings → Home & ambient → One shelf at a time** so **Down** opens every populated shelf together. Classic layout always shows all rows at once.
@@ -16,11 +16,6 @@ Full overview of what's in Vesper Home 1.9.0. Back to the [README](../README.md)
 - **Details & people:** Logo, rating, synopsis, trailers, collection order (**More from \<collection\>**), **More like this**, regional release/air dates, **Open with…** (Nuvio forks, Stremio, [VesperTV](../README.md#with-vespertv)), and full cast/director filmographies.
 - **Search:** Voice (remote microphone) or keyboard search across movies, shows, people, and installed apps.
 
-<p align="center">
-  <img src="../screenshots/v6-for-you.jpg" alt="For you picks alongside the Watchlist, built on the TV itself" width="100%">
-  <br>
-  <sub><b>For you.</b> On-device recommendations generated from your Watchlist and Continue watching.</sub>
-</p>
 
 ## Look and feel
 
@@ -36,40 +31,25 @@ Full overview of what's in Vesper Home 1.9.0. Back to the [README](../README.md)
 - **Song at the top:** Under **Settings → Home & ambient → Song at the top**, show what's playing as **Song and artist**, **With the cover** or **Only the cover**, in the clock capsule on Home and as a quiet line in Ambient (off by default; needs Android's Notification access, see [Help & privacy](help-and-privacy.md#privacy); not on Fire TV).
 - **Low-memory TVs:** On Fire TV Sticks and other low-RAM devices, Home frees backdrop/poster bitmaps while another app is open, prioritizes visible cards, and keeps backdrop images in their own share of the cache so they don't push posters out.
 - **Settings & Search settings:** Two-panel layout with 6 pages (**Look & feel**, **Home & ambient**, **Spotlight & feeds**, **Apps & Live TV**, **Device & remote**, **Backup & updates**) plus **Profiles** on top and a system settings shortcut at the bottom. Per-profile options show a small name badge when multiple profiles exist. Use **Search settings** (voice or keyboard) to jump straight to any option.
-- **Languages:** Follows your TV's language across Dutch, French, German, Italian, Spanish, Portuguese (Brazil) and Polish, otherwise English. If a translation reads wrong, [open an issue](https://github.com/KC900/vesper-home/issues). Titles and descriptions follow **Content language**.
+- **Languages:** Follows your TV's language across Dutch, French, German, Italian, Spanish, Portuguese (Brazil) and Polish, otherwise English. If a translation reads wrong, [open an issue](https://github.com/shihaanhussain/clean-your-tv-by-suppa/issues). Titles and descriptions follow **Content language**.
 
-<p align="center">
-  <img src="../screenshots/v6-welcome.jpg" alt="The starry Vesper welcome when the TV turns on" width="100%">
-  <br>
-  <sub><b>Welcome animation.</b> Brief startup intro that fades into Home after about five seconds.</sub>
-</p>
 
-<p align="center">
-  <img src="../screenshots/v8-settings.jpg" alt="Settings on its Look &amp; feel page, with the pages on the left and Search settings at the top" width="100%">
-  <br>
-  <sub><b>Settings.</b> Six pages on the left, controls on the right, and Search settings at the top.</sub>
-</p>
 
 ## Profiles and backups (optional)
 
 - **Family profiles:** Add people under **Settings → Profiles**. Each profile has its own Watchlist, **For you** picks, Continue watching, Live TV favourites, theme, atmosphere, finish, content language, and spotlight settings (marked with a small name badge in Settings). Everything else (TMDB key, content region, weather, player app, playlist, add-ons, installed apps) is shared. Switch from the avatar beside Search or enable **Ask who's watching on wake**.
-- **Independent from player profiles:** Switching profiles in Vesper doesn't change the profile inside Nuvio or another player app.
+- **Independent from player profiles:** Switching profiles in SuppA doesn't change the profile inside Nuvio or another player app.
 - **Avatars:** Pick a colour and initial, one of 24 built-in avatars, or upload a photo from your phone (stored locally on the TV).
 - **Continue watching ownership:** New titles attach to whoever was active, and titles opened by two people appear on both rows. Older pre-profile titles stay shared until sorted (hold **OK** on a card for **Not mine**, **It's \<name\>'s**, or **Show for everyone**).
 - **Backup & restore:** Save settings, profiles, watchlists, Live TV favourites, and avatar photos to a single file on your phone via **Settings → Backup & updates → Phone setup & backup**, and restore it on the same or another TV. Keys and private links are excluded unless you opt in (with optional AES-256 passphrase encryption). Custom wallpapers and the TV-only **Hide setup checklist** toggle stay out of backups.
 
-<p align="center">
-  <img src="../screenshots/v5-avatars.png" alt="Avatar chooser with built-in icons and phone photos" width="100%">
-  <br>
-  <sub><b>Avatars.</b> 24 built-in icons, initials, or a photo uploaded from your phone.</sub>
-</p>
 
 ## NVIDIA Shield controls
 
-- **Home button:** With **Vesper Home button** enabled in Accessibility (never reads the screen), single-press opens Vesper, double-press opens recent apps, and hold opens All apps. On Android 13+, [unlock it once with your phone](help-and-privacy.md#unlock-the-home-button-with-your-phone).
-- **Remote buttons:** Under **Settings → Device & remote → Remote buttons**, remap spare keys to any app, **All apps**, **Live TV**, Vesper settings, **Vesper Home**, or disable them (works inside any app). Core keys (Home, Back, D-pad, OK, volume, mute, power) stay untouched. Requires **Vesper Home button** (see [What works on each TV](../README.md#what-works-on-each-tv) for Fire TV).
+- **Home button:** With **SuppA button** enabled in Accessibility (never reads the screen), single-press opens SuppA, double-press opens recent apps, and hold opens All apps. On Android 13+, [unlock it once with your phone](help-and-privacy.md#unlock-the-home-button-with-your-phone).
+- **Remote buttons:** Under **Settings → Device & remote → Remote buttons**, remap spare keys to any app, **All apps**, **Live TV**, SuppA settings, **SuppA**, or disable them (works inside any app). Core keys (Home, Back, D-pad, OK, volume, mute, power) stay untouched. Requires **SuppA button** (see [What works on each TV](../README.md#what-works-on-each-tv) for Fire TV).
 - **Netflix button kill switch:** **Disable Netflix button** under **Settings → Device & remote → Remote buttons** **also disables the Netflix app** while enabled (sign-in and data stay intact; turning it off brings Netflix back). Leave it off if you use Netflix.
-- **Storage & device tweaks:** View free space, run **Clear app caches** (keeps you signed in), inspect **Biggest apps**, enable **Ad & tracker blocking** (NextDNS; if the TV already uses another private DNS, Vesper names it and asks before replacing it), change **Animation speed**, turn off **Google TV recommendations**, or use **Uninstall Vesper** to restore Google's launcher cleanly.
+- **Storage & device tweaks:** View free space, run **Clear app caches** (keeps you signed in), inspect **Biggest apps**, enable **Ad & tracker blocking** (NextDNS; if the TV already uses another private DNS, SuppA names it and asks before replacing it), change **Animation speed**, turn off **Google TV recommendations**, or use **Uninstall SuppA** to restore Google's launcher cleanly.
 
 > [!NOTE]
 > System-level tweaks (**Disable Netflix button**, **Ad & tracker blocking**, **Animation speed**, **Clear app caches**) require **Network debugging**. NVIDIA Shield and most Android TV boxes have it; Google TV devices with only Wireless debugging don't.
@@ -79,37 +59,10 @@ Full overview of what's in Vesper Home 1.9.0. Back to the [README](../README.md)
 <details>
 <summary><b>Streaming services, cast pages, search, All apps and Live TV</b></summary>
 
-<br>
 
-<p align="center">
-  <img src="../screenshots/v4-service.png" alt="A streaming service page with popular and top-rated rows" width="100%">
-  <br>
-  <sub><b>Streaming services.</b> New releases, popular picks and Top 10 where available.</sub>
-</p>
 
-<p align="center">
-  <img src="../screenshots/v4-person.png" alt="A cast and director page with bio and filmography" width="100%">
-  <br>
-  <sub><b>Cast and directors.</b> Short bio and full filmography.</sub>
-</p>
 
-<p align="center">
-  <img src="../screenshots/v4-search.png" alt="Search across films, series, people and installed apps" width="100%">
-  <br>
-  <sub><b>Search.</b> Voice or keyboard search across movies, shows, people and apps.</sub>
-</p>
 
-<p align="center">
-  <img src="../screenshots/v4-all-apps.png" alt="All apps grouped by category with Cinema Dock order strip" width="100%">
-  <br>
-  <sub><b>All apps.</b> Grouped by category, with hide, pin, and dock sorting.</sub>
-</p>
-
-<p align="center">
-  <img src="../screenshots/v5-livetv.png" alt="Optional Live TV guide with live channel preview" width="100%">
-  <br>
-  <sub><b>Live TV (optional).</b> Channel guide with live muted previews.</sub>
-</p>
 
 </details>
 
@@ -136,8 +89,8 @@ Live TV is completely optional and can be hidden under **Settings → Apps & Liv
   - HLS (`.m3u8`) works best and automatically picks the sharpest stream variant. Non-HLS links (`.ts`, Xtream `/live/…`) go straight to the player without opening an extra connection first.
   - Guide and Home tile previews use one active connection. If your provider allows only one connection, close other players first.
   - If `.ts` streams don't play well, ask your provider for the HLS/m3u8 link format.
-- **Privacy:** Playlist URLs usually contain your login. They stay in Vesper's private storage, are never logged, and only show the channel count after saving. Android cloud backup is disabled for Vesper (though full device-to-device transfers may still copy app data). Remove anytime via **Settings → Apps & Live TV → My playlist → Remove from this TV**.
-- Vesper doesn't bundle, recommend, or configure any playlists or providers.
+- **Privacy:** Playlist URLs usually contain your login. They stay in SuppA's private storage, are never logged, and only show the channel count after saving. Android cloud backup is disabled for SuppA (though full device-to-device transfers may still copy app data). Remove anytime via **Settings → Apps & Live TV → My playlist → Remove from this TV**.
+- SuppA doesn't bundle, recommend, or configure any playlists or providers.
 
 </details>
 

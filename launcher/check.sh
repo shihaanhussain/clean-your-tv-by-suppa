@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds VesperHome.apk and runs every check on it, as GitHub Actions does: the text checks (build.sh runs them
+# Builds SuppA.apk and runs every check on it, as GitHub Actions does: the text checks (build.sh runs them
 # first) and then the regression checks (launcher/tests). One command, so neither half gets skipped.
 # Same settings as build.sh (ANDROID_HOME, BUILD_TOOLS, signing).
 set -euo pipefail
@@ -19,7 +19,7 @@ JAR="$SDK/platforms/android-30/android.jar"
 [ -f "$JAR" ] || JAR="$(ls -d "$SDK"/platforms/android-3*/android.jar | sort -V | tail -1)"
 rm -rf launcher/build/test-classes && mkdir -p launcher/build/test-classes
 javac -nowarn -encoding UTF-8 -cp "launcher/build/classes:$JAR" -d launcher/build/test-classes launcher/tests/RefreshRegression.java
-java -Dfile.encoding=UTF-8 -cp "launcher/build/test-classes:launcher/build/classes:$JAR" com.vesper.home.RefreshRegression
+java -Dfile.encoding=UTF-8 -cp "launcher/build/test-classes:launcher/build/classes:$JAR" tv.suppa.home.RefreshRegression
 python3 launcher/tests/settings_navigation_probe.py
 python3 launcher/tests/sleep_timer_probe.py
 python3 launcher/tests/title_ids_probe.py

@@ -638,7 +638,7 @@
     <string name="set_needs_livetv_home">Zet eerst Live tv op het startscherm aan</string>
 
     <!-- en: SuppA\'s TV guide -->
-    <string name="set_livetv_opens_vesper">Tv-gids van SuppA</string>
+    <string name="set_livetv_opens_suppa">Tv-gids van SuppA</string>
 
     <!-- en: Another app… -->
     <string name="set_livetv_opens_other">Een andere app…</string>
@@ -847,8 +847,8 @@
     <!-- en: remap key shortcut map assign netflix -->
     <string name="set_device_remote_words">toewijzen sneltoets knop toets koppelen netflix</string>
 
-    <!-- en: a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please vesper and with it its you your -->
-    <string name="settings_search_filler">de het een van voor naar in op aan uit mijn me ik hoe doe kan waar wat is zijn wijzig wijzigen verander veranderen zet zetten stel instellen toon tonen vind vinden open openen instellingen instelling alsjeblieft vesper en met je jouw</string>
+    <!-- en: a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please suppa and with it its you your -->
+    <string name="settings_search_filler">de het een van voor naar in op aan uit mijn me ik hoe doe kan waar wat is zijn wijzig wijzigen verander veranderen zet zetten stel instellen toon tonen vind vinden open openen instellingen instelling alsjeblieft suppa en met je jouw</string>
 
     <!-- en: Cancel -->
     <string name="common_cancel">Annuleren</string>
@@ -1537,11 +1537,11 @@
     <!-- en: This TV has no Google home screen for SuppA to put back. Choose another home app in Android\'s settings first, then uninstall SuppA from its apps. -->
     <string name="restore_no_google">Deze tv heeft geen startscherm van Google dat SuppA kan terugzetten. Kies eerst een andere startscherm-app in de instellingen van Android en verwijder SuppA dan via de apps.</string>
 
-    <!-- en: Turn on Network debugging (or run the uninstall-vesper script) first, so Google\'s home screen can be put back before SuppA is uninstalled. -->
-    <string name="restore_needs_adb">Zet eerst netwerkfoutopsporing aan (of voer het script uninstall-vesper uit), zodat het startscherm van Google terug kan voordat SuppA verwijderd wordt.</string>
+    <!-- en: Turn on Network debugging (or run the uninstall-suppa script) first, so Google\'s home screen can be put back before SuppA is uninstalled. -->
+    <string name="restore_needs_adb">Zet eerst netwerkfoutopsporing aan (of voer het script uninstall-suppa uit), zodat het startscherm van Google terug kan voordat SuppA verwijderd wordt.</string>
 
-    <!-- en: Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-vesper script from a computer. -->
-    <string name="restore_failed">Het startscherm van Google kwam niet terug, dus SuppA blijft geïnstalleerd: je tv heeft een werkend startscherm nodig. Probeer het opnieuw, of voer het script uninstall-vesper uit vanaf een computer.</string>
+    <!-- en: Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-suppa script from a computer. -->
+    <string name="restore_failed">Het startscherm van Google kwam niet terug, dus SuppA blijft geïnstalleerd: je tv heeft een werkend startscherm nodig. Probeer het opnieuw, of voer het script uninstall-suppa uit vanaf een computer.</string>
 
     <!-- en: Allow the network debugging prompt on screen (tick Always allow), then try again -->
     <string name="adb_allow_prompt">Sta de vraag over netwerkfoutopsporing op het scherm toe (vink Altijd toestaan aan) en probeer het opnieuw</string>
@@ -1552,11 +1552,11 @@
     <!-- en: Couldn\'t apply that change on this device -->
     <string name="apply_failed">Kan die wijziging niet toepassen op dit apparaat</string>
 
-    <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv13">Google TV op Android 13 en nieuwer heeft geen netwerkfoutopsporing, alleen draadloze foutopsporing, dus hiervoor is één keer een computer nodig:\n1. Instellingen → Systeem → Over → druk 7 keer op “OS-build van Android TV”\n2. Ontwikkelaarsopties → zet Draadloze foutopsporing aan, verbind de computer met adb\n3. Voer daar adb tcpip 5555 uit (geldt tot de tv opnieuw start), probeer opnieuw en kies “Altijd toestaan”\n\nOf voer vanaf die computer het script use-vesper-home of use-original-home uit.</string>
+    <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-suppa-home or use-original-home script from that computer. -->
+    <string name="adb_help_gtv13">Google TV op Android 13 en nieuwer heeft geen netwerkfoutopsporing, alleen draadloze foutopsporing, dus hiervoor is één keer een computer nodig:\n1. Instellingen → Systeem → Over → druk 7 keer op “OS-build van Android TV”\n2. Ontwikkelaarsopties → zet Draadloze foutopsporing aan, verbind de computer met adb\n3. Voer daar adb tcpip 5555 uit (geldt tot de tv opnieuw start), probeer opnieuw en kies “Altijd toestaan”\n\nOf voer vanaf die computer het script use-suppa-home of use-original-home uit.</string>
 
-    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv">Deze aanpassing gebruikt foutopsporing via het netwerk:\n1. Instellingen → Systeem → Over → druk 7 keer op “OS-build van Android TV”\n2. Instellingen → Systeem → Ontwikkelaarsopties → zet Netwerkfoutopsporing aan als die er staat, anders USB-foutopsporing\n3. Probeer opnieuw en kies “Altijd toestaan” bij de vraag\n\nKan SuppA nog steeds geen verbinding maken? Verbind een computer met adb, voer daar adb tcpip 5555 uit en probeer opnieuw, of voer vanaf die computer het script use-vesper-home of use-original-home uit.</string>
+    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-suppa-home or use-original-home script from that computer. -->
+    <string name="adb_help_gtv">Deze aanpassing gebruikt foutopsporing via het netwerk:\n1. Instellingen → Systeem → Over → druk 7 keer op “OS-build van Android TV”\n2. Instellingen → Systeem → Ontwikkelaarsopties → zet Netwerkfoutopsporing aan als die er staat, anders USB-foutopsporing\n3. Probeer opnieuw en kies “Altijd toestaan” bij de vraag\n\nKan SuppA nog steeds geen verbinding maken? Verbind een computer met adb, voer daar adb tcpip 5555 uit en probeer opnieuw, of voer vanaf die computer het script use-suppa-home of use-original-home uit.</string>
 
     <!-- en: This tweak uses on-device Network debugging:\n1. System settings → Device Preferences → About → press Build 7 times\n2. Back → Developer options → turn on Network debugging\n3. Try again and pick \"Always allow\" on the prompt\n\n(Google TV boxes that only offer Wireless debugging don\'t support this tweak.) -->
     <string name="adb_help_atv">Deze aanpassing gebruikt netwerkfoutopsporing op het apparaat zelf:\n1. Systeeminstellingen → Apparaatvoorkeuren → Over → druk 7 keer op Build\n2. Terug → Ontwikkelaarsopties → zet Netwerkfoutopsporing aan\n3. Probeer opnieuw en kies “Altijd toestaan” bij de vraag\n\n(Google TV-boxen die alleen draadloze foutopsporing hebben, ondersteunen deze aanpassing niet.)</string>
@@ -3911,7 +3911,7 @@
     <string name="upd_not_apk">De download was geen geldige APK</string>
 
     <!-- en: That download isn\'t SuppA, so it wasn\'t installed -->
-    <string name="upd_not_vesper">Die download is geen SuppA, dus die is niet geïnstalleerd</string>
+    <string name="upd_not_suppa">Die download is geen SuppA, dus die is niet geïnstalleerd</string>
 
     <!-- en: Couldn\'t check who signed the update. Use Downloader code 4975548 -->
     <string name="upd_signer_unread">Kan niet controleren wie de update ondertekende. Gebruik Downloader-code 4975548</string>
@@ -4182,7 +4182,7 @@
     <string name="bk_empty">Leeg back-upbestand</string>
 
     <!-- en: Not a SuppA backup file -->
-    <string name="bk_not_vesper">Geen back-upbestand van SuppA</string>
+    <string name="bk_not_suppa">Geen back-upbestand van SuppA</string>
 
     <!-- en: Backup is missing settings -->
     <string name="bk_no_settings">Er ontbreken instellingen in de back-up</string>

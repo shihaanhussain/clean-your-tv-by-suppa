@@ -234,7 +234,7 @@
     <string name="set_livetv_opens_help">SuppA\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app</string>
     <string name="set_livetv_opens_words">iptv app guide channels</string>
     <string name="set_needs_livetv_home">Turn on Live TV on Home first</string>
-    <string name="set_livetv_opens_vesper">SuppA\'s TV guide</string>
+    <string name="set_livetv_opens_suppa">SuppA\'s TV guide</string>
     <string name="set_livetv_opens_other">Another app…</string>
     <string name="set_livetv_playlist">My playlist</string>
     <string name="set_livetv_playlist_help">Your own M3U list as a source in the TV guide. Add it with Phone setup (QR)</string>
@@ -306,7 +306,7 @@
     <string name="set_device_remote_words">remap key shortcut map assign netflix</string>
 
     <!-- Search settings: small words that only carry a question ("how do I change the clock"), left out of the search -->
-    <string name="settings_search_filler">a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please vesper and with it its you your</string>
+    <string name="settings_search_filler">a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please suppa and with it its you your</string>
 
     <!-- Used in more than one place -->
     <string name="common_cancel">Cancel</string>
@@ -570,14 +570,14 @@
     <string name="uninst_yes">Restore &amp; uninstall</string>
     <string name="uninst_restoring">Restoring Google TV home…</string>
     <string name="restore_no_google">This TV has no Google home screen for SuppA to put back. Choose another home app in Android\'s settings first, then uninstall SuppA from its apps.</string>
-    <string name="restore_needs_adb">Turn on Network debugging (or run the uninstall-vesper script) first, so Google\'s home screen can be put back before SuppA is uninstalled.</string>
-    <string name="restore_failed">Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-vesper script from a computer.</string>
+    <string name="restore_needs_adb">Turn on Network debugging (or run the uninstall-suppa script) first, so Google\'s home screen can be put back before SuppA is uninstalled.</string>
+    <string name="restore_failed">Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-suppa script from a computer.</string>
     <!-- Changes made over network debugging (ADB). Use the menu names Android shows in your language -->
     <string name="adb_allow_prompt">Allow the network debugging prompt on screen (tick Always allow), then try again</string>
     <string name="adb_needed_title">Network debugging needed</string>
     <string name="apply_failed">Couldn\'t apply that change on this device</string>
-    <string name="adb_help_gtv13">Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-vesper-home or use-original-home script from that computer.</string>
-    <string name="adb_help_gtv">This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-vesper-home or use-original-home script from that computer.</string>
+    <string name="adb_help_gtv13">Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-suppa-home or use-original-home script from that computer.</string>
+    <string name="adb_help_gtv">This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-suppa-home or use-original-home script from that computer.</string>
     <string name="adb_help_atv">This tweak uses on-device Network debugging:\n1. System settings → Device Preferences → About → press Build 7 times\n2. Back → Developer options → turn on Network debugging\n3. Try again and pick \"Always allow\" on the prompt\n\n(Google TV boxes that only offer Wireless debugging don\'t support this tweak.)</string>
     <!-- Backup & updates. Version numbers (%s) are like 1.7.0 -->
     <string name="backup_card_title">Phone setup &amp; backup (QR)</string>
@@ -1567,7 +1567,7 @@
     <!-- %s: the version number, like 1.7.0 -->
     <string name="upd_latest">You\'re on the latest version (v%s)</string>
     <string name="upd_not_apk">Download wasn\'t a valid APK</string>
-    <string name="upd_not_vesper">That download isn\'t SuppA, so it wasn\'t installed</string>
+    <string name="upd_not_suppa">That download isn\'t SuppA, so it wasn\'t installed</string>
     <string name="upd_signer_unread">Couldn\'t check who signed the update. Use Downloader code 4975548</string>
     <string name="upd_other_signer">The update isn\'t signed like your SuppA, so it wasn\'t installed</string>
     <string name="upd_not_newer">This TV already has this version or newer</string>
@@ -1691,7 +1691,7 @@
     <string name="wp_save_failed">Could not save the wallpaper on the TV</string>
     <!-- Backup & Restore: what a restore did, or why it didn't (Backup), 1.7.0 -->
     <string name="bk_empty">Empty backup file</string>
-    <string name="bk_not_vesper">Not a SuppA backup file</string>
+    <string name="bk_not_suppa">Not a SuppA backup file</string>
     <string name="bk_no_settings">Backup is missing settings</string>
     <string name="bk_damaged">This backup file is damaged or incomplete. Nothing on the TV was changed.</string>
     <string name="bk_unknown_lock">This backup was locked in a way this SuppA can\'t open. Nothing on the TV was changed.</string>

@@ -1,12 +1,10 @@
 # Changelog
 
-Release history for **Vesper Home** (`com.vesper.home`).
-
-> [!TIP]
-> Each release replaces the APK on the permanent [`latest`](https://github.com/KC900/vesper-home/releases/tag/latest) release, so Downloader code **`4975548`** always grabs the newest build. Your settings stay intact.
+SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](https://github.com/KC900/vesper-home), which SuppA is built on, kept as its contributors wrote it: "Vesper" there means Vesper Home, and its install codes and downloads are Vesper's, not SuppA's.
 
 | Version | Date | Summary |
 |---|---|---|
+| [v1.9.1](#v191) | 23 Dec 2026 | The first SuppA: the time inside your own pictures, one row of apps, a Pictures screen, 12-hour clock |
 | [v1.9.0](#v190) | 21 Dec 2026 | More artwork and music buttons in Ambient, Song at the top, Evening mode in the screensaver, a second country, HDMI button and held Volume fixes |
 | [v1.8.2](#v182) | 20 Dec 2026 | Toggle to show all shelves together again, on-time Bedtime support for Android 12/13, shelf-scroll fix, GPL-3.0 licence |
 | [v1.8.1](#v181) | 19 Dec 2026 | Android 12/13 sleep timer crash fix, Compact Classic Down navigation fix |
@@ -30,6 +28,19 @@ Release history for **Vesper Home** (`com.vesper.home`).
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Vesper tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio fork detection |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+## v1.9.1
+
+*23 December 2026. The first SuppA, built on Vesper Home 1.9.0.*
+
+- **Depth:** the time stands inside your picture, behind the person or object in front.
+- **One row of apps** at rest. Up shows the buttons, Down shows the shelves, one at a time.
+- **Pictures:** choose which ones show, how often they change, and add more from a phone.
+- **12-hour clock** by default, and a small shield while a VPN is on.
+- **Held Volume on a BRAVIA** moves smoothly: the Home button service only asks for the remote's keys while a button has a job. Pressing Home twice or holding it has no job there.
+- **Its own name everywhere:** app id `tv.suppa.home`, its own icon, mark, guides and scripts. Vesper's updater is off.
 
 ---
 

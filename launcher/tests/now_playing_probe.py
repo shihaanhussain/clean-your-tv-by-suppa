@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "launcher/src/com/vesper/home"
+src = root / "launcher/src/tv/suppa/home"
 
 FAKES = {
 "android/os/Build.java": """package android.os;
@@ -40,7 +40,7 @@ public class Context {
     public static final String NOTIFICATION_SERVICE = "notification", MEDIA_SESSION_SERVICE = "media_session";
     public Object notifications, sessions;
     public Context getApplicationContext() { return this; }
-    public String getPackageName() { return "com.vesper.home"; }
+    public String getPackageName() { return "tv.suppa.home"; }
     public ContentResolver getContentResolver() { return new ContentResolver(); }
     public Object getSystemService(String n) { return NOTIFICATION_SERVICE.equals(n) ? notifications : MEDIA_SESSION_SERVICE.equals(n) ? sessions : null; }
 }""",
@@ -139,7 +139,7 @@ public class MediaSessionManager {
         return new ArrayList<>(active);
     }
 }""",
-"com/vesper/home/U.java": """package com.vesper.home;
+"tv/suppa/home/U.java": """package tv.suppa.home;
 import java.util.*;
 final class U {
     static final android.os.Handler MAIN = new android.os.Handler();
@@ -150,7 +150,7 @@ final class U {
         void execute(Runnable r) { queue.add(r); }
     }
 }""",
-"com/vesper/home/Probe.java": """package com.vesper.home;
+"tv/suppa/home/Probe.java": """package tv.suppa.home;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -368,16 +368,16 @@ public class Probe {
 def run():
     home = os.environ.get("JAVA_HOME")
     tool = lambda n: str(Path(home) / "bin" / n) if home else n
-    work = Path(tempfile.mkdtemp(prefix="vesper-song-"))
+    work = Path(tempfile.mkdtemp(prefix="suppa-song-"))
     try:
         for name, text in FAKES.items():
             f = work / "src" / name
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(text, encoding="utf-8")
-        (work / "src/com/vesper/home/NowPlaying.java").write_text((src / "NowPlaying.java").read_text(encoding="utf-8"), encoding="utf-8")
+        (work / "src/tv/suppa/home/NowPlaying.java").write_text((src / "NowPlaying.java").read_text(encoding="utf-8"), encoding="utf-8")
         files = [str(p) for p in (work / "src").rglob("*.java")]
         subprocess.run([tool("javac"), "-nowarn", "-encoding", "UTF-8", "-d", str(work / "out"), *files], check=True)
-        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.vesper.home.Probe"])
+        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "tv.suppa.home.Probe"])
         sys.exit(done.returncode)
     finally:
         shutil.rmtree(work, ignore_errors=True)

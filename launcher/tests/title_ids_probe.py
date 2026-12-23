@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "launcher/src/com/vesper/home"
+src = root / "launcher/src/tv/suppa/home"
 
 
 def block(text, start):
@@ -33,7 +33,7 @@ item = block((src / "Nuvio.java").read_text(encoding="utf-8"), "static final cla
 details = block(streaming, "static Details tmdbDetails(")
 own_ids = details[details.index('JSONObject ext = o.optJSONObject("external_ids");'):details.index("String date = ")]
 
-PROBE = """package com.vesper.home;
+PROBE = """package tv.suppa.home;
 import java.util.*;
 
 class Context { Context getApplicationContext() { return this; } }
@@ -175,7 +175,7 @@ ids = re.findall(r"[^\n]*static final java\.util\.regex\.Pattern (?:IMDB_ID|TMDB
 def run():
     home = os.environ.get("JAVA_HOME")
     tool = lambda n: str(Path(home) / "bin" / n) if home else n
-    work = Path(tempfile.mkdtemp(prefix="vesper-ids-"))
+    work = Path(tempfile.mkdtemp(prefix="suppa-ids-"))
     try:
         text = PROBE.replace("@ITEM@", item).replace("@OWN_IDS@", own_ids)
         text = text.replace("@ADDONS@", "\n".join(ids + [block(addons, "static String imdbOf("), block(addons, "static long tmdbOf(")]))
@@ -183,7 +183,7 @@ def run():
         text = text.replace("@LOCALE@", "\n".join(block(streaming, m) for m in locale)).replace("import java.util.*;", "import java.util.*;\nimport java.util.regex.Pattern;", 1)
         (work / "Probe.java").write_text(text, encoding="utf-8")
         subprocess.run([tool("javac"), "-nowarn", "-encoding", "UTF-8", "-d", str(work / "out"), str(work / "Probe.java")], check=True)
-        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.vesper.home.Probe"])
+        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "tv.suppa.home.Probe"])
         sys.exit(done.returncode)
     finally:
         shutil.rmtree(work, ignore_errors=True)

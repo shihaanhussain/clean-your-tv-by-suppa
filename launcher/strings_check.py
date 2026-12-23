@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks Vesper's on-screen text: res/values/strings.xml (English) and translations/values-<lang>/strings.xml.
+"""Checks SuppA's on-screen text: res/values/strings.xml (English) and translations/values-<lang>/strings.xml.
 
     python3 launcher/strings_check.py              check everything; exit 1 on a fault (build.sh runs this first)
     python3 launcher/strings_check.py --notes      the same, and list what each draft still lacks
@@ -67,7 +67,7 @@ NAMES = {'nl': 'Dutch (Nederlands)', 'fr': 'French (Français)', 'pl': 'Polish (
          'de': 'German (Deutsch)', 'it': 'Italian (Italiano)', 'pt': 'Brazilian Portuguese (Português do Brasil)'}
 QUANTITIES = ('zero', 'one', 'two', 'few', 'many', 'other')
 # Not shown: the language a file's texts are in ("en" in the English, the file's own code in a translation).
-# Vesper names languages and countries in it (Tr.locale).
+# SuppA names languages and countries in it (Tr.locale).
 LANGUAGE_MARK = 'tr_language'
 NAME = re.compile(r'[a-z][a-z0-9_]*\Z')
 DIR = re.compile(r'values-([a-z]{2,3})\Z')
@@ -77,7 +77,7 @@ ESCAPES = {'n': '\n', "'": "'", '"': '"', '\\': '\\'}
 TEXT_TAGS = ('string', 'plurals', 'string-array', 'array')
 # A % that a formatted="false" text would show as it is, though it reads like a placeholder ("%s", "%1$d", "%q").
 SHAPED = re.compile(r'%(?:[0-9]+\$)?[A-Za-z]')
-# A reference from Android's XML to one of the app's texts: @string/x, @com.vesper.home:string/x, @*string/x.
+# A reference from Android's XML to one of the app's texts: @string/x, @tv.suppa.home:string/x, @*string/x.
 REF = re.compile(r'@\*?(?:([A-Za-z][A-Za-z0-9_.]*):)?(string|plurals)/([A-Za-z0-9_.]+)\Z')
 DECLARED = re.compile(rb'<\?xml[^>]*?encoding\s*=\s*["\']([A-Za-z0-9._-]+)["\']')
 # Characters that take up a letter's place but show nothing (Hangul and Braille fillers).
@@ -435,7 +435,7 @@ def xml_files(root):
 def xml_uses(root, en, problems):
     """The texts Android's own XML shows ({'string/name', 'plurals/name'}), from every attribute and element text.
     XML shows a text as it's written: it can't fill in a placeholder or pick a plural's form, so those are problems."""
-    used, app = set(), 'com.vesper.home'
+    used, app = set(), 'tv.suppa.home'
     for path in xml_files(root):
         top = load(path, problems, comments=False)
         if top is None:
@@ -579,7 +579,7 @@ def check_language(root, lang, en, is_offered, problems, notes, for_sync=False, 
             if not visible(shown):
                 problems.append('%s: nothing visible (only spaces or invisible characters): leave it empty until it\'s translated' % x.where)
             if name == LANGUAGE_MARK and shown != lang:
-                problems.append('%s: write this file\'s language code, %s: Vesper names languages and countries in the '
+                problems.append('%s: write this file\'s language code, %s: SuppA names languages and countries in the '
                                 'language it says' % (x.where, lang))
             args = placeholders(shown, x.where, t.formatted, problems)
             if args is None or ref is None:
@@ -630,13 +630,13 @@ def comment(s):
 def header(lang):
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
             '<!--\n'
-            '    Vesper Home in %s.\n'
+            '    SuppA in %s.\n'
             '    Right above each text is the English it was translated from ("en: ..."). Change only the text between the tags.\n'
             '    When the English changes, the checker says so: update the text, then copy the new English into its\n'
             '    "en:" comment (launcher/strings_check.py can do that for you: see the top of that file).\n'
             '    A note of your own goes in a comment above the "en:" ones. Nothing goes inside a <plurals>.\n'
             '    Keep %%s, %%d and %%1$s as they are: they are filled in on screen. Write \' as \\\' and a line break as \\n.\n'
-            '    This file is built into Vesper only once the language is listed in translations/OFFERED.\n'
+            '    This file is built into SuppA only once the language is listed in translations/OFFERED.\n'
             '-->\n'
             '<resources>\n') % NAMES.get(lang, lang)
 
@@ -832,7 +832,7 @@ EN = '''<?xml version="1.0" encoding="utf-8"?>
     <string name="two">One line.\\nAnother line.</string>
     <string name="its">It\\'s here</string>
     <string name="pct" formatted="false">100% sure</string>
-    <string name="brand" translatable="false">Vesper</string>
+    <string name="brand" translatable="false">SuppA</string>
     <plurals name="count">
         <item quantity="one">%d button</item>
         <item quantity="other">%d buttons</item>
@@ -952,7 +952,7 @@ def selftest():
             ('string or plural', '<string name="title">Knoppen</string>',
              '<plurals name="title"><item quantity="other">Knoppen</item></plurals>', 'is a <string>'),
             ('formatted', 'name="pct" formatted="false"', 'name="pct"', 'formatted="false" must match'),
-            ('not translatable', '</resources>', '<string name="brand">Vesper</string>\n</resources>', 'translatable="false"'),
+            ('not translatable', '</resources>', '<string name="brand">SuppA</string>\n</resources>', 'translatable="false"'),
             ('not XML', '</resources>', '', 'not readable'),
             ('a quantity no language here uses', '<item quantity="other">%d knoppen',
              '<item quantity="zero">%d knopjes</item>\n        <item quantity="other">%d knoppen', 'doesn\'t use zero'),
@@ -1088,20 +1088,20 @@ def selftest():
         android = 'xmlns:android="http://schemas.android.com/apk/res/android"'
         for label, path, body, problem in (
                 ('a label with a placeholder', 'AndroidManifest.xml',
-                 '<manifest %s package="com.vesper.home"><application android:label=\'@string/open\'/></manifest>' % android, '@string/open has placeholders'),
+                 '<manifest %s package="tv.suppa.home"><application android:label=\'@string/open\'/></manifest>' % android, '@string/open has placeholders'),
                 ('a plural as a label', 'AndroidManifest.xml',
-                 '<manifest %s package="com.vesper.home"><service android:label="@plurals/count"/></manifest>' % android, '@plurals/count'),
+                 '<manifest %s package="tv.suppa.home"><service android:label="@plurals/count"/></manifest>' % android, '@plurals/count'),
                 ('the app\'s own package written out', 'AndroidManifest.xml',
-                 '<manifest %s package="com.vesper.home"><service android:label="@com.vesper.home:string/pair"/></manifest>' % android, '@string/pair has placeholders'),
+                 '<manifest %s package="tv.suppa.home"><service android:label="@tv.suppa.home:string/pair"/></manifest>' % android, '@string/pair has placeholders'),
                 ('a private reference', 'AndroidManifest.xml',
-                 '<manifest %s package="com.vesper.home"><service android:label="@*string/open"/></manifest>' % android, '@string/open has placeholders'),
+                 '<manifest %s package="tv.suppa.home"><service android:label="@*string/open"/></manifest>' % android, '@string/open has placeholders'),
                 ('a preference title in a qualified folder', 'res/xml-v26/option.xml',
                  '<PreferenceScreen %s><Preference android:title="@string/open"/></PreferenceScreen>' % android, '@string/open has placeholders'),
                 ('a layout', 'res/layout/row.xml', '<TextView %s android:text="@string/open"/>' % android, '@string/open has placeholders'),
                 ('a style item', 'res/values/styles.xml',
                  '<resources><style name="x"><item name="android:text">@string/open</item></style></resources>', '@string/open has placeholders'),
                 ('a plain text', 'AndroidManifest.xml',
-                 '<manifest %s package="com.vesper.home"><service android:label="@string/title"/></manifest>' % android, None),
+                 '<manifest %s package="tv.suppa.home"><service android:label="@string/title"/></manifest>' % android, None),
                 ('a formatted="false" text', 'res/xml/a.xml', '<x %s android:title="@string/pct"/>' % android, None),
                 ('Android\'s own text', 'res/xml/a.xml', '<x %s android:title="@android:string/ok"/>' % android, None),
                 ('a name in a comment', 'res/xml/a.xml', '<x>\n<!-- @string/open @plurals/count -->\n</x>', None)):
@@ -1113,7 +1113,7 @@ def selftest():
         used = xml_uses(root, english(root, problems), problems)
         root = lay()
         open(os.path.join(root, 'AndroidManifest.xml'), 'w', encoding='utf-8').write(
-            '<manifest %s package="com.vesper.home"><service android:label="@string/title"/><x android:title="@android:string/ok"/></manifest>' % android)
+            '<manifest %s package="tv.suppa.home"><service android:label="@string/title"/><x android:title="@android:string/ok"/></manifest>' % android)
         problems = []
         if used or xml_uses(root, english(root, problems), problems) != {'string/title'} or problems:
             failures.append('XML: the texts used are the app\'s own, outside comments: %s %s' % (used, problems))
@@ -1122,7 +1122,7 @@ def selftest():
         en_entries = english(lay(), [])
 
         def dump(langs, skip=(), more=()):
-            out = ['Binary APK', 'Package name=com.vesper.home id=7f', '  type drawable id=01 entryCount=1',
+            out = ['Binary APK', 'Package name=tv.suppa.home id=7f', '  type drawable id=01 entryCount=1',
                    '    resource 0x7f010000 drawable/icon', '      (nl-xxhdpi) (file) res/drawable-nl-xxhdpi/icon.png type=PNG']
             for i, (name, e) in enumerate(en_entries.items()):
                 key = e.kind + '/' + name
@@ -1141,7 +1141,7 @@ def selftest():
                 ('a language named like the car dock', "locales: '--_--' 'car-VE'", (), '', 'holds car'),
                 ('a script', "locales: '--_--' 'sr-Latn'", (), '', 'holds sr'),
                 ('a numeric region', "locales: '--_--' 'es-419'", (), '', 'holds es'),
-                ('no locales line', 'package: name=\'com.vesper.home\'', (), '', 'no "locales:" line'),
+                ('no locales line', 'package: name=\'tv.suppa.home\'', (), '', 'no "locales:" line'),
                 ('offered and whole', "locales: '--_--' 'nl'", ('nl',), 'nl\n', None),
                 ('offered, not built', "locales: '--_--'", (), 'nl\n', 'doesn\'t hold it'),
                 ('offered, a text short', "locales: '--_--' 'nl'", ('nl',), 'nl\n', 'has no Dutch'),
@@ -1157,7 +1157,7 @@ def selftest():
             if label == 'a text short in English':
                 skip = {('string/title', '')}
             more = ('    resource 0x7f03ffff string/extra', '      () "z"') if 'lacks' in label else ()
-            open(os.path.join(root, 'badging.txt'), 'w', encoding='utf-8').write("package: name='com.vesper.home'\n%s\n" % locales)
+            open(os.path.join(root, 'badging.txt'), 'w', encoding='utf-8').write("package: name='tv.suppa.home'\n%s\n" % locales)
             text = dump(langs, skip, more)
             if 'brackets' in label:
                 text = text.replace('      () "x"', '      () "First line\n\n      (A line in brackets.) And more\n      (also this)"', 1)

@@ -2,7 +2,7 @@ SuppA
 SuppA is a changed version of Vesper Home 1.9.0 (https://github.com/KC900/vesper-home,
 commit a4df4dc), first changed on 23 December 2026, and is under the same licence,
 GPL-3.0-only. It is not made or supported by the Vesper Home contributors.
-What changed is listed in .github/README.md. Vesper Home's own notice follows.
+What changed is listed in README.md and CHANGELOG.md. Vesper Home's own notice follows.
 
 Vesper Home
 Copyright (C) 2026 Vesper Home contributors
@@ -57,3 +57,5 @@ SOFTWARE.
 
 The app carries these texts too: LICENSE, NOTICE and OFL-Manrope.txt are
 in its assets/licenses folder.
+
+SuppA renamed the files, packages and scripts it took from Vesper Home on 23 December 2026.

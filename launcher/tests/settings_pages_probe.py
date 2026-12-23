@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-apps = (root / "launcher/src/com/vesper/home/Apps.java").read_text(encoding="utf-8")
+apps = (root / "launcher/src/tv/suppa/home/Apps.java").read_text(encoding="utf-8")
 
 
 def block(text, start):
@@ -25,7 +25,7 @@ def block(text, start):
             return text[i:j]
 
 
-PROBE = """package com.vesper.home;
+PROBE = """package tv.suppa.home;
 import java.util.*;
 
 class Settings { static final String ACTION_SETTINGS = "android.settings.SETTINGS"; }
@@ -100,4 +100,4 @@ tool = lambda name: os.path.join(java, "bin", name) if java else shutil.which(na
 with tempfile.TemporaryDirectory() as d:
     (Path(d) / "Probe.java").write_text(PROBE, encoding="utf-8")
     subprocess.run([tool("javac"), "-nowarn", "-encoding", "UTF-8", "-d", d, str(Path(d) / "Probe.java")], check=True)
-    sys.exit(subprocess.run([tool("java"), "-cp", d, "com.vesper.home.Probe"]).returncode)
+    sys.exit(subprocess.run([tool("java"), "-cp", d, "tv.suppa.home.Probe"]).returncode)

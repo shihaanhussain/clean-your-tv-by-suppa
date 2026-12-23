@@ -3,11 +3,11 @@
 #
 # Which key signs it:
 #  - KEYSTORE=/path/to.keystore (with KEYSTORE_PASS): that one key. For special cases only.
-#  - The maintainer's release key, if $VESPER_SIGNING (default ~/.config/vesper-kit/signing) holds release.jks
+#  - The maintainer's release key, if $SUPPA_SIGNING (default ~/.config/suppa-kit/signing) holds release.jks
 #    and signing.env (made once by launcher/make-release-key.sh, never in git). The APK is signed directly with
 #    that private key across all supported Android versions (no fallback to the public upstream key).
 #  - Anyone else (a fork, a contributor): your own key, launcher/local.keystore, made on first use (never in git).
-#    A Vesper signed with another key must then be uninstalled once before yours installs.
+#    A SuppA signed with another key must then be uninstalled once before yours installs.
 set -e
 cd "$(dirname "$0")"
 IN="$1"; OUT="$2"
@@ -24,7 +24,7 @@ fi
 BT="$SDK/build-tools/${BUILD_TOOLS:-$(ls "$SDK/build-tools" | sort -V | tail -1)}"
 SIGNER=("$JAVA" -jar "$BT/lib/apksigner.jar")
 
-SIGN_DIR="${VESPER_SIGNING:-$HOME/.config/vesper-kit/signing}"
+SIGN_DIR="${SUPPA_SIGNING:-$HOME/.config/suppa-kit/signing}"
 
 if [ -n "$KEYSTORE" ]; then
   "${SIGNER[@]}" sign --ks "$KEYSTORE" --ks-pass "pass:${KEYSTORE_PASS:-horizon-local}" --key-pass "pass:${KEYSTORE_PASS:-horizon-local}" \
@@ -39,7 +39,7 @@ else
   LOCAL=local.keystore; LOCAL_PASS=horizon-local
   if [ ! -f "$LOCAL" ]; then
     "${JAVA_HOME:+$JAVA_HOME/bin/}keytool" -genkeypair -keystore "$LOCAL" -storepass "$LOCAL_PASS" -keypass "$LOCAL_PASS" \
-        -alias local -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Vesper Home (local build)" >/dev/null 2>&1
+        -alias local -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SuppA (local build)" >/dev/null 2>&1
   fi
   "${SIGNER[@]}" sign --ks "$LOCAL" --ks-pass "pass:$LOCAL_PASS" --key-pass "pass:$LOCAL_PASS" --out "$OUT" "$IN"
   echo "Signed with your own local key (launcher/local.keystore)"

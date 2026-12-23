@@ -1,4 +1,4 @@
-name: Build Vesper Home APK
+name: Build SuppA APK
 on:
   push:
     paths: ["launcher/**", ".github/workflows/build-apk.yml"]
@@ -23,12 +23,12 @@ jobs:
       # requests don't have them: their builds are signed with a throwaway key and are never published as a release.
       - name: Release signing key
         env:
-          KS: ${{ secrets.VESPER_RELEASE_KEYSTORE }}
-          PASS: ${{ secrets.VESPER_RELEASE_PASS }}
+          KS: ${{ secrets.SUPPA_RELEASE_KEYSTORE }}
+          PASS: ${{ secrets.SUPPA_RELEASE_PASS }}
         run: |
           if [ -n "$KS" ] && [ -n "$PASS" ]; then
             umask 077
-            d="$HOME/.config/vesper-kit/signing"; mkdir -p "$d"
+            d="$HOME/.config/suppa-kit/signing"; mkdir -p "$d"
             printf '%s' "$KS" | base64 -d > "$d/release.jks"
             printf 'RELEASE_PASS=%s\n' "$PASS" > "$d/signing.env"
             echo "RELEASE_SIGNED=1" >> "$GITHUB_ENV"
@@ -39,15 +39,15 @@ jobs:
       - name: Build and check
         run: BUILD_TOOLS=34.0.0 launcher/check.sh
       - uses: actions/upload-artifact@v4
-        with: { name: VesperHome, path: launcher/build/VesperHome.apk }
+        with: { name: SuppA, path: launcher/build/SuppA.apk }
       - name: Publish as the "latest" release
         if: env.RELEASE_SIGNED == '1' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           VN=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' launcher/AndroidManifest.xml)
           gh release delete latest -y --cleanup-tag 2>/dev/null || true
-          gh release create latest launcher/build/VesperHome.apk -t "Vesper Home $VN (latest build)" \
-            -n "Vesper Home $VN, built automatically from commit ${GITHUB_SHA::7}. Install via mac/install-vesper.command or windows/install-vesper.bat."
+          gh release create latest launcher/build/SuppA.apk -t "SuppA $VN (latest build)" \
+            -n "SuppA $VN, built automatically from commit ${GITHUB_SHA::7}. Install via mac/install-suppa.command or windows/install-suppa.bat."
       - name: Remove the release key
         if: always()
-        run: rm -rf "$HOME/.config/vesper-kit/signing"
+        run: rm -rf "$HOME/.config/suppa-kit/signing"

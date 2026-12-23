@@ -1,9 +1,9 @@
-# Vesper's words, in every language
+# SuppA's words, in every language
 
 Translate a feature's name the same way on every screen. When a word here changes, change it everywhere in that
 language's `strings.xml` (and say so in the commit). Add a row before using a new name in more than one text.
 
-## How Vesper speaks
+## How SuppA speaks
 
 - **Short and calm.** Say what happens, in everyday words. No exclamation marks, no "please", no "successfully".
 - **Addressing the viewer:** Dutch *je*, French *vous*, German *du*, Italian *tu*, Spanish *tú*, Brazilian
@@ -19,24 +19,24 @@ language's `strings.xml` (and say so in the commit). Add a row before using a ne
 
 ## Names that stay as they are
 
-Vesper, Vesper Home, Ambient (Vesper's screensaver and ambient mode), Cinema Dock, Art-Frame, Frost, Crystal and
+SuppA, SuppA, Ambient (SuppA's screensaver and ambient mode), Cinema Dock, Art-Frame, Frost, Crystal and
 Basalt (the finishes), Fire TV, Google TV,
 Android TV, Android, Shield, NVIDIA, Amazon, Amazon's Ambient Experience, Netflix, Nuvio, Stremio, TMDB, IMDb,
 ADB, QR, OK, m3u. Buttons Android names itself ("Media play pause") stay English.
 
-Polish declines the names: *Vespera* (genitive), *Vesperowi*, *Vesperem*. Other languages keep them as written
-(German *Vespers* only as a possessive: prefer *von Vesper* or a compound like *Vesper-Einstellungen*).
+Polish declines the names: *SuppA* (genitive), *SuppA*, *SuppA*. Other languages keep them as written
+(German *SuppAs* only as a possessive: prefer *von SuppA* or a compound like *SuppA-Einstellungen*).
 
 ## Words
 
 | English | Dutch | French | German | Italian | Spanish | Portuguese (Brazil) | Polish |
 |---|---|---|---|---|---|---|---|
 | Home (the button) | Home-knop | bouton Accueil | Home-Taste | tasto Home | botón de inicio | botão Início | przycisk ekranu głównego |
-| Home (Vesper's screen) | startscherm | accueil (*l'accueil*; *écran d'accueil* is Android's or Google's) | Startbildschirm | schermata Home | pantalla de inicio | tela inicial | ekran główny |
+| Home (SuppA's screen) | startscherm | accueil (*l'accueil*; *écran d'accueil* is Android's or Google's) | Startbildschirm | schermata Home | pantalla de inicio | tela inicial | ekran główny |
 | Home button service | Home-knopdienst | service du bouton Accueil | Home-Tasten-Dienst | servizio del tasto Home | servicio del botón de inicio | serviço do botão Início | usługa przycisku ekranu głównego |
 | Accessibility (Android's page) | Toegankelijkheid | Accessibilité | Bedienungshilfen | Accessibilità | Accesibilidad | Acessibilidade | Ułatwienia dostępu |
 | Settings | Instellingen | Paramètres | Einstellungen | Impostazioni | Ajustes | Configurações | Ustawienia |
-| Vesper settings | Instellingen van Vesper | Paramètres de Vesper | Vesper-Einstellungen | Impostazioni di Vesper | Ajustes de Vesper | Configurações do Vesper | Ustawienia Vespera |
+| SuppA settings | Instellingen van SuppA | Paramètres de SuppA | SuppA-Einstellungen | Impostazioni di SuppA | Ajustes de SuppA | Configurações do SuppA | Ustawienia SuppA |
 | TV (the device) | tv | TV | Fernseher | TV | TV | TV | telewizor |
 | remote | afstandsbediening | télécommande | Fernbedienung | telecomando | mando | controle remoto | pilot |
 | Remote buttons | Knoppen van de afstandsbediening | Boutons de la télécommande | Tasten der Fernbedienung | Tasti del telecomando | Botones del mando | Botões do controle remoto | Przyciski pilota |
@@ -50,7 +50,7 @@ Polish declines the names: *Vespera* (genitive), *Vesperowi*, *Vesperem*. Other 
 | Spotlight (Home's big title) | spotlight | À la une | Spotlight | In evidenza | Destacados | Destaques | Wyróżnione |
 | the spotlight's titles | de titels van de spotlight | les titres à la une | die Spotlight-Titel | i titoli in evidenza | los títulos destacados | os títulos em destaque | wyróżnione tytuły |
 | Titles from (Settings row) | Bron van de titels | Source des titres | Quelle der Titel | Origine dei titoli | Origen de los títulos | Origem dos títulos | Źródło tytułów |
-| Vesper’s picks (trending, new, popular and For you) | Keuzes van Vesper | Sélection de Vesper | Auswahl von Vesper | Scelte di Vesper | Selección de Vesper | Escolhas do Vesper | Wybór Vespera |
+| SuppA’s picks (trending, new, popular and For you) | Keuzes van SuppA | Sélection de SuppA | Auswahl von SuppA | Scelte di SuppA | Selección de SuppA | Escolhas do SuppA | Wybór SuppA |
 | For you | Voor jou | Pour vous | Für dich | Per te | Para ti | Para você | Dla ciebie |
 | Continue watching | Verder kijken | Continuer à regarder | Weiterschauen | Continua a guardare | Seguir viendo | Continuar assistindo | Oglądaj dalej |
 | Watchlist | Kijklijst | Ma liste | Merkliste | La mia lista | Mi lista | Minha lista | Moja lista |
@@ -149,7 +149,7 @@ Spanish *a las* at 1:xx, *Quedan 1 min*): write it as a label instead (*oggi, %s
 - **German:** the TV guide is always *TV-Programm* (bare *Programm* reads as software); *Cinema Dock* is never hyphenated
   into a compound; the sleep timer puts the TV *in den Standby*; hide from X is *in/auf X ausblenden*.
 - **Italian:** *un'API Key*, *l'API Key*; no *dal* or *alle* before a number (see above). *Rimuovi da…* to unpin.
-- **Spanish:** Vesper's Home is always *pantalla de inicio*; *app* in short rows and buttons, *aplicaciones* in sentences;
+- **Spanish:** SuppA's Home is always *pantalla de inicio*; *app* in short rows and buttons, *aplicaciones* in sentences;
   the confirm button is *OK*.
 - **Portuguese (Brazil):** hold is *segure* / *segure OK*; Android's own prompt is *aviso*; 14 February is
   *Feliz Dia de São Valentim* (Brazil's Dia dos Namorados is 12 June).

@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 echo ============================================
-echo   Vesper Home Kit - settings
+echo   SuppA Kit - settings
 echo   (saved only on this PC, in config.bat)
 echo ============================================
 echo.

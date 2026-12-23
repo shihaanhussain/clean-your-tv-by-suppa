@@ -11,7 +11,7 @@ checks() { # started as soon as the code is compiled, so they run while the app 
 mkdir -p build/test-classes
 "$J/javac" -nowarn -encoding UTF-8 -cp "build/classes;$JAR" -d build/test-classes tests/RefreshRegression.java
 pushd .. >/dev/null; P=()
-"$J/java" -Dfile.encoding=UTF-8 -cp "launcher/build/test-classes;launcher/build/classes;$JAR" com.vesper.home.RefreshRegression > launcher/build/t_regression.log 2>&1 & P+=("$!:regression")
+"$J/java" -Dfile.encoding=UTF-8 -cp "launcher/build/test-classes;launcher/build/classes;$JAR" tv.suppa.home.RefreshRegression > launcher/build/t_regression.log 2>&1 & P+=("$!:regression")
 for t in settings_navigation sleep_timer title_ids settings_pages shelf_stage now_playing; do python launcher/tests/${t}_probe.py > launcher/build/t_$t.log 2>&1 & P+=("$!:$t"); done
 popd >/dev/null; }
 if [ "$1" != tests ]; then # "tests": only the checks, on the last build
@@ -20,7 +20,7 @@ rm -rf build; mkdir -p build/res build/classes build/dex build/assets
 cp -R assets/. build/assets/; mkdir -p build/assets/licenses; cp ../LICENSE ../NOTICE build/assets/licenses/
 "$BT/aapt2.exe" compile --dir res -o build/res/res.zip
 L=(); Q=(); for l in $(python strings_check.py --offered | tr -d '\r'); do "$BT/aapt2.exe" compile "translations\\values-$l\\strings.xml" -o build/res/ & Q+=($!); L+=("build/res/values-${l}_strings.arsc.flat"); done; for q in "${Q[@]}"; do wait $q; done
-"$BT/aapt2.exe" link -I "$JAR" -A build/assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip "${L[@]}" --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay --rename-manifest-package tv.suppa.home
+"$BT/aapt2.exe" link -I "$JAR" -A build/assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip "${L[@]}" --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay
 "$BT/aapt2.exe" dump badging build/base.apk > build/res/badging.txt & B1=$!
 "$BT/aapt2.exe" dump resources build/base.apk > build/res/resources.txt & B2=$!; wait $B1; wait $B2
 python strings_check.py --apk build/res/badging.txt build/res/resources.txt

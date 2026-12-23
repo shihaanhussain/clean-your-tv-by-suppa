@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vesper's Ambient as the TV's screensaver: where the TV's screensaver picker offers settings, it opens Vesper's. -->
+<!-- SuppA's Ambient as the TV's screensaver: where the TV's screensaver picker offers settings, it opens SuppA's. -->
 <dream xmlns:android="http://schemas.android.com/apk/res/android"
-    android:settingsActivity="tv.suppa.home/com.vesper.home.SettingsActivity" />
+    android:settingsActivity="tv.suppa.home/tv.suppa.home.SettingsActivity" />

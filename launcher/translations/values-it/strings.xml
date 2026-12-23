@@ -638,7 +638,7 @@
     <string name="set_needs_livetv_home">Attiva prima TV in diretta sulla schermata Home</string>
 
     <!-- en: SuppA\'s TV guide -->
-    <string name="set_livetv_opens_vesper">Guida TV di SuppA</string>
+    <string name="set_livetv_opens_suppa">Guida TV di SuppA</string>
 
     <!-- en: Another app… -->
     <string name="set_livetv_opens_other">Un\'altra app…</string>
@@ -847,8 +847,8 @@
     <!-- en: remap key shortcut map assign netflix -->
     <string name="set_device_remote_words">scorciatoia scorciatoie assegnare tasto pulsante pulsanti mappare rimappare netflix</string>
 
-    <!-- en: a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please vesper and with it its you your -->
-    <string name="settings_search_filler">il lo la i gli le un una uno di del dello della dei degli delle a al allo alla ai agli alle dal dalla nel nella nei nelle per in su sul sulla mio mia miei mie io come posso dove cosa che quale quali è sono fa faccio fare si cambiare impostare attivare disattivare mostrare trovare aprire mettere vedere impostazioni impostazione vesper e con tu tuo tua tuoi tue</string>
+    <!-- en: a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please suppa and with it its you your -->
+    <string name="settings_search_filler">il lo la i gli le un una uno di del dello della dei degli delle a al allo alla ai agli alle dal dalla nel nella nei nelle per in su sul sulla mio mia miei mie io come posso dove cosa che quale quali è sono fa faccio fare si cambiare impostare attivare disattivare mostrare trovare aprire mettere vedere impostazioni impostazione suppa e con tu tuo tua tuoi tue</string>
 
     <!-- en: Cancel -->
     <string name="common_cancel">Annulla</string>
@@ -1537,11 +1537,11 @@
     <!-- en: This TV has no Google home screen for SuppA to put back. Choose another home app in Android\'s settings first, then uninstall SuppA from its apps. -->
     <string name="restore_no_google">Questa TV non ha una schermata Home di Google che SuppA possa ripristinare. Prima scegli un\'altra app Home nelle impostazioni di Android, poi disinstalla SuppA dall\'elenco delle app.</string>
 
-    <!-- en: Turn on Network debugging (or run the uninstall-vesper script) first, so Google\'s home screen can be put back before SuppA is uninstalled. -->
-    <string name="restore_needs_adb">Prima attiva il debug di rete (o esegui lo script uninstall-vesper), così la schermata Home di Google può tornare prima che SuppA venga disinstallato.</string>
+    <!-- en: Turn on Network debugging (or run the uninstall-suppa script) first, so Google\'s home screen can be put back before SuppA is uninstalled. -->
+    <string name="restore_needs_adb">Prima attiva il debug di rete (o esegui lo script uninstall-suppa), così la schermata Home di Google può tornare prima che SuppA venga disinstallato.</string>
 
-    <!-- en: Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-vesper script from a computer. -->
-    <string name="restore_failed">La schermata Home di Google non è tornata, quindi SuppA resta installato: la TV ha bisogno di una schermata Home funzionante. Riprova o esegui lo script uninstall-vesper da un computer.</string>
+    <!-- en: Google\'s home screen didn\'t come back, so SuppA stays installed: your TV needs a working home screen. Try again, or run the uninstall-suppa script from a computer. -->
+    <string name="restore_failed">La schermata Home di Google non è tornata, quindi SuppA resta installato: la TV ha bisogno di una schermata Home funzionante. Riprova o esegui lo script uninstall-suppa da un computer.</string>
 
     <!-- en: Allow the network debugging prompt on screen (tick Always allow), then try again -->
     <string name="adb_allow_prompt">Consenti la richiesta di debug di rete sullo schermo (spunta «Consenti sempre»), poi riprova</string>
@@ -1552,11 +1552,11 @@
     <!-- en: Couldn\'t apply that change on this device -->
     <string name="apply_failed">Impossibile applicare la modifica su questo dispositivo</string>
 
-    <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv13">Google TV su Android 13 e versioni successive non ha il debug di rete, solo il debug wireless, quindi serve un computer una volta:\n1. Impostazioni → Sistema → Informazioni → premi 7 volte «Build sistema operativo Android TV»\n2. Opzioni sviluppatore → attiva «Debug wireless», collega il computer con adb\n3. Lì esegui adb tcpip 5555 (vale fino al riavvio della TV), riprova e scegli «Consenti sempre»\n\nOppure esegui lo script use-vesper-home o use-original-home da quel computer.</string>
+    <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-suppa-home or use-original-home script from that computer. -->
+    <string name="adb_help_gtv13">Google TV su Android 13 e versioni successive non ha il debug di rete, solo il debug wireless, quindi serve un computer una volta:\n1. Impostazioni → Sistema → Informazioni → premi 7 volte «Build sistema operativo Android TV»\n2. Opzioni sviluppatore → attiva «Debug wireless», collega il computer con adb\n3. Lì esegui adb tcpip 5555 (vale fino al riavvio della TV), riprova e scegli «Consenti sempre»\n\nOppure esegui lo script use-suppa-home o use-original-home da quel computer.</string>
 
-    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv">Questa modifica usa il debug via rete:\n1. Impostazioni → Sistema → Informazioni → premi 7 volte «Build sistema operativo Android TV»\n2. Impostazioni → Sistema → Opzioni sviluppatore → attiva «Debug di rete» se c\'è, altrimenti «Debug USB»\n3. Riprova e scegli «Consenti sempre» nella richiesta\n\nSe SuppA ancora non si connette: collega un computer con adb, lì esegui adb tcpip 5555 e riprova, oppure esegui lo script use-vesper-home o use-original-home da quel computer.</string>
+    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf SuppA still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-suppa-home or use-original-home script from that computer. -->
+    <string name="adb_help_gtv">Questa modifica usa il debug via rete:\n1. Impostazioni → Sistema → Informazioni → premi 7 volte «Build sistema operativo Android TV»\n2. Impostazioni → Sistema → Opzioni sviluppatore → attiva «Debug di rete» se c\'è, altrimenti «Debug USB»\n3. Riprova e scegli «Consenti sempre» nella richiesta\n\nSe SuppA ancora non si connette: collega un computer con adb, lì esegui adb tcpip 5555 e riprova, oppure esegui lo script use-suppa-home o use-original-home da quel computer.</string>
 
     <!-- en: This tweak uses on-device Network debugging:\n1. System settings → Device Preferences → About → press Build 7 times\n2. Back → Developer options → turn on Network debugging\n3. Try again and pick \"Always allow\" on the prompt\n\n(Google TV boxes that only offer Wireless debugging don\'t support this tweak.) -->
     <string name="adb_help_atv">Questa modifica usa il debug di rete sul dispositivo:\n1. Impostazioni di sistema → Preferenze del dispositivo → Informazioni → premi 7 volte Build\n2. Indietro → Opzioni sviluppatore → attiva «Debug di rete»\n3. Riprova e scegli «Consenti sempre» nella richiesta\n\n(I box Google TV che offrono solo il debug wireless non supportano questa modifica.)</string>
@@ -3911,7 +3911,7 @@
     <string name="upd_not_apk">Il download non è un APK valido</string>
 
     <!-- en: That download isn\'t SuppA, so it wasn\'t installed -->
-    <string name="upd_not_vesper">Il download non è SuppA, quindi non è stato installato</string>
+    <string name="upd_not_suppa">Il download non è SuppA, quindi non è stato installato</string>
 
     <!-- en: Couldn\'t check who signed the update. Use Downloader code 4975548 -->
     <string name="upd_signer_unread">Impossibile verificare chi ha firmato l\'aggiornamento. Usa il codice Downloader 4975548</string>
@@ -4182,7 +4182,7 @@
     <string name="bk_empty">File di backup vuoto</string>
 
     <!-- en: Not a SuppA backup file -->
-    <string name="bk_not_vesper">Non è un file di backup di SuppA</string>
+    <string name="bk_not_suppa">Non è un file di backup di SuppA</string>
 
     <!-- en: Backup is missing settings -->
     <string name="bk_no_settings">Nel backup mancano le impostazioni</string>

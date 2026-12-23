@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "launcher/src/com/vesper/home"
+src = root / "launcher/src/tv/suppa/home"
 
 FAKES = {
 "android/app/AlarmManager.java": """package android.app;
@@ -34,7 +34,7 @@ public class AlarmManager {
     public static class One {
         long at; boolean uptime; public PendingIntent pi; public OnAlarmListener l;
         /** Its time on the TV's clock as it is now: one that counts uptime moves along when that clock is put right. */
-        public long at() { return uptime ? at + com.vesper.home.Now.ms - com.vesper.home.Now.up() : at; }
+        public long at() { return uptime ? at + tv.suppa.home.Now.ms - tv.suppa.home.Now.up() : at; }
     }
     public final List<One> all = new ArrayList<>();
     private void add(int t, long at, PendingIntent pi, OnAlarmListener l) { One o = new One(); o.uptime = t == ELAPSED_REALTIME_WAKEUP; o.at = at; o.pi = pi; o.l = l; all.add(o); }
@@ -104,7 +104,7 @@ public class Context {
 "android/os/Build.java": "package android.os; public class Build { public static final String MANUFACTURER = \"x\"; }",
 "android/os/Handler.java": "package android.os; public class Handler { public boolean post(Runnable r) { r.run(); return true; } }",
 "android/os/PowerManager.java": "package android.os; public class PowerManager { public static boolean on = true; public boolean isInteractive() { return on; } }",
-"android/os/SystemClock.java": "package android.os; public class SystemClock { public static long elapsedRealtime() { return com.vesper.home.Now.up(); } }",
+"android/os/SystemClock.java": "package android.os; public class SystemClock { public static long elapsedRealtime() { return tv.suppa.home.Now.up(); } }",
 "android/provider/Settings.java": """package android.provider;
 public class Settings { public static class Global {
     public static final String BOOT_COUNT = "boot_count", ADB_ENABLED = "adb_enabled";
@@ -121,7 +121,7 @@ public class Toast { public static final int LENGTH_LONG = 1; public static int 
     public static Toast makeText(android.content.Context c, CharSequence s, int l) { return new Toast(); }
     public void show() { shown++; }
 }""",
-"com/vesper/home/Now.java": """package com.vesper.home;
+"tv/suppa/home/Now.java": """package tv.suppa.home;
 /** The TV's clock, and the time since it started: putting the clock right changes only the first. */
 public class Now {
     public static long ms, started;
@@ -129,15 +129,15 @@ public class Now {
     public static long up() { return ms - started; }
     static void putRight(long to) { started += to - ms; ms = to; }
 }""",
-"com/vesper/home/U.java": """package com.vesper.home;
+"tv/suppa/home/U.java": """package tv.suppa.home;
 class U { static final String P_CLOCK_24H = "c24"; static final android.os.Handler MAIN = new android.os.Handler();
     static final java.util.concurrent.Executor ADB = Runnable::run;
     static android.content.SharedPreferences prefs(android.content.Context c) { return c.prefs; } }""",
-"com/vesper/home/Tr.java": "package com.vesper.home; class Tr { static String s(int id, Object... a) { return id + java.util.Arrays.toString(a); } }",
-"com/vesper/home/HomeButtonService.java": "package com.vesper.home; class HomeButtonService { static boolean canTurnOff() { return true; } static boolean turnOff() { Probe.off(); return true; } }",
-"com/vesper/home/AdbLocal.java": "package com.vesper.home; class AdbLocal { static String state = \"\"; static String exec(android.content.Context c, String s, boolean ask) { return null; } }",
-"com/vesper/home/SettingsActivity.java": "package com.vesper.home; class SettingsActivity { static String dot(String a, String b) { return a + \" · \" + b; } static boolean isFireTv(String m, boolean f) { return false; } }",
-"com/vesper/home/Probe.java": """package com.vesper.home;
+"tv/suppa/home/Tr.java": "package tv.suppa.home; class Tr { static String s(int id, Object... a) { return id + java.util.Arrays.toString(a); } }",
+"tv/suppa/home/HomeButtonService.java": "package tv.suppa.home; class HomeButtonService { static boolean canTurnOff() { return true; } static boolean turnOff() { Probe.off(); return true; } }",
+"tv/suppa/home/AdbLocal.java": "package tv.suppa.home; class AdbLocal { static String state = \"\"; static String exec(android.content.Context c, String s, boolean ask) { return null; } }",
+"tv/suppa/home/SettingsActivity.java": "package tv.suppa.home; class SettingsActivity { static String dot(String a, String b) { return a + \" · \" + b; } static boolean isFireTv(String m, boolean f) { return false; } }",
+"tv/suppa/home/Probe.java": """package tv.suppa.home;
 import android.app.AlarmManager;
 import android.content.Context;
 import android.content.Intent;
@@ -194,7 +194,7 @@ public class Probe {
     static void run(long until) { run(until, false); }
     static void broadcast(String action) { c.sent.add(action); arrive(); }
     /** Android stops SuppA (behind another app, short of memory): its listeners go with it, its other alarms stay. */
-    static void vesperStops() { c.alarms.all.removeIf(o -> o.l != null); }
+    static void suppaStops() { c.alarms.all.removeIf(o -> o.l != null); }
 
     /** As SuppA comes, or with Alarms & reminders switched off in the TV's settings. */
     static boolean shipped;
@@ -372,7 +372,7 @@ public class Probe {
         AlarmManager.windowDelay = 10 * MIN;
         Sleep.setBedtime(c, 20 * 60 + 30);
         run(at(16, 20, 0)); // the timer is set
-        vesperStops();
+        suppaStops();
         run(at(16, 23, 0));
         is("[16 20:30]", offs.toString(), "also when Android has stopped SuppA before then");
 
@@ -447,23 +447,23 @@ def asks_up_to():
 def run():
     home = os.environ.get("JAVA_HOME")
     tool = lambda n: str(Path(home) / "bin" / n) if home else n
-    work = Path(tempfile.mkdtemp(prefix="vesper-sleep-"))
+    work = Path(tempfile.mkdtemp(prefix="suppa-sleep-"))
     try:
         for name, text in FAKES.items():
             f = work / "src" / name
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(text.replace("@@ASKS@@", str(asks_up_to())), encoding="utf-8")
-        pkg = work / "src/com/vesper/home"
+        pkg = work / "src/tv/suppa/home"
         ids = set()
         for name in ("Sleep.java", "SleepReceiver.java"):
             text = (src / name).read_text(encoding="utf-8")
             ids |= set(re.findall(r"R\.string\.(\w+)", text))
             (pkg / name).write_text(text.replace("System.currentTimeMillis()", "Now.get()"), encoding="utf-8")
-        (pkg / "R.java").write_text("package com.vesper.home; class R { static class string { static final int "
+        (pkg / "R.java").write_text("package tv.suppa.home; class R { static class string { static final int "
                                     + ", ".join(f"{n} = {i}" for i, n in enumerate(sorted(ids))) + "; } }", encoding="utf-8")
         files = [str(p) for p in (work / "src").rglob("*.java")]
         subprocess.run([tool("javac"), "-nowarn", "-encoding", "UTF-8", "-d", str(work / "out"), *files], check=True)
-        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.vesper.home.Probe"])
+        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "tv.suppa.home.Probe"])
         sys.exit(done.returncode)
     finally:
         shutil.rmtree(work, ignore_errors=True)

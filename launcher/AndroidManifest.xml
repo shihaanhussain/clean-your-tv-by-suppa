@@ -2,9 +2,9 @@
 <!-- build.sh derives versionCode from versionName: 1.7.0 -> 107000, test build 1.7.0-beta.N -> 106990 + N (beta.9 and later: 106999).
      Test builds for the TV are 1.7.0-beta.N; the release is 1.7.0. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.vesper.home"
-    android:versionCode="109000"
-    android:versionName="1.9.0">
+    package="tv.suppa.home"
+    android:versionCode="109010"
+    android:versionName="1.9.1">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
 
@@ -186,7 +186,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vesper" android:host="guide" />
+                <data android:scheme="suppa" android:host="guide" />
                 <!-- Live TV add-ons deployed before the rename still send horizon:// links -->
                 <data android:scheme="horizon" android:host="guide" />
             </intent-filter>

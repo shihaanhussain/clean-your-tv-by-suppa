@@ -33,7 +33,7 @@ const DEFAULTS = {
   clean: true,         // tidy channel names
   days: 3,             // schedule days ahead
   maxStreams: 3,        // links per channel
-  guideApp: false,      // add an "Open TV Guide" link that opens Vesper Home's guide
+  guideApp: false,      // add an "Open TV Guide" link that opens SuppA's guide
   working: false,       // only channels whose link passed the last test
   src: [],              // only these stream sources (empty = all)
 };
@@ -430,9 +430,9 @@ async function stream(cfg, idStr, cfgStr, origin) {
   }
   const extra = cfg.guideApp
     ? [{
-        externalUrl: `vesper://guide?cc=${id.cc}&ch=${encodeURIComponent(ch.id)}&src=${encodeURIComponent(`${origin}/${cfgStr}`)}`,
+        externalUrl: `suppa://guide?cc=${id.cc}&ch=${encodeURIComponent(ch.id)}&src=${encodeURIComponent(`${origin}/${cfgStr}`)}`,
         name: "📺 TV GUIDE",
-        description: "Open the full TV guide on Vesper Home",
+        description: "Open the full TV guide on SuppA",
       }]
     : [];
   return {
