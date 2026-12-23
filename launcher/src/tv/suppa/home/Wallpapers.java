@@ -181,7 +181,7 @@ final class Wallpapers {
                 color = DepthImage.inkFor(luma(picture, r));
             }
             DepthImage.Depth out = new DepthImage.Depth(spec, cut, color);
-            out.home = DepthImage.home(cut, picture);
+            out.home = DepthImage.home(cut, picture, U.page(c));
             return out;
         } catch (Throwable t) {
             return null; // the small clock at the top shows instead

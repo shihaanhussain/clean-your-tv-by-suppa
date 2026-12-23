@@ -29,6 +29,7 @@ public final class RefreshRegression {
         wideRow();
         appArt();
         widePage();
+        appPage();
         wideTime();
         showStrip();
         wideSetup();
@@ -287,7 +288,7 @@ public final class RefreshRegression {
         equal(WhatsNew.SHOW, WhatsNew.decide("1.9.0", WhatsNew.RELEASE, true), "1.9.0 or 1.9.1 -> 2.0.0: its card, once");
         equal(WhatsNew.NOTHING, WhatsNew.decide("2.0.0", WhatsNew.RELEASE, true), "seen once: not again");
         equal(WhatsNew.MARK_SEEN, WhatsNew.decide(null, WhatsNew.RELEASE, false), "a first install of 2.0.0: no card");
-        truth(Tr.en(R.string.wn_page).contains(Tr.en(R.string.set_layout_wide)), "the page's line names the switch as Settings does");
+        truth(Tr.en(R.string.wn_page).contains(Tr.en(R.string.set_layout_page)), "the page's line names the setting as Settings does");
         equal(Tr.en(R.string.hm_pick), Tr.en(R.string.wn_pick_title), "and the button as Home does");
     }
 
@@ -6209,7 +6210,7 @@ public final class RefreshRegression {
     private static void v170WhatsNewAppsServiceMoveChecks(final HostText en) throws Exception {
         equal("Find this again under Settings \u203a Backup & updates",
                 Tr.s(R.string.wn_find_again, Tr.s(R.string.search_rail_page) + " \u203a " + Tr.s(R.string.page_backup)), "where the card is again, as before");
-        equal("Your apps, wide", Tr.t(WhatsNew.ITEMS[0].title), "2.0.0's first highlight");
+        equal("Your apps, two calm ways", Tr.t(WhatsNew.ITEMS[0].title), "2.0.0's first highlight");
         String wn = readSource("WhatsNew.java");
         truth(ordered(cut(wn, "void dismiss() {", "\n        }\n"), "restoreSiblings();", "if (onClosed != null) onClosed.run();", "final FrameLayout gone = scrim;", "host.post(() -> {", "host.removeView(gone);"),
                 "the focus is back on Home before the card goes: Search doesn't flash (seen on a Shield)");
@@ -12444,10 +12445,10 @@ public final class RefreshRegression {
         equal(1, count(set, "songTopPage(ask, choice), true);"), "only the song asks for that");
         truth(cut(set, "    @Override protected void onResume() {", "\n    }\n").contains("songTopBack();"), "looked at whenever Settings is back");
         truth(!sw.contains("putBoolean(") && !pg.contains("putInt("), "nothing else stored");
-        // every language's card names the wide page's switch as its Settings does
+        // every language's card names the setting as its Settings does
         for (String lang : new String[] {"nl", "fr", "de", "it", "es", "pt", "pl"}) {
             String xml = file("launcher/translations/values-" + lang + "/strings.xml");
-            java.util.regex.Matcher t = java.util.regex.Pattern.compile("<string name=\"set_layout_wide\">([^<]*)</string>").matcher(xml);
+            java.util.regex.Matcher t = java.util.regex.Pattern.compile("<string name=\"set_layout_page\">([^<]*)</string>").matcher(xml);
             java.util.regex.Matcher w = java.util.regex.Pattern.compile("<string name=\"wn_page\">([^<]*)</string>").matcher(xml);
             truth(t.find() && w.find() && w.group(1).contains(t.group(1)), lang + ": the page's line names the switch");
         }
@@ -13765,20 +13766,108 @@ public final class RefreshRegression {
         truth(!AppArt.light(0xFFE50914), "red isn't");
     }
 
-    /** The page's switch, its panels and its keys, as Home wires them. */
+    /** The page's layouts (the owner: "i like just names and quiet, build both so i can switch"). */
+    private static void appPage() throws Exception {
+        // which one
+        for (int p : new int[] {AppPage.ICONS, AppPage.QUIET, AppPage.NAMES, AppPage.WIDE}) equal(p, AppPage.of(p), "kept as it was chosen");
+        for (int p : new int[] {-1, 4, 99}) equal(AppPage.QUIET, AppPage.of(p), "anything else (an edited backup): the quiet row");
+        equal(4, AppPage.ALL.length, "four in Settings");
+        equal(AppPage.NAMES, AppPage.other(AppPage.QUIET), "the button at the top: from the quiet row to just names");
+        equal(AppPage.QUIET, AppPage.other(AppPage.NAMES), "and back");
+        equal(AppPage.QUIET, AppPage.other(AppPage.WIDE), "from the panels to the quiet row");
+
+        // one quiet row, as sketched
+        float[] q = AppPage.place(AppPage.QUIET, 8, 2, 0);
+        equal(36, q.length, "eight apps and the ring, four numbers each");
+        for (int i = 0; i < 8; i++) {
+            truth(q[4 * i] == 88 + i * 178 && q[4 * i + 1] == 816 && q[4 * i + 2] == 148 && q[4 * i + 3] == 148, "tile " + i + ": all the same size, also the one you're on");
+            equal(0f, AppPage.opened(AppPage.QUIET, q[4 * i + 2], q[4 * i + 3]), "none of them opens");
+        }
+        truth(q[32] == q[8] && q[33] == q[9] && q[34] == 148 && q[35] == 148, "the ring is round the one you're on");
+        // just names
+        float[] n = AppPage.place(AppPage.NAMES, 8, 3, 0);
+        for (int i = 0; i < 8; i++) {
+            truth(n[4 * i] == 88 && n[4 * i + 1] == 132 + i * 98 + (i > 3 ? 44 : 0) && n[4 * i + 3] == (i == 3 ? 142 : 98), "name " + i + " in its line; the one you're on has more room");
+            equal(i == 3 ? 1f : 0f, AppPage.opened(AppPage.NAMES, n[4 * i + 2], n[4 * i + 3]), "it alone is large");
+        }
+        truth(n[32] == 88 && n[33] == 132 + 3 * 98 + 13 && n[34] == 116 && n[35] == 116, "its logo stands before it");
+        // the panels as they were
+        float[] w = AppPage.place(AppPage.WIDE, 6, 1, 0);
+        int[][] old = WideRow.place(6, 1);
+        for (int i = 0; i < 6; i++) {
+            truth(w[4 * i] == old[i][0] && w[4 * i + 1] == WideRow.TOP && w[4 * i + 2] == old[i][1] && w[4 * i + 3] == WideRow.HEIGHT, "panel " + i + " where WideRow has it");
+            equal(i == 1 ? 1f : 0f, AppPage.opened(AppPage.WIDE, w[4 * i + 2], w[4 * i + 3]), "one open");
+        }
+        // sliding: the one you're on is whole on screen, nothing moves without need, and it all comes back
+        for (int page : new int[] {AppPage.QUIET, AppPage.NAMES, AppPage.WIDE}) {
+            equal(4, AppPage.place(page, 0, 0, 0).length, "no apps yet: nothing but the ring's numbers");
+            equal(0, AppPage.slide(page, 0, 0, 50), "and nothing slides");
+            for (int count = 1; count <= 13; count++) {
+                int now = 0;
+                for (int step = 0; step < count * 2 - 1; step++) {
+                    int open = step < count ? step : count * 2 - 2 - step, next = AppPage.slide(page, count, open, now);
+                    float[] at = AppPage.place(page, count, open, next);
+                    int k = 4 * open;
+                    boolean names = page == AppPage.NAMES;
+                    truth(names ? at[k + 1] >= 132 && at[k + 1] + at[k + 3] <= 960 : at[k] >= 86 && at[k] + at[k + 2] <= 1834, "layout " + page + ", " + open + " of " + count + " is whole on screen, clear of the shows");
+                    if (page == AppPage.QUIET && count <= 9 || names && count <= 8 || page == AppPage.WIDE && count <= 6) equal(0, next, "layout " + page + ": " + count + " fit as they are");
+                    now = next;
+                }
+                equal(0, now, "layout " + page + ": back at the first of " + count + " it stands at its start again");
+            }
+        }
+
+        // Home: the button, one press and you're on your apps in the other layout
+        String home = code(readSource("HomeActivity.java"));
+        String bar = cut(home, "private void buildTopBar() {", "\n    }\n");
+        truth(ordered(bar, "if (suppa()) {", "AppPage.other(page)", "R.string.hm_page_to", "switchPage()", "topBarBtns.add("), "a button at the top of the page, named after what it switches to");
+        String sw = cut(home, "private void switchPage() {", "\n    }\n");
+        truth(ordered(sw, "wideHome()", "requestFocus()", "putInt(U.P_PAGE, AppPage.other(page))"), "focus goes to the apps first, so the new page shows at rest");
+        truth(sw.contains("switchedOn = app == null ? null : app.getTag();") && ordered(cut(home, "private void fillDock() {", "private void fillWide() {"), "else fillIcons();", "switchedOn != null", "findViewWithTag(switchedOn)", "switchedOn = null;", "requestFocus()"), "and on the same one once it's there");
+        truth(ordered(cut(home, "private void build(boolean restyle) {", "\n    private void "), "Object lastApp = ", "wideRow.openTag()", "wideRow.start(lastApp)"), "the app you were on is the one you're on in the other layout");
+        truth(home.contains("final int look = suppa() ? 10 + page : pills() ? 2 : 0;"), "the time goes to its new place");
+        // at rest: nothing but your apps, the time, and the line with it
+        String sync = cut(home, "private void syncSuppa(boolean animate) {", "\n    }\n");
+        truth(sync.contains("quiet() && rest && !topFocused ? 0f : 1f"), "the buttons come with Up in both quiet layouts, as over the pills");
+        truth(home.contains("private boolean quiet() { return pills() || (widePage && page != AppPage.WIDE); }"), "the panels keep them");
+        String shows = cut(home, "private void syncShows(boolean animate) {", "\n    }\n");
+        truth(ordered(shows, "strip.holds(getCurrentFocus()) || menuOnStrip", "page == AppPage.WIDE || on", "page == AppPage.QUIET && on"), "the shows come when you go to them, stay under their menu, and the quiet row makes room");
+        truth(home.contains("strip.onMove(() -> syncShows(true));") && cut(home, "private WidePanel wideTile(", "\n    }\n").contains("syncShows(true)"), "whichever way focus goes");
+        // moving an app: the keys that move along the page
+        String move = cut(home, "private boolean dockMoveKey(int code, View f) {", "\n    }\n");
+        truth(move.contains("AppPage.NAMES") && cut(home, "private void syncWideLine() {", "\n    }\n").contains("AppPage.NAMES"), "in the list Up and Down move an app, and the line says so");
+
+        // the time: small at the top right beside the names, in the picture's corner everywhere else
+        DepthImage.Spec s = DepthImage.Spec.NAMES;
+        truth(s.x1 == 1828 && s.end && s.size == 150, "it ends at the page's right margin");
+        truth(!DepthImage.Spec.WIDE.end && !DepthImage.Spec.PLAIN.end, "the others start at theirs");
+        String depth = code(readSource("DepthImage.java"));
+        truth(ordered(cut(depth, "static Depth home(Bitmap cut, Bitmap picture, int page) {", "\n    }\n"), "if (!wide(", "if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);"), "on its own shade, so white, and never behind anything");
+        truth(code(readSource("Wallpapers.java")).contains("DepthImage.home(cut, picture, U.page(c))"), "your pictures too");
+
+        // drawn with care
+        equal(148f, AppPage.icon(192, 148), "a sharp icon fills its tile");
+        equal(148f, AppPage.icon(0, 148), "a drawn one too");
+        equal(96f, AppPage.icon(48, 148), "a tiny one stays small, never blurry");
+        String row = code(readSource("WideRowView.java"));
+        truth(row.contains("AppPage.QUIET") && row.contains("ellipsize("), "the quiet row writes the name of the one you're on under it, and never off the screen");
+        for (String need : new String[] {"Finish.CRYSTAL", "Finish.BASALT", "made("}) truth(panelSource().contains(need), "every finish in every layout: " + need);
+    }
+
+    /** The page's setting, its panels and its keys, as Home wires them. */
     private static void widePage() throws Exception {
         String home = readSource("HomeActivity.java"), code = code(home), settings = readSource("SettingsActivity.java");
-        equal("wide_page", U.P_WIDE, "the setting's key");
-        truth(code.contains("widePage = prefs.getBoolean(U.P_CINEMA_DOCK, true) && prefs.getBoolean(U.P_WIDE, true);"), "on by default, and only over the Cinema Dock");
-        equal(1, count(code, "prefs.getBoolean(U.P_WIDE"), "Home reads it once, as it builds");
-        truth(cut(code, "@Override public void onSharedPreferenceChanged(", "} else if (U.P_BRIGHT_SVC.equals(key))").contains("|| U.P_WIDE.equals(key)"), "switching it builds Home again");
+        equal("page_layout", U.P_PAGE, "the setting's key");
+        truth(code.contains("page = U.page(this);") && code.contains("widePage = prefs.getBoolean(U.P_CINEMA_DOCK, true) && page != AppPage.ICONS;"), "the page, only over the Cinema Dock, unless you chose the icons");
+        equal(1, count(code, "U.page("), "Home reads it once, as it builds");
+        truth(cut(code, "@Override public void onSharedPreferenceChanged(", "} else if (U.P_BRIGHT_SVC.equals(key))").contains("|| U.P_PAGE.equals(key)"), "switching it builds Home again");
         truth(code.contains("private boolean suppa() { return widePage; }"), "whatever is behind it: films or your own pictures");
         truth(code.contains("private boolean spotReady() { return !(inPicture() && !shelvesOpen) &&"), "no More info on the page at rest, nor under the row of pills");
-        equal("b", Backup.Policy.expectedType("wide_page"), "a backup holds it as a switch");
-        truth(Backup.Policy.shouldExportSharedKey("wide_page", false), "and takes it along");
+        equal("i", Backup.Policy.expectedType("page_layout"), "a backup holds it as a number");
+        truth(Backup.Policy.shouldExportSharedKey("page_layout", false), "and takes it along");
         String page = cut(settings, "private void buildLayoutWeather() {", "private void buildSources() {");
-        truth(page.contains("final View wide = toggle(SettingsIndex.WIDE, U.P_WIDE, true);") && page.contains("wide.setVisibility(dockNow ? View.VISIBLE : View.GONE);"),
-                "its row stands with the dock's, hidden in Classic");
+        truth(ordered(page, "final View look = choice(SettingsIndex.PAGE, U.P_PAGE, AppPage.QUIET, AppPage.ALL,", "R.string.page_quiet", "R.string.page_names", "R.string.page_wide", "R.string.page_icons")
+                && page.contains("look.setVisibility(dockNow ? View.VISIBLE : View.GONE);"), "its row stands with the dock's, hidden in Classic, each layout by its name");
 
         String fill = cut(code, "private void fillWide() {", "\n    }\n");
         truth(ordered(fill, "for (final Apps.App a : pinned()) {", "if (count >= Apps.DOCK_MAX) break;", "wideTile(", "DOCK_TAG + a.pkg", "Apps.launch(this, a)", "appMenu(a)"),
@@ -13790,12 +13879,12 @@ public final class RefreshRegression {
                 "a refill keeps the panel you're on, as on the dock");
         String row = code(readSource("WideRowView.java"));
         equal(1, count(row, "ValueAnimator.ofFloat("), "one animator moves all the panels");
-        truth(row.contains("WideRow.place(") && row.contains("WideRow.scroll("), "their places come from WideRow");
+        truth(row.contains("AppPage.place(") && row.contains("AppPage.slide("), "their places come from AppPage");
         truth(row.contains("carry("), "an app that swaps places slides from where it was");
 
         String keys = cut(code, "private boolean wideKey(int code, View f) {", "\n    }\n");
-        truth(ordered(keys, "f.getParent() == dockRow", "KEYCODE_DPAD_UP", "searchBtn.requestFocus()", "KEYCODE_DPAD_DOWN", "strip.has()", "strip.focus()", "setShelvesOpen(true, true)"),
-                "from the apps: Up to Search, Down to the shows, or to the shelves when there are none");
+        truth(ordered(keys, "f.getParent() == dockRow", "AppPage.NAMES", "searchBtn.requestFocus()", "strip.has()", "strip.focus()", "setShelvesOpen(true, true)"),
+                "from the apps: Up to Search, then the shows, or the shelves when there are none (each key: shelf_stage_probe)");
         truth(ordered(keys, "strip.holds(f)", "KEYCODE_DPAD_UP", "wideHome()", "KEYCODE_DPAD_DOWN", "setShelvesOpen(true, true)"), "from the shows: Up to the apps, Down to the shelves");
         truth(ordered(keys, "topBarBtns.contains(f)", "KEYCODE_DPAD_DOWN", "wideHome()"), "from the buttons: Down to the apps");
         truth(ordered(code, "if (movingPkg != null && dockMoveKey(code, f)) return true;", "if (suppa() && !shelvesOpen && wideKey(code, f)) return true;"), "an app being moved has the keys first");
@@ -13822,7 +13911,7 @@ public final class RefreshRegression {
         truth(!DepthImage.hides(null, 0, 0), "no cut-out hides nothing");
         String pics = code(readSource("Wallpapers.java")), home = code(readSource("HomeActivity.java")), wall = code(readSource("HeroWall.java"));
         truth(pics.contains("DepthImage.home("), "every picture of yours gets the page's place too, beside its own for Ambient");
-        truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "if (suppa()", "DepthImage.home(null, picture)", "wall.show(picture, fadeMs);"), "a film's backdrop gets the time as well");
+        truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "if (suppa()", "DepthImage.home(null, picture, page)", "wall.show(picture, fadeMs);"), "a film's backdrop gets the time as well");
         truth(wall.contains("void homeTime()") && cut(home, "private void exitAmbient(boolean animate) {", "\n    }\n").contains("wall.homeTime()"), "back from Ambient the time goes back to its corner");
         truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("if (inPicture() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0);"), "never two clocks in Ambient");
 
@@ -13893,9 +13982,9 @@ public final class RefreshRegression {
         for (String m : new String[] {"private void startDockMove(String pkg) {", "private void stopDockMove() {", "private boolean dockMoveKey(int code, View f) {"})
             truth(cut(home, m, "\n    }\n").contains("syncWideLine();"), "it comes and goes with the move: " + m);
         // 7: two apps swapped
-        float[] was = {0, 588, 608, 206, 834, 206, 0, 588};
+        float[] was = {0, 5, 588, 9, 608, 5, 206, 9, 834, 5, 206, 9, 0, 5, 588, 9};
         java.util.List<Object> a = java.util.Arrays.asList((Object) "x", "y", "z"), b = java.util.Arrays.asList((Object) "y", "x", "z");
-        truth(java.util.Arrays.equals(new float[] {608, 206, 0, 588, 834, 206, 0, 588}, WideRow.carry(was, a, b)), "each panel starts from its own place, the ring from where it is");
+        truth(java.util.Arrays.equals(new float[] {608, 5, 206, 9, 0, 5, 588, 9, 834, 5, 206, 9, 0, 5, 588, 9}, WideRow.carry(was, a, b)), "each panel starts from its own place, the ring from where it is");
         truth(java.util.Arrays.equals(was, WideRow.carry(was, a, a)), "nothing swapped: as it was");
         truth(WideRow.carry(was, a, java.util.Arrays.asList((Object) "x", "y", "q")) == null, "another app: no slide");
         truth(WideRow.carry(was, a, java.util.Arrays.asList((Object) "x", "y")) == null, "one fewer: no slide");

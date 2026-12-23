@@ -64,8 +64,8 @@ final class U {
     static final String P_CINEMA_DOCK = "cinema_dock";
     /** Over the Cinema Dock, Down shows one shelf at a time (1.8.0); off: every shelf together, as in 1.7.2 (1.8.2). TV-wide. */
     static final String P_ONE_SHELF = "one_shelf";
-    /** Over the Cinema Dock: the wide app page (2.0.0); off: the row of icons with the spotlight above it. TV-wide. */
-    static final String P_WIDE = "wide_page";
+    /** Over the Cinema Dock: how SuppA's page shows your apps, or the row of icons instead of it (2.0.0): {@link AppPage}. A number, TV-wide. */
+    static final String P_PAGE = "page_layout";
     /**
      * The song that's playing, in a pill at the top of Home and over Ambient's clock (1.9.0): NowPlaying.OFF (until
      * chosen), WORDS, COVER or COVER_ONLY. A number, TV-wide.
@@ -391,6 +391,9 @@ final class U {
 
     static int s(float v) { return Math.round(v * k); }
     static float f(float v) { return v * k; }
+
+    /** The page's layout as chosen: {@link AppPage}. */
+    static int page(Context c) { return AppPage.of(prefs(c).getInt(P_PAGE, AppPage.QUIET)); }
 
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("home", Context.MODE_PRIVATE);

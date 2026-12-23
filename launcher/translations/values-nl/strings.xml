@@ -322,14 +322,26 @@
     <!-- en: rows all together stacked three shelves continue watchlist services -->
     <string name="set_layout_one_shelf_words">rijen alle samen drie gestapeld verder kijken kijklijst diensten</string>
 
-    <!-- en: Wide app page -->
-    <string name="set_layout_wide">Brede app-pagina</string>
+    <!-- en: App layout -->
+    <string name="set_layout_page">App-weergave</string>
 
-    <!-- en: Shows your apps as wide panels, with the time in the picture. Turn off for a row of icons -->
-    <string name="set_layout_wide_help">Toont je apps als brede vlakken, met de tijd in de foto. Zet uit voor een rij pictogrammen</string>
+    <!-- en: How Home shows your apps. The first two also switch with a button at the top of Home -->
+    <string name="set_layout_page_help">Hoe Home je apps toont. De eerste twee wissel je ook met een knop bovenaan Home</string>
 
-    <!-- en: suppa wide panels big apps time picture page icons -->
-    <string name="set_layout_wide_words">suppa brede vlakken grote apps tijd foto pagina pictogrammen</string>
+    <!-- en: suppa quiet row names list wide panels big apps page icons style -->
+    <string name="set_layout_page_words">suppa rustige rij namen lijst brede vlakken grote apps pagina pictogrammen stijl</string>
+
+    <!-- en: One quiet row -->
+    <string name="page_quiet">Eén rustige rij</string>
+
+    <!-- en: Just names -->
+    <string name="page_names">Alleen namen</string>
+
+    <!-- en: Wide panels -->
+    <string name="page_wide">Brede vlakken</string>
+
+    <!-- en: Icons with Spotlight -->
+    <string name="page_icons">Pictogrammen met Spotlight</string>
 
     <!-- en: Turn on Cinema Dock layout first -->
     <string name="set_needs_layout_dock_on">Zet eerst Cinema Dock-indeling aan</string>
@@ -1483,6 +1495,7 @@
 
     <!-- en: Lookups are encrypted and filtered by your NextDNS profile again. -->
     <string name="dns_on_text">DNS-verzoeken worden weer versleuteld en gefilterd door je NextDNS-profiel.</string>
+
     <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
     <string name="dns_replace_text">Dit apparaat gebruikt nu een andere privé-DNS (%1$s). Aanzetten vervangt die door je NextDNS-profiel.</string>
 
@@ -2246,6 +2259,9 @@
 
     <!-- en: All apps -->
     <string name="hm_all_apps">Alle apps</string>
+
+    <!-- en: Switch to: %s -->
+    <string name="hm_page_to">Wissel naar: %s</string>
 
     <!-- en: Pick for me -->
     <string name="hm_pick">Kies voor mij</string>
@@ -3973,11 +3989,11 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Je vindt dit terug onder %s</string>
 
-    <!-- en: Your apps, wide -->
-    <string name="wn_page_title">Je apps, lekker breed</string>
+    <!-- en: Your apps, two calm ways -->
+    <string name="wn_page_title">Je apps, lekker rustig</string>
 
-    <!-- en: Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings. -->
-    <string name="wn_page">Elke app is een vlak in zijn eigen kleuren. Liever pictogrammen? Zet Brede app-pagina uit in Instellingen.</string>
+    <!-- en: One quiet row, or just their names. Press Up for the button that switches. More under App layout in Settings. -->
+    <string name="wn_page">Eén rustige rij, of alleen de namen. Druk op Omhoog voor de wisselknop. Meer bij App-weergave in Instellingen.</string>
 
     <!-- en: Time and weather -->
     <string name="wn_time_title">Tijd en weer</string>
@@ -3988,8 +4004,8 @@
     <!-- en: Carry on watching -->
     <string name="wn_shows_title">Verder kijken</string>
 
-    <!-- en: Press Down for the shows you haven’t finished, with what’s left and when you’d be done. -->
-    <string name="wn_shows">Druk op Omlaag voor wat je nog niet af hebt, met hoelang nog en hoe laat je klaar bent.</string>
+    <!-- en: Press Down (or Right beside the names) for the shows you haven’t finished, and when you’d be done. -->
+    <string name="wn_shows">Druk op Omlaag (naast de namen: Rechts) voor wat je nog niet af hebt en hoe laat je klaar bent.</string>
 
     <!-- en: Pick for me -->
     <string name="wn_pick_title">Kies voor mij</string>

@@ -18,7 +18,11 @@ final class DepthImage extends ImageView {
         final float x1, x2, y, size;
         /** 0: light or dark, whichever reads on this picture. */
         final int color;
-        Spec(float x1, float x2, float y, float size, int color) {
+        /** One line that ends at x1 instead of starting there. */
+        final boolean end;
+        Spec(float x1, float x2, float y, float size, int color) { this(x1, x2, y, size, color, false); }
+        Spec(float x1, float x2, float y, float size, int color, boolean end) {
+            this.end = end;
             this.x1 = x1; this.x2 = x2; this.y = y; this.size = size; this.color = color;
         }
 
@@ -27,6 +31,9 @@ final class DepthImage extends ImageView {
 
         /** On the wide page (2.0.0), whatever the picture: top left, above the apps. */
         static final Spec WIDE = new Spec(80, -1, 290, 270, 0);
+
+        /** Beside the list of names: small, top right. */
+        static final Spec NAMES = new Spec(1828, -1, 188, 150, 0, true);
 
         /** "x1 x2 y size [aarrggbb]"; null when it isn't that. */
         static Spec parse(String s) {
@@ -66,9 +73,13 @@ final class DepthImage extends ImageView {
     /** About as wide as the screen: anything else (a poster) is cropped, and the time's corner with it. */
     static boolean wide(int w, int h) { return h > 0 && Math.abs(w * 9f / (h * 16f) - 1f) < 0.06f; }
 
-    /** The time on the wide page: behind the picture's cut-out ({@code cut}, may be null) unless that hides too much of it. */
-    static Depth home(Bitmap cut, Bitmap picture) {
+    /**
+     * The time on the page: behind the picture's cut-out ({@code cut}, may be null) unless that hides too much of it.
+     * Beside the names it's small, on that corner's own shade: white, in front of everything.
+     */
+    static Depth home(Bitmap cut, Bitmap picture, int page) {
         if (!wide(picture.getWidth(), picture.getHeight())) return null;
+        if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);
         if (cut != null) {
             Bitmap s = Bitmap.createScaledBitmap(cut, 192, 108, true);
             int[] px = new int[192 * 108];
@@ -148,7 +159,8 @@ final class DepthImage extends ImageView {
         else text.clearShadowLayer();
         float dx = SWAY * shift;
         if (s.x2 < 0) {
-            c.drawText(hours + ":" + minutes, s.x1 + dx, s.y, text);
+            String time = hours + ":" + minutes;
+            c.drawText(time, s.x1 + dx - (s.end ? text.measureText(time) : 0f), s.y, text);
         } else {
             // "8" on a 12-hour clock stands where the last digit of "20" does
             float pad = hours.length() == 1 ? text.measureText("00") - text.measureText(hours) : 0f;

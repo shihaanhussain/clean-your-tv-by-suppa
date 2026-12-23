@@ -36,6 +36,14 @@ final class ShowStrip extends FrameLayout {
     private final Runnable emptied;
     private final java.util.function.BooleanSupplier still;
     private int at;
+    /** px on a 1920 screen: where the row starts. */
+    private int left = WideRow.LEFT;
+    private Runnable moved;
+
+    void setLeft1920(int px) { left = px; place(false); }
+
+    /** Told whenever one of the shows gets or loses the highlight. */
+    void onMove(Runnable r) { moved = r; }
 
     /** {@code about}: the line under a show's name; {@code emptied}: takes focus away before the last card goes. */
     ShowStrip(Context c, Consumer<Nuvio.Item> open, Consumer<Nuvio.Item> menu, Function<Nuvio.Item, String> about, Runnable emptied,
@@ -126,6 +134,7 @@ final class ShowStrip extends FrameLayout {
         v.setOnFocusChangeListener((x, has) -> {
             if (has) at = i;
             place(true);
+            if (moved != null) moved.run();
         });
         v.setOnClickListener(x -> open.accept(it));
         v.setOnLongClickListener(x -> { menu.accept(it); return true; });
@@ -174,7 +183,7 @@ final class ShowStrip extends FrameLayout {
 
     private void place(boolean animate) {
         int n = cards.size(), first = first(n, at);
-        float x = WideRow.LEFT;
+        float x = this.left;
         for (int i = 0; i < n; i++) {
             ImageView v = cards.get(i);
             boolean shown = i >= first && i < first + ON_SCREEN, on = i == at && v.isFocused();
@@ -188,7 +197,7 @@ final class ShowStrip extends FrameLayout {
             }
             v.setForeground(ring);
             v.animate().cancel();
-            float tx = shown || i > first ? x : WideRow.LEFT, a = shown ? 1f : 0f;
+            float tx = shown || i > first ? x : this.left, a = shown ? 1f : 0f;
             if (animate && !still.getAsBoolean()) {
                 v.animate().translationX(tx * z).scaleX(w / ON_W).scaleY(h / ON_H).alpha(a).setDuration(300).setInterpolator(WideRowView.EASE).start();
             } else {
@@ -199,10 +208,10 @@ final class ShowStrip extends FrameLayout {
             }
             if (shown) x += w + GAP;
         }
-        int left = Math.round((x + 16) * z);
+        int words = Math.round((x + 16) * z);
         for (TextView t : new TextView[] {title, line}) {
-            t.setMaxWidth(Math.round(WideRow.RIGHT * z) - left);
-            t.setTranslationX(left);
+            t.setMaxWidth(Math.round(WideRow.RIGHT * z) - words);
+            t.setTranslationX(words);
         }
         refresh();
     }

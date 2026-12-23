@@ -322,14 +322,26 @@
     <!-- en: rows all together stacked three shelves continue watchlist services -->
     <string name="set_layout_one_shelf_words">filas todas juntas tres apiladas seguir viendo lista servicios</string>
 
-    <!-- en: Wide app page -->
-    <string name="set_layout_wide">Página de apps ancha</string>
+    <!-- en: App layout -->
+    <string name="set_layout_page">Vista de apps</string>
 
-    <!-- en: Shows your apps as wide panels, with the time in the picture. Turn off for a row of icons -->
-    <string name="set_layout_wide_help">Muestra tus apps en paneles anchos, con la hora en la imagen. Desactívalo para ver una fila de iconos</string>
+    <!-- en: How Home shows your apps. The first two also switch with a button at the top of Home -->
+    <string name="set_layout_page_help">Cómo muestra Inicio tus apps. Las dos primeras también se cambian con un botón arriba en Inicio</string>
 
-    <!-- en: suppa wide panels big apps time picture page icons -->
-    <string name="set_layout_wide_words">suppa paneles anchos apps grandes hora imagen página iconos</string>
+    <!-- en: suppa quiet row names list wide panels big apps page icons style -->
+    <string name="set_layout_page_words">suppa fila tranquila nombres lista paneles anchos apps grandes página iconos estilo</string>
+
+    <!-- en: One quiet row -->
+    <string name="page_quiet">Una fila tranquila</string>
+
+    <!-- en: Just names -->
+    <string name="page_names">Solo nombres</string>
+
+    <!-- en: Wide panels -->
+    <string name="page_wide">Paneles anchos</string>
+
+    <!-- en: Icons with Spotlight -->
+    <string name="page_icons">Iconos con Spotlight</string>
 
     <!-- en: Turn on Cinema Dock layout first -->
     <string name="set_needs_layout_dock_on">Activa primero el diseño Cinema Dock</string>
@@ -1483,6 +1495,7 @@
 
     <!-- en: Lookups are encrypted and filtered by your NextDNS profile again. -->
     <string name="dns_on_text">Las consultas vuelven a ir cifradas y filtradas por tu perfil de NextDNS.</string>
+
     <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
     <string name="dns_replace_text">Este dispositivo usa ahora otro DNS privado (%1$s). Al activarlo, se sustituye por tu perfil de NextDNS.</string>
 
@@ -2246,6 +2259,9 @@
 
     <!-- en: All apps -->
     <string name="hm_all_apps">Todas las aplicaciones</string>
+
+    <!-- en: Switch to: %s -->
+    <string name="hm_page_to">Cambiar a: %s</string>
 
     <!-- en: Pick for me -->
     <string name="hm_pick">Elige por mí</string>
@@ -3973,11 +3989,11 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Lo encontrarás de nuevo en %s</string>
 
-    <!-- en: Your apps, wide -->
-    <string name="wn_page_title">Tus apps, a lo ancho</string>
+    <!-- en: Your apps, two calm ways -->
+    <string name="wn_page_title">Tus apps, con calma</string>
 
-    <!-- en: Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings. -->
-    <string name="wn_page">Cada app es un panel con sus colores. ¿Prefieres iconos? Desactiva Página de apps ancha en Ajustes.</string>
+    <!-- en: One quiet row, or just their names. Press Up for the button that switches. More under App layout in Settings. -->
+    <string name="wn_page">Una fila tranquila o solo los nombres. Pulsa Arriba para el botón que cambia. Más en Vista de apps, en Ajustes.</string>
 
     <!-- en: Time and weather -->
     <string name="wn_time_title">Hora y tiempo</string>
@@ -3988,8 +4004,8 @@
     <!-- en: Carry on watching -->
     <string name="wn_shows_title">Sigue viendo</string>
 
-    <!-- en: Press Down for the shows you haven’t finished, with what’s left and when you’d be done. -->
-    <string name="wn_shows">Pulsa Abajo para ver lo que no has terminado, cuánto queda y a qué hora acabarías.</string>
+    <!-- en: Press Down (or Right beside the names) for the shows you haven’t finished, and when you’d be done. -->
+    <string name="wn_shows">Pulsa Abajo (o Derecha junto a los nombres) para ver lo que no has terminado y a qué hora acabarías.</string>
 
     <!-- en: Pick for me -->
     <string name="wn_pick_title">Elige por mí</string>

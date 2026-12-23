@@ -15,17 +15,31 @@ import android.graphics.Shader;
 import android.view.View;
 
 /**
- * The wide page's shade (2.0.0): the lower half of the picture sinks into a dark tone of its own, and the top right
- * corner a little, so the panels, the shows and the buttons read on any picture. The rest of it stays as it is.
+ * The page's shade (2.0.0): where words and icons stand the picture sinks into a dark tone of its own, so they read on
+ * any picture, and the rest of it stays as it is. The panels: the lower half, and the top right corner a little. The
+ * quiet row: its bottom only. The names: the left side and the time's corner, and the bottom while the shows are there.
  */
 final class WideShade extends View {
     static final int NONE = 0xFF101218;
     private static final int N = 12;
-    private final Paint down = new Paint(), corner = new Paint();
+    private final Paint down = new Paint(), corner = new Paint(), side = new Paint();
+    private final int page;
+    /** The names: how much of the bottom's shade is there. */
+    private float low;
+    private ValueAnimator lowRun;
     private int tone = NONE;
     private ValueAnimator run;
 
-    WideShade(Context c) { super(c); color(NONE); }
+    WideShade(Context c, int page) { super(c); this.page = page; color(NONE); }
+
+    /** The shows come up beside the names, or go. */
+    void low(boolean on, int ms) {
+        if (lowRun != null) lowRun.cancel();
+        lowRun = ValueAnimator.ofFloat(low, on ? 1f : 0f);
+        lowRun.setDuration(Math.max(0, ms));
+        lowRun.addUpdateListener(a -> { low = (Float) a.getAnimatedValue(); invalidate(); });
+        lowRun.start();
+    }
 
     /** A picture's dark tone: its average colour, kept quiet and near black. */
     static int tone(int[] px) {
@@ -64,6 +78,7 @@ final class WideShade extends View {
         tone = c;
         down.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
         corner.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
+        side.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
         invalidate();
     }
 
@@ -71,13 +86,23 @@ final class WideShade extends View {
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
         if (w == 0 || h == 0) return;
-        down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.62f), black(.93f)}, new float[] {.34f, .60f, .88f}, Shader.TileMode.CLAMP));
-        corner.setShader(new RadialGradient(w, 0, w * .34f, black(.72f), 0, Shader.TileMode.CLAMP));
+        final Shader.TileMode end = Shader.TileMode.CLAMP;
+        if (page == AppPage.WIDE) {
+            down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.62f), black(.93f)}, new float[] {.34f, .60f, .88f}, end));
+            corner.setShader(new RadialGradient(w, 0, w * .34f, black(.72f), 0, end));
+        } else {
+            down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.5f), black(.88f)}, new float[] {.48f, .74f, .96f}, end));
+            corner.setShader(new RadialGradient(w, 0, w * .44f, black(.8f), 0, end));
+            side.setShader(new LinearGradient(0, 0, w, 0, new int[] {black(.93f), black(.86f), black(.6f), black(.24f), 0}, new float[] {0, .18f, .32f, .46f, .60f}, end));
+        }
     }
 
     @Override protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
-        c.drawRect(0, h * .34f, w, h, down);
-        c.drawRect(w * .66f, 0, w, w * .34f, corner);
+        boolean names = page == AppPage.NAMES;
+        down.setAlpha(names ? Math.round(255 * low) : 255);
+        if (!names || low > 0) c.drawRect(0, h * .34f, w, h, down);
+        if (names) c.drawRect(0, 0, w * .6f, h, side);
+        if (page != AppPage.QUIET) c.drawRect(w * .56f, 0, w, w * .44f, corner);
     }
 }

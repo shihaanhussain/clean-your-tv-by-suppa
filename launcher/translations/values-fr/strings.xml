@@ -322,14 +322,26 @@
     <!-- en: rows all together stacked three shelves continue watchlist services -->
     <string name="set_layout_one_shelf_words">rangées toutes ensemble trois empilées continuer liste services</string>
 
-    <!-- en: Wide app page -->
-    <string name="set_layout_wide">Page d’applis large</string>
+    <!-- en: App layout -->
+    <string name="set_layout_page">Affichage des applis</string>
 
-    <!-- en: Shows your apps as wide panels, with the time in the picture. Turn off for a row of icons -->
-    <string name="set_layout_wide_help">Affiche vos applis en grands panneaux, avec l’heure dans l’image. Désactivez pour une rangée d’icônes</string>
+    <!-- en: How Home shows your apps. The first two also switch with a button at the top of Home -->
+    <string name="set_layout_page_help">La façon dont l’accueil montre vos applis. Un bouton en haut de l’accueil alterne aussi entre les deux premières</string>
 
-    <!-- en: suppa wide panels big apps time picture page icons -->
-    <string name="set_layout_wide_words">suppa panneaux larges grandes applis heure image page icônes</string>
+    <!-- en: suppa quiet row names list wide panels big apps page icons style -->
+    <string name="set_layout_page_words">suppa rangée calme noms liste panneaux larges grandes applis page icônes style</string>
+
+    <!-- en: One quiet row -->
+    <string name="page_quiet">Une rangée calme</string>
+
+    <!-- en: Just names -->
+    <string name="page_names">Juste les noms</string>
+
+    <!-- en: Wide panels -->
+    <string name="page_wide">Panneaux larges</string>
+
+    <!-- en: Icons with Spotlight -->
+    <string name="page_icons">Icônes avec Spotlight</string>
 
     <!-- en: Turn on Cinema Dock layout first -->
     <string name="set_needs_layout_dock_on">Activez d\'abord la disposition Cinema Dock</string>
@@ -1483,6 +1495,7 @@
 
     <!-- en: Lookups are encrypted and filtered by your NextDNS profile again. -->
     <string name="dns_on_text">Les requêtes DNS sont de nouveau chiffrées et filtrées par votre profil NextDNS.</string>
+
     <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
     <string name="dns_replace_text">Cet appareil utilise actuellement un autre DNS privé (%1$s). L\'activer le remplace par votre profil NextDNS.</string>
 
@@ -2246,6 +2259,9 @@
 
     <!-- en: All apps -->
     <string name="hm_all_apps">Toutes les applications</string>
+
+    <!-- en: Switch to: %s -->
+    <string name="hm_page_to">Passer à : %s</string>
 
     <!-- en: Pick for me -->
     <string name="hm_pick">Choisir pour moi</string>
@@ -3973,11 +3989,11 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Retrouvez ceci dans %s</string>
 
-    <!-- en: Your apps, wide -->
-    <string name="wn_page_title">Vos applis en grand</string>
+    <!-- en: Your apps, two calm ways -->
+    <string name="wn_page_title">Vos applis, en douceur</string>
 
-    <!-- en: Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings. -->
-    <string name="wn_page">Chaque appli est un panneau à ses couleurs. Pour les icônes, désactivez Page d’applis large dans les paramètres.</string>
+    <!-- en: One quiet row, or just their names. Press Up for the button that switches. More under App layout in Settings. -->
+    <string name="wn_page">Une rangée calme ou juste les noms. Haut : le bouton pour changer. Plus dans Paramètres, Affichage des applis.</string>
 
     <!-- en: Time and weather -->
     <string name="wn_time_title">L’heure et la météo</string>
@@ -3988,8 +4004,8 @@
     <!-- en: Carry on watching -->
     <string name="wn_shows_title">Reprendre</string>
 
-    <!-- en: Press Down for the shows you haven’t finished, with what’s left and when you’d be done. -->
-    <string name="wn_shows">Appuyez sur Bas pour vos titres en cours, avec le temps restant et l’heure de fin.</string>
+    <!-- en: Press Down (or Right beside the names) for the shows you haven’t finished, and when you’d be done. -->
+    <string name="wn_shows">Appuyez sur Bas (ou Droite à côté des noms) pour vos titres en cours et l’heure de fin.</string>
 
     <!-- en: Pick for me -->
     <string name="wn_pick_title">Choisir pour moi</string>

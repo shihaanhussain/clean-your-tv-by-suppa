@@ -276,6 +276,8 @@ public class HomeActivity {
     boolean wide, menuOnStrip;
     WideRowView wideRow; ShowStrip strip;
     boolean suppa() { return wide; }
+    int page = AppPage.WIDE; // or the quiet row, whose keys are the same, or just names
+    void syncShows(boolean animate) {} // what is seen of them: nothing the keys depend on
     int leftOf(View v) { return v.parent.indexOfChild(v); }
     String sideName(String side) { return "wl".equals(side) ? "Watchlist" : "For you"; }
     boolean dockMoveKey(int code, View f) { return false; }
@@ -848,9 +850,11 @@ public class HomeActivity {
         CARD = 200;
     }
 
-    static HomeActivity widePage() {
+    static HomeActivity widePage() { return widePage(AppPage.WIDE); }
+    static HomeActivity widePage(int page) {
         HomeActivity h = new HomeActivity();
         h.wide = true;
+        h.page = page;
         h.cw = list("c", 1, 2, 3, 4, 5, 6); h.wl = list("w", 1, 2, 3); h.svc = list("s", 1, 2);
         h.build(); rest(); trail = "wide"; h.sane(true);
         return h;
@@ -890,14 +894,34 @@ public class HomeActivity {
         h.refillDock(); rest(); h.on("dock:app.two", "the apps read again: the same one");
         is(ShowStrip.first(3, 2) == 0 && ShowStrip.first(12, 6) == 4 && ShowStrip.first(12, 11) == 7, "which shows are on screen");
 
-        for (int seed = 0; seed < 1500; seed++) wideRandom(seed);
+        for (int seed = 0; seed < 1500; seed++) wideRandom(seed, seed % 2 == 0 ? AppPage.WIDE : AppPage.QUIET);
+    }
+
+    /** Just names: Up and Down along the apps, Right to the shows, Left back. */
+    static void nameWalks() {
+        HomeActivity h = widePage(AppPage.NAMES);
+        h.on("dock:app.one", "Home starts on your first app");
+        h.press(DOWN, DOWN); h.on("dock:live", "Down the names"); h.press(DOWN, DOWN, DOWN); h.on("dock:all", "their end: held Down goes no further");
+        h.press(UP, UP); h.on("dock:app.two", "Up the names"); h.press(LEFT); h.on("dock:app.two", "nothing left of them");
+        h.press(RIGHT); h.at("SHOWS show:c1", "Right: the shows"); h.press(RIGHT, RIGHT); h.at("SHOWS show:c3", "along them");
+        h.press(LEFT, LEFT); h.at("SHOWS show:c1", "and back"); h.press(LEFT); h.on("dock:app.two", "Left from the first: the name you left");
+        h.press(RIGHT, RIGHT, UP); h.on("dock:app.two", "Up from them too"); h.press(RIGHT); h.at("SHOWS show:c2", "and the show you left");
+        h.press(DOWN); h.at("WL w1", "Down from them: the shelves"); h.press(UP); h.at("SHOWS show:c2", "Up out of the shelves: the shows");
+        h.back(); rest(); h.sane(true); h.on("dock:app.two", "Back: the name you left"); h.back(); rest(); h.on("dock:app.one", "Back again: the first");
+        h.press(UP); is(focused == h.searchBtn, "Up from the first: Search"); h.press(DOWN); h.on("dock:app.one", "and down again");
+        h.cw = new ArrayList<>(); h.refreshCw(); h.press(DOWN, RIGHT); h.at("WL w1", "no shows: Right opens the shelves"); h.press(UP); h.on("dock:app.two", "and Up is the name again");
+        h.wl = new ArrayList<>(); h.svc = new ArrayList<>(); h.fillRows(); rest(); h.press(RIGHT); h.on("dock:app.two", "nothing beside them at all");
+        h = widePage(AppPage.QUIET);
+        h.press(RIGHT, DOWN); h.at("SHOWS show:c1", "the quiet row: Down"); h.press(UP); h.on("dock:app.two", "and Up"); h.press(DOWN, LEFT); h.at("SHOWS show:c1", "Left stays on the shows there");
+        for (int seed = 0; seed < 1500; seed++) wideRandom(50000 + seed, AppPage.NAMES);
     }
 
     /** Any keys, fills and menus in any order: focus is always on something you can see, and the page is where it should be. */
-    static void wideRandom(long seed) {
+    static void wideRandom(long seed, int page) {
         Random r = new Random(seed);
-        HomeActivity h = widePage();
-        trail = "wide seed " + seed + ":";
+        HomeActivity h = widePage(page);
+        final boolean names = page == AppPage.NAMES;
+        trail = "layout " + page + " seed " + seed + ":";
         for (int n = 0; n < 120; n++) {
             int what = r.nextInt(100);
             String row = h.row();
@@ -906,8 +930,19 @@ public class HomeActivity {
                 trail += " " + code;
                 boolean open = h.shelvesOpen, below = !h.wl.isEmpty() || !h.svc.isEmpty();
                 Object tag = focused.tag;
+                int was = names && row.equals("DOCK") ? h.dockRow.indexOfChild(focused) : -1;
+                boolean first = row.equals("SHOWS") && h.strip.at == 0;
                 h.key(code);
-                if (!sheet && !open) {
+                if (!sheet && !open && names) {
+                    if (was == 0 && code == UP) h.at("BAR", "Up from the first name");
+                    if (was > 0 && code == UP) is(h.dockRow.indexOfChild(focused) == was - 1, "Up a name");
+                    if (was >= 0 && code == DOWN) is(h.dockRow.indexOfChild(focused) == Math.min(was + 1, h.dockRow.getChildCount() - 1), "Down a name");
+                    if (was >= 0 && code == RIGHT) is(h.cw.isEmpty() ? h.shelvesOpen == below : h.strip.holds(focused), "Right from the names");
+                    if (was >= 0 && code == LEFT) is(h.dockRow.indexOfChild(focused) == was, "Left of the names is nothing");
+                    if (row.equals("SHOWS") && (code == UP || first && code == LEFT)) h.at("DOCK", "back to the names");
+                    if (row.equals("SHOWS") && code == DOWN) is(h.shelvesOpen == below, "Down from the shows");
+                    if (row.equals("BAR") && code == DOWN) h.at("DOCK", "Down from the buttons");
+                } else if (!sheet && !open) {
                     if (row.equals("DOCK") && code == UP) h.at("BAR", "Up from the apps");
                     if (row.equals("DOCK") && code == DOWN) is(h.cw.isEmpty() ? h.shelvesOpen == below : h.strip.holds(focused), "Down from the apps");
                     if (row.equals("SHOWS") && code == UP) h.at("DOCK", "Up from the shows");
@@ -956,7 +991,8 @@ public class HomeActivity {
         spotWalks();
         int spot = checks;
         wideWalks();
-        System.out.println("PASS: the wide page, " + (checks - spot) + " checks (walks, and 1500 random runs of 120 steps each)");
+        nameWalks();
+        System.out.println("PASS: the app page in its three layouts, " + (checks - spot) + " checks (walks, and 3000 random runs of 120 steps each)");
         checks = spot;
         System.out.println("PASS: one shelf at a time, " + one + " checks; all shelves at once, " + (both - one)
                 + " (walks at Compact, Normal and Large, and " + runs + " random runs of 120 steps each)");
@@ -975,6 +1011,7 @@ if not javac or not java:
 with tempfile.TemporaryDirectory(prefix="suppa-shelf-probe-") as work:
     folder = Path(work)
     (folder / "HomeActivity.java").write_text(code, encoding="utf-8")
-    shutil.copy(src / "ShelfStage.java", folder)
-    subprocess.run([javac, "-nowarn", "-encoding", "UTF-8", "-d", ".", "HomeActivity.java", "ShelfStage.java"], cwd=folder, check=True)
+    for name in ("ShelfStage.java", "AppPage.java", "WideRow.java"):
+        shutil.copy(src / name, folder)
+    subprocess.run([javac, "-nowarn", "-encoding", "UTF-8", "-d", ".", "HomeActivity.java", "ShelfStage.java", "AppPage.java", "WideRow.java"], cwd=folder, check=True)
     subprocess.run([java, "-cp", ".", "tv.suppa.home.HomeActivity", "3000"], cwd=folder, check=True)

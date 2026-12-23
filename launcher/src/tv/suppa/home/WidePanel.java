@@ -15,13 +15,15 @@ import android.view.View;
 import android.view.ViewOutlineProvider;
 
 /**
- * One app on the wide page (2.0.0): its icon's colours across the panel, its logo on them, its name once it's open.
- * It draws itself at whatever width it has, so opening one asks for no layout.
+ * One app on the page (2.0.0): its icon's colours across the panel, its logo on them, its name once it's open; in the
+ * quiet row only its icon, in the list its name, with the icon before it once you're on it. It draws itself at
+ * whatever size it has, so opening one asks for no layout.
  */
 final class WidePanel extends View {
     /** px on a 1920 screen: a flat icon stays clear of the name; an app whose logo is its name may be larger. */
     private static final int LOGO_NAMED = 290, LOGO_FLAT = 240;
 
+    private final int page;
     private final AppArt art;
     private final String label;
     private final boolean showName;
@@ -34,11 +36,15 @@ final class WidePanel extends View {
     private final int kind = Finish.kind;
     private final Matrix wide = new Matrix();
     private final float z = WideRowView.z();
-    private CharSequence shown;
+    private CharSequence shown, shownOn;
+    /** The list: its larger words, and the app's icon as a tile, made once. */
+    private TextPaint large;
+    private Paint tile;
     private float open;
 
-    WidePanel(Context c, AppArt art, String label, boolean showName) {
+    WidePanel(Context c, int page, AppArt art, String label, boolean showName) {
         super(c);
+        this.page = page;
         this.art = art;
         this.label = label;
         this.showName = showName || art.logo == null;
@@ -53,7 +59,7 @@ final class WidePanel extends View {
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(4 * z); // half of it falls outside the panel
         rim.setColor(0x29FFFFFF);
-        final float h = WideRow.HEIGHT * z;
+        final float h = (page == AppPage.WIDE ? WideRow.HEIGHT : page == AppPage.NAMES ? AppPage.LOGO : AppPage.TILE) * z;
         if (kind == Finish.CRYSTAL) { // light over thick glass: a bright top edge, a clear middle, a glow below
             over.setShader(new LinearGradient(0, 0, 0, h, new int[] {0x4DFFFFFF, 0x14FFFFFF, 0x00FFFFFF, 0x1FFFFFFF},
                     new float[] {0f, .30f, .62f, 1f}, Shader.TileMode.CLAMP));
@@ -69,13 +75,21 @@ final class WidePanel extends View {
         text.setTextSize(44 * z);
         text.setLetterSpacing(-0.02f);
         text.setColor(AppArt.light(left) ? 0xFF10131A : 0xFFFFFFFF);
+        if (page == AppPage.NAMES) {
+            text.setTypeface(V.font(c, 550));
+            text.setTextSize(AppPage.WORDS_PX * z);
+            large = new TextPaint(text);
+            large.setTypeface(V.font(c, 700));
+            large.setTextSize(AppPage.WORDS_ON_PX * z);
+        }
         setId(View.generateViewId());
         setFocusable(true);
         setFocusableInTouchMode(true);
         setDefaultFocusHighlightEnabled(false);
         setContentDescription(label);
+        if (page == AppPage.NAMES) return; // words on the picture: no edges, no shadow
         setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), WideRow.RADIUS * z); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius()); }
         });
         setClipToOutline(true);
         setElevation(8 * z);
@@ -99,22 +113,99 @@ final class WidePanel extends View {
         invalidate();
     }
 
+    private float radius() { return (page == AppPage.WIDE ? WideRow.RADIUS : page == AppPage.NAMES ? AppPage.LOGO_R : AppPage.TILE_R) * z; }
+
+    @Override protected void onFocusChanged(boolean gain, int direction, android.graphics.Rect from) {
+        super.onFocusChanged(gain, direction, from);
+        if (page == AppPage.NAMES) invalidate(); // its words are quieter while you're elsewhere
+    }
+
     @Override protected void onDraw(Canvas c) {
-        float w = getWidth(), h = getHeight();
+        if (page == AppPage.NAMES) line(c);
+        else if (page == AppPage.QUIET) icon(c, getWidth(), getHeight());
+        else panel(c, getWidth(), getHeight());
+    }
+
+    private void back(Canvas c, float w, float h) {
         wide.setScale(w, 1);
         across.setLocalMatrix(wide);
         c.drawRect(0, 0, w, h, fill);
         if (kind == Finish.BASALT) c.drawRect(0, 0, w, h, over);
+    }
+
+    private void edge(Canvas c, float w, float h) {
+        if (kind == Finish.CRYSTAL) c.drawRect(0, 0, w, h, over);
+        c.drawRoundRect(0, 0, w, h, radius(), radius(), rim);
+    }
+
+    /** The logo in a square of {@code s} px, its middle at {@code cx}, {@code cy}. */
+    private void logo(Canvas c, float s, float cx, float cy) {
+        s *= art.bleed;
+        if (kind == Finish.BASALT && art.bleed <= 1f && art.logoPx > 0) s *= 0.8f; // its own square shows here: a tile set in the stone
+        float lw = aspect >= 1f ? s : s * aspect, lh = aspect >= 1f ? s / aspect : s;
+        logo.setBounds(Math.round(cx - lw / 2), Math.round(cy - lh / 2), Math.round(cx + lw / 2), Math.round(cy + lh / 2));
+        logo.draw(c);
+    }
+
+    /** Only its icon, as large as the tile; one without: the first letter of its name. */
+    private void icon(Canvas c, float w, float h) {
+        back(c, w, h);
+        if (logo != null) logo(c, AppPage.icon(art.logoPx, page == AppPage.NAMES ? AppPage.LOGO : AppPage.TILE) * z, w / 2f, h / 2f);
+        else if (label != null && !label.isEmpty()) {
+            String first = new String(Character.toChars(label.codePointAt(0)));
+            Paint p = new Paint(text);
+            p.setTextSize(h * 0.5f);
+            c.drawText(first, (w - p.measureText(first)) / 2f, h * 0.675f, p);
+        }
+        edge(c, w, h);
+    }
+
+    /** A line of the list: its name; the one you're on large and white, its icon before it. */
+    private void line(Canvas c) {
+        final float mid = getHeight() / 2f, x = (AppPage.WORDS - AppPage.LEFT + (AppPage.WORDS_ON - AppPage.WORDS) * open) * z;
+        if (open > 0.02f) {
+            if (tile == null) tile = tile();
+            float s = AppPage.LOGO * z;
+            tile.setAlpha(Math.round(255 * open));
+            c.save();
+            c.translate(0, mid - s / 2);
+            c.drawRoundRect(0, 0, s, s, radius(), radius(), tile);
+            c.restore();
+        }
+        final boolean big = open > 0.5f;
+        TextPaint p = big ? large : text;
+        float px = (AppPage.WORDS_PX + (AppPage.WORDS_ON_PX - AppPage.WORDS_PX) * open) * z;
+        if (shown == null) shown = cut(text, AppPage.WORDS);
+        if (big && shownOn == null) shownOn = cut(large, AppPage.WORDS_ON);
+        CharSequence s = big ? shownOn : shown;
+        p.setTextSize(px);
+        p.setColor(AppArt.mix(0xFFC3CAD3, 0xFFFFFFFF, isFocused() ? open : 0f));
+        c.drawText(s, 0, s.length(), x, mid + px * 0.35f, p);
+    }
+
+    /** Its name as it fits from {@code left} on, at the size {@code p} has at rest. */
+    private CharSequence cut(TextPaint p, int left) {
+        p.setTextSize((p == large ? AppPage.WORDS_ON_PX : AppPage.WORDS_PX) * z);
+        return TextUtils.ellipsize(label, p, (AppPage.LEFT + AppPage.LIST_WIDTH - left) * z, TextUtils.TruncateAt.END);
+    }
+
+    /** The app's icon with its colours, light and edge, as a paint: round corners stay smooth at every step of its fade. */
+    private Paint tile() {
+        int s = Math.max(1, Math.round(AppPage.LOGO * z));
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888);
+        icon(new Canvas(b), s, s);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setShader(new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        return p;
+    }
+
+    private void panel(Canvas c, float w, float h) {
+        back(c, w, h);
         boolean named = showName && logo != null;
         if (logo != null) {
             int room = !showName ? AppArt.LOGO_OPEN : art.bleed > 1f ? LOGO_NAMED : LOGO_FLAT;
             float shut = AppArt.logoSize(art.logoPx, false), wideOpen = Math.min(room, AppArt.logoSize(art.logoPx, true));
-            float s = (shut + (wideOpen - shut) * open) * z * art.bleed;
-            if (kind == Finish.BASALT && art.bleed <= 1f && art.logoPx > 0) s *= 0.8f; // its own square shows here: a tile set in the stone
-            float lw = aspect >= 1f ? s : s * aspect, lh = aspect >= 1f ? s / aspect : s;
-            float cx = w / 2f, cy = h / 2f - (named ? 24 * z * open : 0);
-            logo.setBounds(Math.round(cx - lw / 2), Math.round(cy - lh / 2), Math.round(cx + lw / 2), Math.round(cy + lh / 2));
-            logo.draw(c);
+            logo(c, (shut + (wideOpen - shut) * open) * z, w / 2f, h / 2f - (named ? 24 * z * open : 0));
         }
         if (showName && open > 0.6f) {
             float pad = 34 * z;
@@ -122,7 +213,6 @@ final class WidePanel extends View {
             text.setAlpha(Math.round(255 * (open - 0.6f) / 0.4f));
             c.drawText(shown, 0, shown.length(), pad, h - 36 * z, text);
         }
-        if (kind == Finish.CRYSTAL) c.drawRect(0, 0, w, h, over);
-        c.drawRoundRect(0, 0, w, h, WideRow.RADIUS * z, WideRow.RADIUS * z, rim);
+        edge(c, w, h);
     }
 }

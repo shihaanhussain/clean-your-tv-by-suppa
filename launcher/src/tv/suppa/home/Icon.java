@@ -11,7 +11,7 @@ import android.view.View;
 final class Icon extends View {
     static final int HDMI = 4, GEAR = 5, SLIDERS = 6, WALL = 7, SEARCH = 8, PLAY = 9, INFO = 10, NEXT = 12, APPS = 14,
             CHECK = 15, SUN = 17, MOON = 18, MIC = 26, CLOSE = 27, GRID9 = 28, USER = 29, STORAGE = 31, BACKUP = 32,
-            SUPPA_MARK = 33, NOTE = 38, SHIELD = 39, TV = 40, SPARK = 41;
+            SUPPA_MARK = 33, NOTE = 38, SHIELD = 39, TV = 40, SPARK = 41, LIST = 42, ROW = 43;
 
     private final int type;
     private int color = 0xFFFFFFFF;
@@ -207,6 +207,16 @@ final class Icon extends View {
                     float in = i % 2 == 0 ? 5f : 5.1f, out = i % 2 == 0 ? 9f : 8.5f, cx = (float) Math.cos(a), cy = (float) Math.sin(a);
                     c.drawLine(12 + in * cx, 12 + in * cy, 12 + out * cx, 12 + out * cy, p);
                 }
+                break;
+            case LIST: // just names: lines of words, the first one large
+                c.drawLine(4, 6.5f, 20, 6.5f, p);
+                c.drawLine(4, 12.5f, 14, 12.5f, p);
+                c.drawLine(4, 18, 14, 18, p);
+                break;
+            case ROW: // one quiet row: three tiles side by side, low on the screen
+                r.set(3, 5, 21, 19);
+                c.drawRoundRect(r, 2.4f, 2.4f, p);
+                for (int i = 0; i < 3; i++) c.drawCircle(7.5f + i * 4.5f, 14.8f, 1.4f, fill);
                 break;
             case NOTE: // a music note: a round head, its stem, a flag (1.9.0, the song at the top)
                 c.drawCircle(8.6f, 17.2f, 2.9f, fill);

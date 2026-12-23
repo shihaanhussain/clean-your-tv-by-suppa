@@ -9,21 +9,25 @@ import android.view.animation.PathInterpolator;
 import android.widget.LinearLayout;
 
 /**
- * The wide page's apps (2.0.0): {@link WidePanel}s side by side, where {@link WideRow} puts them. One animator moves
- * them all, and the white ring with them. The panel you were last on stays open while you're elsewhere on the page.
+ * The page's apps (2.0.0): {@link WidePanel}s where {@link AppPage} puts them in the layout you chose, over the whole
+ * screen. One animator moves them all, and the white ring with them. The one you were last on stays open while you're
+ * elsewhere on the page.
  */
 final class WideRowView extends LinearLayout {
     static final long MOVE_MS = 340;
     static final PathInterpolator EASE = new PathInterpolator(.16f, 1f, .3f, 1f);
-    /** px on a 1920 screen: the ring's width, how far outside the panel it runs, the room the view keeps for it. */
-    private static final int RING = 7, AROUND = 14, ROOM = 24;
 
     /** px of this screen for one of a 1920 wide one: the page fills the screen whatever the interface size. */
     static float z() { return U.W / 1920f; }
 
     private final float z = z();
+    private final int page;
+    /** px on a 1920 screen: the ring's width, how far outside the panel it runs, its corners. */
+    private final int thick, around, round;
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-    /** Each panel's left and width now, then the ring's (px at 1920); where they came from and where they go. */
+    /** Under the tile you're on in the quiet row. */
+    private final android.text.TextPaint name = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    /** Each panel's left, top, width and height now, then the ring's (px at 1920); where they came from and where they go. */
     private float[] now = {}, from = {}, to = {};
     private int slid, openAt;
     private Object openTag, movingTag;
@@ -32,19 +36,29 @@ final class WideRowView extends LinearLayout {
     private boolean snow;
     private ValueAnimator run;
 
-    WideRowView(Context c) {
+    WideRowView(Context c, int page) {
         super(c);
+        this.page = page;
+        thick = page == AppPage.WIDE ? 7 : 6;
+        around = page == AppPage.WIDE ? 14 : 13;
+        round = (page == AppPage.WIDE ? WideRow.RADIUS : page == AppPage.NAMES ? AppPage.LOGO_R : AppPage.TILE_R) + around;
         ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeWidth(RING * z);
+        ring.setStrokeWidth(thick * z);
+        name.setTypeface(V.font(c, 650));
+        name.setTextSize(38 * z);
+        name.setLetterSpacing(-0.01f);
+        name.setTextAlign(Paint.Align.CENTER);
+        name.setColor(0xFFFFFFFF);
+        name.setShadowLayer(10 * z, 0, z, 0x99000000);
         // lit from above, blue in its own shade, with a soft edge: it also shows on a white panel
-        flakes.setShader(new android.graphics.LinearGradient(0, (ROOM - 6) * z, 0, (ROOM + 22) * z, 0xFFFFFFFF, 0xFFC9DCF0, android.graphics.Shader.TileMode.CLAMP));
+        flakes.setShader(new android.graphics.LinearGradient(0, -6 * z, 0, 22 * z, 0xFFFFFFFF, 0xFFC9DCF0, android.graphics.Shader.TileMode.CLAMP));
         flakes.setShadowLayer(5 * z, 0, 3 * z, 0x66122436);
         setClipChildren(false);
     }
 
-    /** Where the view goes on the page, and its height: px of this screen. */
-    static int top() { return Math.round((WideRow.TOP - ROOM) * z()); }
-    static int height() { return Math.round((WideRow.HEIGHT + 2 * ROOM) * z()); }
+    /** The app you were last on, by its tag; and the one to start on, when the page was built again. */
+    Object openTag() { return openTag; }
+    void start(Object tag) { openTag = tag; }
 
     /** The panel you're on, or were on last; the first one after the app has gone. Null when there are none yet. */
     View openPanel() {
@@ -72,17 +86,20 @@ final class WideRowView extends LinearLayout {
     private final android.graphics.Path heap = new android.graphics.Path();
 
     /** The snow on one panel: a little above its top, a little over its front, round its corners. */
-    private void heap(Canvas c, float x, float w, int seed) {
-        final float r = 39;
+    private void heap(Canvas c, float x, float y0, float w, int seed) {
+        final float r = round - around - 1;
         heap.rewind();
         for (int pass = 0; pass < 2; pass++) for (float k = 0; k <= w; k += 6) {
             float px = pass == 0 ? k : w - k, in = Math.min(px, w - px), corner = in >= r ? 0 : r - (float) Math.sqrt(r * r - (r - in) * (r - in));
-            float d = WideRow.drift(px, w, seed), y = ROOM + corner + (pass == 0 ? -0.25f * d : 0.75f * d);
-            if (pass == 0 && k == 0) heap.moveTo((x + px) * z, y * z);
-            else heap.lineTo((x + px) * z, y * z);
+            float d = WideRow.drift(px, w, seed), y = corner + (pass == 0 ? -0.25f * d : 0.75f * d);
+            if (pass == 0 && k == 0) heap.moveTo(px * z, y * z);
+            else heap.lineTo(px * z, y * z);
         }
         heap.close();
+        c.save();
+        c.translate(x * z, y0 * z);
         c.drawPath(heap, flakes);
+        c.restore();
     }
 
     private void find() {
@@ -102,17 +119,8 @@ final class WideRowView extends LinearLayout {
             tags = is;
             to = new float[0]; // what was running was for the old order
         }
-        slid = WideRow.scroll(n, openAt, slid);
-        int[][] at = WideRow.place(n, openAt);
-        float[] goal = new float[2 * n + 2];
-        for (int i = 0; i < n; i++) {
-            goal[2 * i] = at[i][0] - slid;
-            goal[2 * i + 1] = at[i][1];
-        }
-        if (n > 0) {
-            goal[2 * n] = goal[2 * openAt];
-            goal[2 * n + 1] = goal[2 * openAt + 1];
-        }
+        slid = AppPage.slide(page, n, openAt, slid);
+        float[] goal = AppPage.place(page, n, openAt, slid);
         if (run != null && run.isRunning() && java.util.Arrays.equals(goal, to)) return;
         if (run != null) run.cancel();
         to = goal;
@@ -135,45 +143,58 @@ final class WideRowView extends LinearLayout {
     }
 
     private void show() {
-        int top = Math.round(ROOM * z), bottom = top + Math.round(WideRow.HEIGHT * z);
-        for (int i = 0; i < getChildCount() && 2 * i + 1 < now.length; i++) {
+        for (int i = 0; i < getChildCount() && 4 * i + 7 < now.length; i++) {
             View v = getChildAt(i);
-            v.setLeft(Math.round(now[2 * i] * z));
-            v.setRight(Math.round((now[2 * i] + now[2 * i + 1]) * z));
-            v.setTop(top);
-            v.setBottom(bottom);
+            float l = now[4 * i], t = now[4 * i + 1], w = now[4 * i + 2], h = now[4 * i + 3];
+            v.setLeft(Math.round(l * z));
+            v.setRight(Math.round((l + w) * z));
+            v.setTop(Math.round(t * z));
+            v.setBottom(Math.round((t + h) * z));
             v.invalidateOutline();
-            if (v instanceof WidePanel) ((WidePanel) v).setOpen((now[2 * i + 1] - WideRow.CLOSED) / (WideRow.OPEN - WideRow.CLOSED));
+            if (v instanceof WidePanel) ((WidePanel) v).setOpen(AppPage.opened(page, w, h));
         }
         invalidate();
     }
 
     @Override protected void onMeasure(int w, int h) {
-        for (int i = 0; i < getChildCount(); i++) {
+        for (int i = 0; i < getChildCount(); i++) { // they draw themselves at whatever size show() gives them
             getChildAt(i).measure(MeasureSpec.makeMeasureSpec(Math.round(WideRow.OPEN * z), MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(Math.round(WideRow.HEIGHT * z), MeasureSpec.EXACTLY));
         }
-        setMeasuredDimension(U.W, height());
+        setMeasuredDimension(U.W, U.H);
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        if (now.length != 2 * getChildCount() + 2 || run == null || !run.isRunning()) aim(false);
+        if (now.length != 4 * getChildCount() + 4 || run == null || !run.isRunning()) aim(false);
         else show();
     }
 
     @Override protected void dispatchDraw(Canvas c) {
         super.dispatchDraw(c);
-        int n = getChildCount();
-        if (n == 0 || now.length != 2 * n + 2) return;
-        if (snow) for (int i = 0; i < n; i++) {
-            Object tag = getChildAt(i).getTag();
-            heap(c, now[2 * i] + getChildAt(i).getTranslationX() / z, now[2 * i + 1], tag == null ? i : tag.hashCode() & 7);
-        }
+        final int n = getChildCount(), k = 4 * n;
+        if (n == 0 || now.length != k + 4) return;
         View on = getChildAt(openAt);
+        if (snow && page == AppPage.NAMES) heap(c, now[k] + on.getTranslationX() / z, now[k + 1], now[k + 2], seed(on, openAt)); // on its logo
+        else if (snow) for (int i = 0; i < n; i++) heap(c, now[4 * i] + getChildAt(i).getTranslationX() / z, now[4 * i + 1], now[4 * i + 2], seed(getChildAt(i), i));
         boolean moved = movingTag != null && movingTag.equals(on.getTag());
         if (!moved && !on.isFocused()) return;
+        if (page == AppPage.QUIET) name(c, on);
+        if (!moved && page == AppPage.NAMES) return; // its size says it
         ring.setColor(moved ? V.accent() : 0xFFFFFFFF);
-        float x = now[2 * n] * z + on.getTranslationX(), out = (AROUND - RING / 2f) * z, r = (53 - RING / 2f) * z;
-        c.drawRoundRect(x - out, ROOM * z - out, x + now[2 * n + 1] * z + out, (ROOM + WideRow.HEIGHT) * z + out, r, r, ring);
+        float x = now[k] * z + on.getTranslationX(), y = now[k + 1] * z, out = (around - thick / 2f) * z, r = (round - thick / 2f) * z;
+        c.drawRoundRect(x - out, y - out, x + now[k + 2] * z + out, y + now[k + 3] * z + out, r, r, ring);
+    }
+
+    private static int seed(View v, int i) { return v.getTag() == null ? i : v.getTag().hashCode() & 7; }
+
+    /** The quiet row: the name of the one you're on, under its middle, whole on screen. */
+    private void name(Canvas c, View on) {
+        final int k = 4 * getChildCount();
+        CharSequence s = on.getContentDescription();
+        if (s == null) return;
+        s = android.text.TextUtils.ellipsize(s, name, 620 * z, android.text.TextUtils.TruncateAt.END);
+        float half = name.measureText(s, 0, s.length()) / 2f, edge = (AppPage.LEFT - around) * z;
+        float x = Math.max(edge + half, Math.min(getWidth() - edge - half, (now[k] + now[k + 2] / 2) * z));
+        c.drawText(s, 0, s.length(), x, (now[k + 1] + now[k + 3] + 56) * z, name);
     }
 }

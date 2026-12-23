@@ -126,9 +126,14 @@
     <string name="set_layout_one_shelf">One shelf at a time</string>
     <string name="set_layout_one_shelf_help">Turn off to show all available shelves together when you press Down from the dock</string>
     <string name="set_layout_one_shelf_words">rows all together stacked three shelves continue watchlist services</string>
-    <string name="set_layout_wide">Wide app page</string>
-    <string name="set_layout_wide_help">Shows your apps as wide panels, with the time in the picture. Turn off for a row of icons</string>
-    <string name="set_layout_wide_words">suppa wide panels big apps time picture page icons</string>
+    <string name="set_layout_page">App layout</string>
+    <string name="set_layout_page_help">How Home shows your apps. The first two also switch with a button at the top of Home</string>
+    <string name="set_layout_page_words">suppa quiet row names list wide panels big apps page icons style</string>
+    <!-- The four layouts, in Settings and on the button at the top of Home that switches between the first two -->
+    <string name="page_quiet">One quiet row</string>
+    <string name="page_names">Just names</string>
+    <string name="page_wide">Wide panels</string>
+    <string name="page_icons">Icons with Spotlight</string>
     <string name="set_needs_layout_dock_on">Turn on Cinema Dock layout first</string>
     <string name="set_layout_apps_first">Apps row first</string>
     <string name="set_layout_apps_first_help">In Classic layout, put apps above streaming services</string>
@@ -844,6 +849,8 @@
     <string name="hm_services">Streaming services</string>
     <string name="hm_services_short">Services</string>
     <string name="hm_all_apps">All apps</string>
+    <!-- The button at the top that changes how your apps are shown. %s: One quiet row, or Just names -->
+    <string name="hm_page_to">Switch to: %s</string>
     <string name="hm_pick">Pick for me</string>
     <string name="hm_pick_empty">Nothing to pick from yet. Add titles to your Watchlist first</string>
     <string name="hm_fy_extra">picked from what you save and watch</string>
@@ -1591,15 +1598,15 @@
     <!-- The card's button, and the line under it. %s: where the card is in Settings, like Settings › Backup & updates -->
     <string name="wn_continue">Continue</string>
     <string name="wn_find_again">Find this again under %s</string>
-    <!-- 2.0.0's highlights: the wide app page. At most 30 letters for a title, 120 for its line, in every language -->
-    <string name="wn_page_title">Your apps, wide</string>
-    <string name="wn_page">Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings.</string>
+    <!-- 2.0.0's highlights: SuppA's own page. At most 30 letters for a title, 120 for its line, in every language -->
+    <string name="wn_page_title">Your apps, two calm ways</string>
+    <string name="wn_page">One quiet row, or just their names. Press Up for the button that switches. More under App layout in Settings.</string>
 
     <string name="wn_time_title">Time and weather</string>
     <string name="wn_time">The time stands in your picture, with the weather and the date under it.</string>
 
     <string name="wn_shows_title">Carry on watching</string>
-    <string name="wn_shows">Press Down for the shows you haven’t finished, with what’s left and when you’d be done.</string>
+    <string name="wn_shows">Press Down (or Right beside the names) for the shows you haven’t finished, and when you’d be done.</string>
 
     <string name="wn_pick_title">Pick for me</string>
     <string name="wn_pick">Can’t choose? The new button at the top opens a title from your own lists.</string>
