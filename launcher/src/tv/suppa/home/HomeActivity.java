@@ -5543,7 +5543,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int count = 0;
         boolean movingFound = false;
         for (final Apps.App a : pinned()) {
-            if (count >= Apps.DOCK_MAX) break;
+            if (count >= Apps.DOCK_ICONS) break;
             count++;
             ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
             ic.setImageDrawable(a.icon);

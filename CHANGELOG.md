@@ -37,6 +37,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 *23 December 2026. Home has a page of its own.*
 
 - **Your apps, the way you like them:** **One quiet row** of small icons with only the name of the one you're on, or **Just names**, a list with the time small at the top right. At rest there's nothing else on screen. **Up** has a button that switches between the two.
+- **Room for 20 apps** on Home, up from 10: the row or the list slides along with you.
 - **Or wide panels** in the colours of their icons, where the one you're on opens and shows its name. Pick it under **Settings > Home & ambient > App layout**.
 - **The time is large, in the picture,** with the weather and the date under it, or the day's greeting.
 - **The shows you haven't finished** are small pictures at the bottom, with what's left and when you'd be done. Down goes to them (Right, beside the names), Down again to the shelves.

@@ -246,7 +246,7 @@ Organize your apps, remap spare remote buttons, switch HDMI inputs, clean up sto
 <details>
 <summary><b>Pin, group & hide apps</b></summary>
 
-In **All apps**, hold **OK** on any app to **Pin to Cinema Dock**. The dock holds up to ten apps. Hold **OK** on a docked icon to move it left or right.
+In **All apps**, hold **OK** on any app to **Pin to Cinema Dock**. The dock holds up to twenty apps (**Icons with Spotlight** shows the first ten). Hold **OK** on a docked icon to move it left or right.
 
 Apps are grouped into Watch, Play, Listen and Tools. Use **Change order** to sort a group manually with the arrows. Hidden apps can be restored anytime under **Settings → Apps & Live TV → Hidden items**.
 

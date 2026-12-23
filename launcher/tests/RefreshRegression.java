@@ -1004,16 +1004,15 @@ public final class RefreshRegression {
         equal(9, Streaming.Spot.urls(api, "KEY", "ta-IN", "IN", 0, from, to, aired, localFrom, "t&a").length,
                 "a bad language code adds nothing to a link");
 
-        // Cinema Dock: room for 10 apps (1.7.0; 8 before); a dock you never changed still starts with 6
-        List<String> installed = Arrays.asList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l");
-        equal(10, Apps.DOCK_MAX, "the dock holds up to 10 apps");
-        equal(Arrays.asList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j"),
-                Apps.dockPkgs("a,b,c,d,e,f,g,h,i,j,k,l", null, installed, null), "10 of your apps, in your order; the 11th waits");
+        // Cinema Dock: room for 20 apps (2.0.0; 10 from 1.7.0); a dock you never changed still starts with 6
+        List<String> installed = Arrays.asList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v");
+        equal(20, Apps.DOCK_MAX, "the dock holds up to 20 apps");
+        equal(installed.subList(0, 20), Apps.dockPkgs(String.join(",", installed), null, installed, null), "20 of your apps, in your order; the 21st waits");
+        equal(10, Apps.DOCK_ICONS, "ten fit there");
         equal(Arrays.asList("j", "i", "h", "g", "f", "e"),
                 Apps.dockPkgs(null, null, installed, Arrays.asList("j", "i", "h", "g", "f", "e", "d", "c")),
                 "a never-changed dock starts with 6 most-used apps, as before");
-        equal(10, Apps.dockPkgs(null, Arrays.asList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"), installed, null).size(),
-                "older pins fill the dock up to 10");
+        equal(20, Apps.dockPkgs(null, installed, installed, null).size(), "older pins fill the dock up to 20");
         equal(Arrays.asList("a", "b", "c", "d", "e", "f", "g", "h"),
                 Apps.dockPkgs("a,b,c,d,e,f,g,h", null, installed, null), "an 8-app dock from 1.6 stays as it was");
     }
@@ -5331,8 +5330,8 @@ public final class RefreshRegression {
         for (String[] c : fireTvCells) meant.add(c[0] + " = " + c[1]);
         equal(meant.toString(), said.toString(), "every row says plainly what a Fire TV can and can't do");
         // the dock's size, in words and in figures
-        equal(10, Apps.DOCK_MAX, "the dock holds ten");
-        truth(readme.contains("The dock holds up to ten apps.") && features.contains("up to 10 of your apps") && !readme.contains("eight apps"), "and the docs say so");
+        equal(20, Apps.DOCK_MAX, "the dock holds twenty");
+        truth(readme.contains("The dock holds up to twenty apps") && features.contains("up to 20 of your apps") && !readme.contains("eight apps"), "and the docs say so");
         // the languages the docs name are the ones the APK offers
         StringBuilder codes = new StringBuilder();
         for (String line : file("launcher/translations/OFFERED").split("\n"))
@@ -13802,7 +13801,7 @@ public final class RefreshRegression {
         for (int page : new int[] {AppPage.QUIET, AppPage.NAMES, AppPage.WIDE}) {
             equal(4, AppPage.place(page, 0, 0, 0).length, "no apps yet: nothing but the ring's numbers");
             equal(0, AppPage.slide(page, 0, 0, 50), "and nothing slides");
-            for (int count = 1; count <= 13; count++) {
+            for (int count = 1; count <= 22; count++) {
                 int now = 0;
                 for (int step = 0; step < count * 2 - 1; step++) {
                     int open = step < count ? step : count * 2 - 2 - step, next = AppPage.slide(page, count, open, now);
@@ -13863,6 +13862,7 @@ public final class RefreshRegression {
         truth(cut(shade, "void low(boolean on, int ms) {", "\n    }\n").contains("if (on == lowOn) return;"), "nothing is drawn again for a shade that is already there");
         truth(code(readSource("WideRowView.java")).contains("(WideRow.RIGHT - 20) * z - half"), "the last name keeps clear of the VPN badge");
 
+        truth(ordered(cut(readSource("HomeActivity.java"), "private void fillIcons() {", "\n    }\n"), "if (count >= Apps.DOCK_ICONS) break;"), "the row of icons can't slide: it shows the first ten");
         // seen on the TV
         equal(640, AppPage.SHOWS_LEFT, "beside the names there is room for a whole line: the episode, what's left, when you'd be done");
         truth(readSource("PicturesActivity.java").contains("grid.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30));"), "Pictures: the room for the ring is inside what scrolls, so the rows fade at the real edge");

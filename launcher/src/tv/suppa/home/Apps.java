@@ -250,12 +250,10 @@ final class Apps {
         return OTHER;
     }
 
-    /**
-     * Most apps the Cinema Dock holds (Live TV and All apps come on top of these). Ten (1.7.0, asked for on Reddit;
-     * 8 before) leave the centred glass pill at about 610 of the screen's 960 dp, still clear of the edges; in the
-     * Classic layout the apps row scrolls.
-     */
-    static final int DOCK_MAX = 10;
+    /** The most apps on Home: SuppA's row, list and panels slide, and so does the Classic layout's apps row (10 until 2.0.0). */
+    static final int DOCK_MAX = 20;
+    /** As many of them fit in the row of icons, which can't slide (about 610 of 960 dp); the others wait in All apps. */
+    static final int DOCK_ICONS = 10;
     /** How many most-used apps a dock you never changed starts with (as before 1.5.0). */
     static final int DOCK_SEED = 6;
 
