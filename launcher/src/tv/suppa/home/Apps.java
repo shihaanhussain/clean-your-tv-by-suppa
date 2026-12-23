@@ -46,6 +46,10 @@ final class Apps {
         Drawable icon;
         String category;
         int color = 0xFF2A2F3A;
+        /** Its icon comes from an icon pack, not from the app. */
+        boolean packed;
+        /** Its wide panel's colours and logo (2.0.0). */
+        AppArt art;
     }
 
     private static final Map<String, String> KNOWN = new HashMap<>();
@@ -193,6 +197,7 @@ final class Apps {
         } else if (packed != null) {
             // the icon pack's picture: a wide one (a TV pack's banner) fills the tile, a square one is the icon
             a.icon = packed;
+            a.packed = true;
             int w = packed.getIntrinsicWidth(), h = packed.getIntrinsicHeight();
             a.banner = w > 0 && h > 0 && w > h * 1.45f ? packed : null;
         } else {
@@ -206,6 +211,7 @@ final class Apps {
         a.category = prefs.getString("cat_" + pkg, null);
         if (a.category == null) a.category = guess(ri.activityInfo.applicationInfo, pkg);
         a.color = dominant(a.icon);
+        a.art = AppArt.of(c, a, custom != null);
         map.put(pkg, a);
     }
 

@@ -1,0 +1,39 @@
+package tv.suppa.home;
+
+/**
+ * Where the panels of SuppA's wide page stand (2.0.0), in px of a 1920 x 1080 screen: narrow side by side, the one
+ * you're on open. They stay this big however many there are; a longer row slides sideways.
+ */
+final class WideRow {
+    static final int LEFT = 86, TOP = 532, HEIGHT = 346, CLOSED = 206, OPEN = 588, GAP = 20, ROOM = 10, RADIUS = 40;
+    /** The page's right margin; the open panel is always whole between the two margins. */
+    static final int RIGHT = 1834;
+
+    private WideRow() {}
+
+    /** Each panel's left edge and width, before any sliding. */
+    static int[][] place(int count, int open) {
+        int[][] out = new int[Math.max(0, count)][];
+        int x = LEFT;
+        for (int i = 0; i < out.length; i++) {
+            if (i > 0) x += GAP + (i == open || i - 1 == open ? ROOM : 0);
+            int w = i == open ? OPEN : CLOSED;
+            out[i] = new int[] {x, w};
+            x += w;
+        }
+        return out;
+    }
+
+    /** How far the row slides left to have panel {@code open} whole on screen: no further than needed from {@code now}. */
+    static int scroll(int count, int open, int now) {
+        if (count <= 0) return 0;
+        int[][] at = place(count, open);
+        int end = Math.max(0, at[count - 1][0] + at[count - 1][1] - RIGHT);
+        int to = now;
+        if (open >= 0 && open < count) {
+            to = Math.min(to, at[open][0] - LEFT);
+            to = Math.max(to, at[open][0] + at[open][1] - RIGHT);
+        }
+        return Math.max(0, Math.min(to, end));
+    }
+}

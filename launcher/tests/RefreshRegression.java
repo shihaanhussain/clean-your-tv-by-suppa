@@ -26,6 +26,8 @@ public final class RefreshRegression {
 
     public static void main(String[] args) throws Exception {
         Tr.use(HostText.read("launcher/res/values/strings.xml")); // the English the TV would show
+        wideRow();
+        appArt();
         equal(2, HomeActivity.preservedIndex(Arrays.asList("b", "c", "a"), "a", 0), "reordered CW keeps program");
         equal(1, HomeActivity.preservedIndex(Arrays.asList("a", "c", "d"), "b", 1), "removed middle uses next neighbor");
         equal(1, HomeActivity.preservedIndex(Arrays.asList("a", "b"), "c", 2), "removed last uses previous neighbor");
@@ -13724,6 +13726,66 @@ public final class RefreshRegression {
         equal(null, Dates.parse("2026-1x-01"), "a bad date");
         equal(null, Dates.parse("20261201"), "no dashes");
         equal("Thu 31 Dec", Dates.weekday(java.time.LocalDate.of(2026, 12, 31), today), "weekday names");
+    }
+
+    // ------------------------------------------------------------------ SuppA 2.0: the wide page
+
+    /** Every panel's place on a 1920 wide screen. */
+    private static void wideRow() {
+        equal(0, WideRow.place(0, 0).length, "no panels, no places");
+        int[][] six = WideRow.place(6, 1);
+        int[] widths = {206, 588, 206, 206, 206, 206};
+        for (int i = 0; i < 6; i++) equal(widths[i], six[i][1], "panel " + i + " of six is as wide as in the mock-up");
+        equal(86, six[0][0], "the row starts at the page's margin");
+        truth(six[5][0] + six[5][1] <= 1834, "six panels fit without sliding");
+        for (int i = 1; i < 6; i++) {
+            int gap = six[i][0] - six[i - 1][0] - six[i - 1][1];
+            equal(i == 1 || i == 2 ? 30 : 20, gap, "the open panel has a little more room, gap " + i);
+        }
+        for (int open = 0; open < 6; open++) equal(0, WideRow.scroll(6, open, 0), "six panels never slide");
+        equal(0, WideRow.scroll(1, 0, 0), "one panel never slides");
+        equal(0, WideRow.scroll(6, 2, 400), "a row that fits again comes back");
+        for (int count = 7; count <= 12; count++) {
+            int now = 0;
+            for (int step = 0; step < count * 2 - 1; step++) { // along to the end and back
+                int open = step < count ? step : count * 2 - 2 - step;
+                int next = WideRow.scroll(count, open, now);
+                int[] p = WideRow.place(count, open)[open];
+                truth(p[0] - next >= 72 && p[0] + p[1] - next <= 1848, "panel " + open + " of " + count + " is whole on screen");
+                if (p[0] - now >= 86 && p[0] + p[1] - now <= 1834 && now <= WideRow.scroll(count, count - 1, 0)) {
+                    equal(now, next, "no sliding when panel " + open + " of " + count + " is in sight already");
+                }
+                now = next;
+            }
+            equal(0, now, "back at the first panel the row stands at its start again");
+        }
+    }
+
+    /** An app's panel: its colour at the edges, a logo no bigger than its own picture can carry. */
+    private static void appArt() {
+        int n = 16;
+        int[] red = new int[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            boolean corner = (x < 3 || x > 12) && (y < 3 || y > 12);
+            red[y * n + x] = corner ? 0 : 0xFFE50914;
+        }
+        equal(0xFFE50914, AppArt.edge(red, n, n, false), "a red icon with round corners gives red, left");
+        equal(0xFFE50914, AppArt.edge(red, n, n, true), "a red icon with round corners gives red, right");
+        equal(0xFF2A2F3A, AppArt.edge(new int[n * n], n, n, false), "an empty icon gives the quiet grey");
+        equal(0xFF2A2F3A, AppArt.edge(null, 0, 0, true), "no icon gives the quiet grey");
+        int[] two = new int[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) two[y * n + x] = x < n / 2 ? 0xFF103060 : 0xFF60B0E0;
+        equal(0xFF103060, AppArt.edge(two, n, n, false), "the left edge has its own colour");
+        equal(0xFF60B0E0, AppArt.edge(two, n, n, true), "the right edge has its own colour");
+        equal(384, AppArt.logoSize(192, true), "a logo grows to twice its own size at most");
+        equal(390, AppArt.logoSize(432, true), "a sharp logo fills the open panel's place");
+        equal(96, AppArt.logoSize(48, true), "a tiny icon stays small, never blurry");
+        equal(156, AppArt.logoSize(192, false), "a closed panel's logo");
+        equal(96, AppArt.logoSize(48, false), "a tiny icon on a closed panel");
+        equal(390, AppArt.logoSize(0, true), "a drawn logo without a size of its own is sharp at any size");
+        truth(AppArt.light(0xFFFFFFFF), "white is a light panel");
+        truth(!AppArt.light(0xFF0E111F), "near-black isn't");
+        truth(!AppArt.light(0xFFE50914), "red isn't");
     }
 
     private static void truth(boolean condition, String message) {
