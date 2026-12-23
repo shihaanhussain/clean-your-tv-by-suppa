@@ -13843,6 +13843,10 @@ public final class RefreshRegression {
         truth(!DepthImage.Spec.WIDE.end && !DepthImage.Spec.PLAIN.end, "the others start at theirs");
         String depth = code(readSource("DepthImage.java"));
         truth(ordered(cut(depth, "static Depth home(Bitmap cut, Bitmap picture, int page) {", "\n    }\n"), "if (!wide(", "if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);"), "on its own shade, so white, and never behind anything");
+        truth(depth.contains("page == AppPage.QUIET ? LIGHT : inkFor("), "the quiet row's too: a soft shade of its own behind it (white on a white sky otherwise)");
+        String shade = code(readSource("WideShade.java"));
+        truth(shade.contains("if (page == AppPage.QUIET) c.drawRect(0, 0, w * .63f, h * .62f, clock);"), "only that corner, as in the picture the owner picked");
+        truth(home.contains("if (page == AppPage.WIDE) ink = DepthImage.inkFor("), "and the line under it goes with it");
         truth(code(readSource("Wallpapers.java")).contains("DepthImage.home(cut, picture, U.page(c))"), "your pictures too");
 
         // drawn with care

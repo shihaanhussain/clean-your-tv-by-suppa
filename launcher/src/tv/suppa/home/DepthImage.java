@@ -89,7 +89,7 @@ final class DepthImage extends ImageView {
         float k = picture.getWidth() / 1920f;
         android.graphics.Rect r = new android.graphics.Rect(Math.round(WIDE_L * k), Math.round(WIDE_T * k), Math.round(WIDE_R * k), Math.round(WIDE_B * k));
         if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
-        return new Depth(Spec.WIDE, cut, inkFor(Wallpapers.luma(picture, r)));
+        return new Depth(Spec.WIDE, cut, page == AppPage.QUIET ? LIGHT : inkFor(Wallpapers.luma(picture, r)));
     }
 
     static final int LIGHT = 0xFFFFFFFF, DARK = 0xFF0D1B28;

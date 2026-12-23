@@ -7028,7 +7028,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             try {
                 tone = AppArt.mix(WideShade.tone(picture), theme, 0.4f);
                 int pw = picture.getWidth(), ph = picture.getHeight();
-                if (page != AppPage.NAMES) ink = DepthImage.inkFor(Wallpapers.luma(picture, new android.graphics.Rect(pw / 24, ph * 300 / 1080, pw * 2 / 5, ph * 370 / 1080)));
+                if (page == AppPage.WIDE) ink = DepthImage.inkFor(Wallpapers.luma(picture, new android.graphics.Rect(pw / 24, ph * 300 / 1080, pw * 2 / 5, ph * 370 / 1080)));
             } catch (Throwable ignored) {} // the picture went meanwhile
             final int to = tone, words = ink;
             U.MAIN.post(() -> {
