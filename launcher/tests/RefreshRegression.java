@@ -13923,6 +13923,8 @@ public final class RefreshRegression {
         truth(code(readSource("AppArt.java")).contains("com.android.tv.settings") && code(readSource("AppArt.java")).contains("Icon.GEAR"), "Settings has a gear you can see");
     }
 
+    private static String panelSource() throws Exception { return code(readSource("WidePanel.java")); }
+
     /** Themes, finishes, weather and vibes on the wide page (the owner: keep them all, and make them better). */
     private static void wideLooks() throws Exception {
         for (String[] t : V.THEMES) {
@@ -13936,7 +13938,10 @@ public final class RefreshRegression {
         equal(red, WidePanel.made(red, Finish.CRYSTAL), "Crystal: the same under the glass");
         int stone = WidePanel.made(red, Finish.BASALT);
         truth((stone >> 16 & 255) < 0xE5 && (stone >> 16 & 255) > (stone & 255) + 40, "Basalt: darker and quieter, still the app's red");
-        truth((WidePanel.made(white, Finish.BASALT) & 255) < 0xB0, "Basalt: no white slab");
+        for (int c : new int[] {white, 0xFFFFE070, 0xFF9AE6B4, 0xFF8AB4FF, red, 0xFF0578FF, 0xFF00A8A8, 0xFFC0C0C0})
+            truth(AppArt.luminance(WidePanel.made(c, Finish.BASALT)) <= 0.0551, "Basalt: dark stone, no grey slab, white words read: " + Integer.toHexString(c));
+        equal(0xFF101218, WidePanel.made(0xFF101218, Finish.FROST), "Frost leaves a dark app as it is");
+        truth(panelSource().contains("kind == Finish.BASALT && art.bleed <= 1f"), "Basalt: a flat icon is a tile set in the stone, with room round it");
 
         String home = code(readSource("HomeActivity.java")), strip = code(readSource("ShowStrip.java"));
         String panel = code(readSource("WidePanel.java"));

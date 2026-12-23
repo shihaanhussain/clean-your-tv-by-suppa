@@ -82,7 +82,15 @@ final class WidePanel extends View {
     }
 
     /** An app's colour in the finish you chose: on Basalt darker and quieter, as if it were set in the stone. */
-    static int made(int color, int finish) { return finish == Finish.BASALT ? AppArt.mix(color, 0xFF1B1D21, 0.5f) : color; }
+    static int made(int color, int finish) {
+        if (finish != Finish.BASALT) return color;
+        int stone = color;
+        for (float t = 0.5f; t < 1f; t += 0.02f) { // a white app would be a grey slab at half: darker until it's stone too
+            stone = AppArt.mix(color, 0xFF1B1D21, t);
+            if (AppArt.luminance(stone) <= 0.055) break;
+        }
+        return stone;
+    }
 
     /** 0: narrow, 1: open. */
     void setOpen(float f) {
@@ -102,6 +110,7 @@ final class WidePanel extends View {
             int room = !showName ? AppArt.LOGO_OPEN : art.bleed > 1f ? LOGO_NAMED : LOGO_FLAT;
             float shut = AppArt.logoSize(art.logoPx, false), wideOpen = Math.min(room, AppArt.logoSize(art.logoPx, true));
             float s = (shut + (wideOpen - shut) * open) * z * art.bleed;
+            if (kind == Finish.BASALT && art.bleed <= 1f && art.logoPx > 0) s *= 0.8f; // its own square shows here: a tile set in the stone
             float lw = aspect >= 1f ? s : s * aspect, lh = aspect >= 1f ? s / aspect : s;
             float cx = w / 2f, cy = h / 2f - (named ? 24 * z * open : 0);
             logo.setBounds(Math.round(cx - lw / 2), Math.round(cy - lh / 2), Math.round(cx + lw / 2), Math.round(cy + lh / 2));

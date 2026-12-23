@@ -147,7 +147,7 @@ final class AppArt {
     /** White words wouldn't stand out on it: below 3 to 1. */
     static boolean light(int c) { return 1.05 / (luminance(c) + 0.05) < 3; }
 
-    private static double luminance(int c) {
+    static double luminance(int c) {
         return 0.2126 * line(c >> 16 & 255) + 0.7152 * line(c >> 8 & 255) + 0.0722 * line(c & 255);
     }
 
