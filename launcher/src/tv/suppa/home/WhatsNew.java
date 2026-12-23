@@ -51,29 +51,25 @@ final class WhatsNew {
     static final int EVERY_TV = 0, NOT_FIRE_TV = 1, TMDB_KEY = 2;
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.9.0";
+    static final String RELEASE = "2.0.0";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
      * take the profile colours ({@link Profiles#PALETTE}).
      */
     static final Item[] ITEMS = {
-            // 1.9.0's new things, a proposal for Kristof (the fixes are in the changelog). 1.8.2's one highlight, the
-            // shelves all together, is in git at v1.8.2; 1.8.0's six at v1.8.0.
-            new Item(Icon.WALL, Profiles.PALETTE[3], R.string.wn_pictures_title, R.string.wn_pictures, TMDB_KEY),
-            new Item(Icon.SUN, Profiles.PALETTE[4], R.string.wn_light_title, R.string.wn_light),
-            new Item(Icon.MOON, Profiles.PALETTE[1], R.string.wn_evening_title, R.string.wn_evening, NOT_FIRE_TV),
-            new Item(Icon.NEXT, Profiles.PALETTE[2], R.string.wn_spotlight_title, R.string.wn_spotlight),
-            new Item(Icon.PLAY, Profiles.PALETTE[5], R.string.wn_music_title, R.string.wn_music),
-            // a Fire TV can't switch Notification access on from the TV itself (Settings says so there)
-            new Item(Icon.NOTE, Profiles.PALETTE[6], R.string.wn_song_title, R.string.wn_song, NOT_FIRE_TV),
+            // 2.0.0's new things (the rest is in the changelog); 1.9.0's six are in git
+            new Item(Icon.APPS, Profiles.PALETTE[3], R.string.wn_page_title, R.string.wn_page),
+            new Item(Icon.SUN, Profiles.PALETTE[4], R.string.wn_time_title, R.string.wn_time),
+            new Item(Icon.PLAY, Profiles.PALETTE[5], R.string.wn_shows_title, R.string.wn_shows),
+            new Item(Icon.SPARK, Profiles.PALETTE[2], R.string.wn_pick_title, R.string.wn_pick, TMDB_KEY), // the lists it picks from need one
+            new Item(Icon.WALL, Profiles.PALETTE[1], R.string.wn_looks_title, R.string.wn_looks),
     };
 
     static final int MAX_ITEMS = 6, MAX_TITLE = 30, MAX_TEXT = 120;
 
     /**
-     * The highlights this TV gets: only what's true on it. A Fire TV keeps Amazon's screensaver, so it isn't promised
-     * SuppA's in the evening; a TV without a TMDB key gets no second pictures. Pure.
+     * The highlights this TV gets: only what's true on it. Without a TMDB key there are no lists for Pick for me. Pure.
      */
     static Item[] items(boolean fireTv, boolean tmdbKey) {
         java.util.List<Item> out = new java.util.ArrayList<>();

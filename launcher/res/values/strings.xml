@@ -1591,24 +1591,21 @@
     <!-- The card's button, and the line under it. %s: where the card is in Settings, like Settings › Backup & updates -->
     <string name="wn_continue">Continue</string>
     <string name="wn_find_again">Find this again under %s</string>
-    <!-- 1.9.0's highlights. In Ambient a film that comes around again can show a second, clean picture of it from TMDB (no words on it). Only on a TV with a TMDB key -->
-    <string name="wn_pictures_title">More artwork in Ambient</string>
-    <string name="wn_pictures">When a movie or show comes back up in Ambient, it can show another clean backdrop without text.</string>
-    <!-- On a light picture, Ambient puts a soft dark shade behind its clock, weather, date and the film’s name -->
-    <string name="wn_light_title">Readable on bright art</string>
-    <string name="wn_light">Bright backdrops in Ambient now get a subtle shade behind the clock and title so text stays clear.</string>
-    <!-- Evening mode (the switch, as Settings names it) now also dims and warms SuppA’s Ambient as the TV’s own screensaver. Not on a Fire TV -->
-    <string name="wn_evening_title">Evening mode screensaver</string>
-    <string name="wn_evening">With Evening mode on, SuppA’s Ambient screensaver also dims and warms after sunset.</string>
-    <!-- The spotlight (Home’s big title) goes on to its next title while an app in the dock has the focus, as it did on More info (the button) -->
-    <string name="wn_spotlight_title">Spotlight keeps rotating</string>
-    <string name="wn_spotlight">Spotlight now keeps rotating while you focus a Cinema Dock app or the top bar, not just More info.</string>
-    <!-- The remote’s Play/Pause, Next and Previous buttons now reach the music app that’s playing, without ending Ambient -->
-    <string name="wn_music_title">Your music in Ambient</string>
-    <string name="wn_music">Play, pause and skip on the remote now go on to Android, and Home’s Ambient stays on screen.</string>
-    <!-- Song at the top: the setting’s name (set_layout_now_playing) is in the line -->
-    <string name="wn_song_title">Song at the top</string>
-    <string name="wn_song">Turn on Song at the top in Settings to see what’s playing on Home and in Ambient.</string>
+    <!-- 2.0.0's highlights: the wide app page. At most 30 letters for a title, 120 for its line, in every language -->
+    <string name="wn_page_title">Your apps, wide</string>
+    <string name="wn_page">Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings.</string>
+
+    <string name="wn_time_title">Time and weather</string>
+    <string name="wn_time">The time stands in your picture, with the weather and the date under it.</string>
+
+    <string name="wn_shows_title">Carry on watching</string>
+    <string name="wn_shows">Press Down for the shows you haven’t finished, with what’s left and when you’d be done.</string>
+
+    <string name="wn_pick_title">Pick for me</string>
+    <string name="wn_pick">Can’t choose? The new button at the top opens a title from your own lists.</string>
+
+    <string name="wn_looks_title">Your look, everywhere</string>
+    <string name="wn_looks">Themes, finishes and the atmosphere now colour the whole page. Snow lies on your apps when it snows.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
     <!-- Under the All apps title: two hints, shown side by side -->
     <string name="aa_ok_open">OK to open</string>

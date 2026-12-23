@@ -3973,41 +3973,35 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Retrouvez ceci dans %s</string>
 
-    <!-- en: More artwork in Ambient -->
-    <string name="wn_pictures_title">Plus d\'images dans Ambient</string>
+    <!-- en: Your apps, wide -->
+    <string name="wn_page_title">Vos applis en grand</string>
 
-    <!-- en: When a movie or show comes back up in Ambient, it can show another clean backdrop without text. -->
-    <string name="wn_pictures">Quand un film ou une série revient dans Ambient, il peut montrer un autre fond, propre et sans texte.</string>
+    <!-- en: Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings. -->
+    <string name="wn_page">Chaque appli est un panneau à ses couleurs. Pour les icônes, désactivez Page d’applis large dans les paramètres.</string>
 
-    <!-- en: Readable on bright art -->
-    <string name="wn_light_title">Lisible sur les images claires</string>
+    <!-- en: Time and weather -->
+    <string name="wn_time_title">L’heure et la météo</string>
 
-    <!-- en: Bright backdrops in Ambient now get a subtle shade behind the clock and title so text stays clear. -->
-    <string name="wn_light">Les fonds clairs dans Ambient ont désormais une ombre légère derrière l\'horloge et le titre, pour rester lisibles.</string>
+    <!-- en: The time stands in your picture, with the weather and the date under it. -->
+    <string name="wn_time">L’heure est dans votre image, avec la météo et la date dessous.</string>
 
-    <!-- en: Evening mode screensaver -->
-    <string name="wn_evening_title">Mode soir en économiseur</string>
+    <!-- en: Carry on watching -->
+    <string name="wn_shows_title">Reprendre</string>
 
-    <!-- en: With Evening mode on, SuppA’s Ambient screensaver also dims and warms after sunset. -->
-    <string name="wn_evening">Avec le Mode soir, l\'économiseur Ambient de SuppA s\'assombrit et se réchauffe aussi après le coucher du soleil.</string>
+    <!-- en: Press Down for the shows you haven’t finished, with what’s left and when you’d be done. -->
+    <string name="wn_shows">Appuyez sur Bas pour vos titres en cours, avec le temps restant et l’heure de fin.</string>
 
-    <!-- en: Spotlight keeps rotating -->
-    <string name="wn_spotlight_title">À la une continue de défiler</string>
+    <!-- en: Pick for me -->
+    <string name="wn_pick_title">Choisir pour moi</string>
 
-    <!-- en: Spotlight now keeps rotating while you focus a Cinema Dock app or the top bar, not just More info. -->
-    <string name="wn_spotlight">À la une continue de défiler sur une application du Cinema Dock ou la barre du haut, pas seulement sur Plus d\'infos.</string>
+    <!-- en: Can’t choose? The new button at the top opens a title from your own lists. -->
+    <string name="wn_pick">Vous hésitez ? Le nouveau bouton en haut ouvre un titre de vos propres listes.</string>
 
-    <!-- en: Your music in Ambient -->
-    <string name="wn_music_title">Votre musique dans Ambient</string>
+    <!-- en: Your look, everywhere -->
+    <string name="wn_looks_title">Votre style, partout</string>
 
-    <!-- en: Play, pause and skip on the remote now go on to Android, and Home’s Ambient stays on screen. -->
-    <string name="wn_music">Lecture, pause et suivant de la télécommande passent désormais à Android, et Ambient sur l\'accueil reste affiché.</string>
-
-    <!-- en: Song at the top -->
-    <string name="wn_song_title">Morceau en haut</string>
-
-    <!-- en: Turn on Song at the top in Settings to see what’s playing on Home and in Ambient. -->
-    <string name="wn_song">Activez Morceau en haut dans les Paramètres pour voir ce qui joue sur l\'accueil et dans Ambient.</string>
+    <!-- en: Themes, finishes and the atmosphere now colour the whole page. Snow lies on your apps when it snows. -->
+    <string name="wn_looks">Thèmes, finitions et atmosphère colorent toute la page. S’il neige, vos applis ont de la neige.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK pour ouvrir</string>

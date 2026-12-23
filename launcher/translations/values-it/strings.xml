@@ -3973,41 +3973,35 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Lo ritrovi in %s</string>
 
-    <!-- en: More artwork in Ambient -->
-    <string name="wn_pictures_title">Più immagini in Ambient</string>
+    <!-- en: Your apps, wide -->
+    <string name="wn_page_title">Le tue app, in largo</string>
 
-    <!-- en: When a movie or show comes back up in Ambient, it can show another clean backdrop without text. -->
-    <string name="wn_pictures">Quando un film o una serie torna in Ambient, può mostrare un altro sfondo pulito, senza scritte.</string>
+    <!-- en: Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings. -->
+    <string name="wn_page">Ogni app è un pannello con i suoi colori. Preferisci le icone? Disattiva Pagina app larga nelle impostazioni.</string>
 
-    <!-- en: Readable on bright art -->
-    <string name="wn_light_title">Leggibile su sfondi chiari</string>
+    <!-- en: Time and weather -->
+    <string name="wn_time_title">Ora e meteo</string>
 
-    <!-- en: Bright backdrops in Ambient now get a subtle shade behind the clock and title so text stays clear. -->
-    <string name="wn_light">Gli sfondi chiari in Ambient ora hanno un\'ombra leggera dietro orologio e titolo, così il testo resta leggibile.</string>
+    <!-- en: The time stands in your picture, with the weather and the date under it. -->
+    <string name="wn_time">L’ora è nella tua immagine, con il meteo e la data sotto.</string>
 
-    <!-- en: Evening mode screensaver -->
-    <string name="wn_evening_title">La sera nel salvaschermo</string>
+    <!-- en: Carry on watching -->
+    <string name="wn_shows_title">Riprendi la visione</string>
 
-    <!-- en: With Evening mode on, SuppA’s Ambient screensaver also dims and warms after sunset. -->
-    <string name="wn_evening">Con Modalità sera attiva, anche il salvaschermo Ambient di SuppA diventa più scuro e caldo dopo il tramonto.</string>
+    <!-- en: Press Down for the shows you haven’t finished, with what’s left and when you’d be done. -->
+    <string name="wn_shows">Premi Giù per i titoli non finiti, con quanto manca e a che ora finiresti.</string>
 
-    <!-- en: Spotlight keeps rotating -->
-    <string name="wn_spotlight_title">In evidenza continua a girare</string>
+    <!-- en: Pick for me -->
+    <string name="wn_pick_title">Scegli per me</string>
 
-    <!-- en: Spotlight now keeps rotating while you focus a Cinema Dock app or the top bar, not just More info. -->
-    <string name="wn_spotlight">In evidenza continua a girare su un\'app del Cinema Dock o sulla barra superiore, non solo su Altre info.</string>
+    <!-- en: Can’t choose? The new button at the top opens a title from your own lists. -->
+    <string name="wn_pick">Non sai cosa vedere? Il nuovo pulsante in alto apre un titolo dalle tue liste.</string>
 
-    <!-- en: Your music in Ambient -->
-    <string name="wn_music_title">La tua musica in Ambient</string>
+    <!-- en: Your look, everywhere -->
+    <string name="wn_looks_title">Il tuo stile, ovunque</string>
 
-    <!-- en: Play, pause and skip on the remote now go on to Android, and Home’s Ambient stays on screen. -->
-    <string name="wn_music">Riproduci, pausa e avanti sul telecomando ora passano ad Android, e Ambient nella schermata Home resta lì.</string>
-
-    <!-- en: Song at the top -->
-    <string name="wn_song_title">Brano in alto</string>
-
-    <!-- en: Turn on Song at the top in Settings to see what’s playing on Home and in Ambient. -->
-    <string name="wn_song">Attiva Brano in alto nelle Impostazioni per vedere cosa suona nella schermata Home e in Ambient.</string>
+    <!-- en: Themes, finishes and the atmosphere now colour the whole page. Snow lies on your apps when it snows. -->
+    <string name="wn_looks">Temi, finiture e atmosfera colorano tutta la pagina. Quando nevica, c’è neve sulle tue app.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK per aprire</string>

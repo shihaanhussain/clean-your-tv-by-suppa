@@ -282,16 +282,12 @@ public final class RefreshRegression {
         // 1.5.1 kept 1.5.0's notes (its WhatsNew.RELEASE was "1.5.0"); 1.6.0 has its own, which 1.5.x TVs see once
         equal(WhatsNew.NOTHING, WhatsNew.decide("1.5.0", "1.5.0", true), "1.5.0 → 1.5.1: no What's new card");
         equal(WhatsNew.SHOW, WhatsNew.decide(null, "1.5.0", true), "1.4 → 1.5.1: 1.5.0's card, once");
-        // 1.8.1 kept 1.8.0's; 1.8.2 had its own (the shelves all together); 1.9.0 has its own, once
-        equal("1.9.0", WhatsNew.RELEASE, "1.9.0 has its own notes (1.8.2's were the release before)");
-        equal(WhatsNew.SHOW, WhatsNew.decide("1.8.2", WhatsNew.RELEASE, true), "1.8.2 → 1.9.0: 1.9.0's card, once");
-        equal(WhatsNew.SHOW, WhatsNew.decide("1.8.0", WhatsNew.RELEASE, true), "1.8.0 or 1.8.1 → 1.9.0: 1.9.0's card, once");
-        equal(WhatsNew.NOTHING, WhatsNew.decide("1.9.0", WhatsNew.RELEASE, true), "seen once: not again");
-        equal(WhatsNew.MARK_SEEN, WhatsNew.decide(null, WhatsNew.RELEASE, false), "a first install of 1.9.0: no card");
-        equal(6, WhatsNew.ITEMS.length, "1.9.0: six highlights (a proposal for Kristof)");
-        truth(Tr.en(R.string.wn_evening).contains(Tr.en(R.string.set_layout_evening)), "the evening line names the switch as Settings does");
-        truth(Tr.en(R.string.wn_spotlight).contains(Tr.en(R.string.more_info)), "the spotlight line names the button as Home does");
-        truth(Tr.en(R.string.wn_song).contains(Tr.en(R.string.set_layout_now_playing)), "the song line names the switch as Settings does");
+        equal("2.0.0", WhatsNew.RELEASE, "2.0.0 has its own notes (1.9.0's were the ones before)");
+        equal(WhatsNew.SHOW, WhatsNew.decide("1.9.0", WhatsNew.RELEASE, true), "1.9.0 or 1.9.1 -> 2.0.0: its card, once");
+        equal(WhatsNew.NOTHING, WhatsNew.decide("2.0.0", WhatsNew.RELEASE, true), "seen once: not again");
+        equal(WhatsNew.MARK_SEEN, WhatsNew.decide(null, WhatsNew.RELEASE, false), "a first install of 2.0.0: no card");
+        truth(Tr.en(R.string.wn_page).contains(Tr.en(R.string.set_layout_wide)), "the page's line names the switch as Settings does");
+        equal(Tr.en(R.string.hm_pick), Tr.en(R.string.wn_pick_title), "and the button as Home does");
     }
 
     /**
@@ -5271,13 +5267,8 @@ public final class RefreshRegression {
                 "asleep, quiet mode: the store page goes back, as 1.6.1 did (the button does what it always did)");
         truth(Remap.afterNetflixButton(Remap.PLAY_STORE, 1500, Remap.netflixJobAtPress(false, false, null), false, 0, false) == Remap.AFTER_NONE,
                 "asleep, quiet mode off: left alone");
-        // F4: What's new promises a Fire TV only what it can do (1.9.0: nor a TV without a TMDB key)
-        equal(WhatsNew.ITEMS.length, WhatsNew.items(false, true).length, "other TVs with a key: every highlight");
-        WhatsNew.Item[] fire = WhatsNew.items(true, true);
-        equal(WhatsNew.ITEMS.length - 2, fire.length, "a Fire TV: all but SuppA's screensaver in the evening and the song at the top");
-        for (WhatsNew.Item it : fire) truth(it.needs != WhatsNew.NOT_FIRE_TV && it.title != R.string.wn_evening_title,
-                "nothing about SuppA's screensaver on a Fire TV (it keeps Amazon's): " + Tr.t(it.title));
-        truth(fire.length > 0 && fire[0].title == R.string.wn_pictures_title, "the second pictures lead there too");
+        // F4: What's new promises a TV only what it can do
+        equal(WhatsNew.ITEMS.length, WhatsNew.items(false, true).length, "a TV with a key: every highlight");
         truth(readSource("WhatsNew.java").contains("final Item[] shown = items(SettingsActivity.isFireTv(android.os.Build.MANUFACTURER,")
                 && !cut(readSource("WhatsNew.java"), "final Item[] shown = items(", "scroll.addView(grid,").contains("ITEMS["), "the card draws what items() picked");
         // F5: the changelog doesn't promise the screensaver never asks the network
@@ -6217,7 +6208,7 @@ public final class RefreshRegression {
     private static void v170WhatsNewAppsServiceMoveChecks(final HostText en) throws Exception {
         equal("Find this again under Settings \u203a Backup & updates",
                 Tr.s(R.string.wn_find_again, Tr.s(R.string.search_rail_page) + " \u203a " + Tr.s(R.string.page_backup)), "where the card is again, as before");
-        equal("More artwork in Ambient", Tr.t(WhatsNew.ITEMS[0].title), "1.9.0's first highlight");
+        equal("Your apps, wide", Tr.t(WhatsNew.ITEMS[0].title), "2.0.0's first highlight");
         String wn = readSource("WhatsNew.java");
         truth(ordered(cut(wn, "void dismiss() {", "\n        }\n"), "restoreSiblings();", "if (onClosed != null) onClosed.run();", "final FrameLayout gone = scrim;", "host.post(() -> {", "host.removeView(gone);"),
                 "the focus is back on Home before the card goes: Search doesn't flash (seen on a Shield)");
@@ -12452,12 +12443,12 @@ public final class RefreshRegression {
         equal(1, count(set, "songTopPage(ask, choice), true);"), "only the song asks for that");
         truth(cut(set, "    @Override protected void onResume() {", "\n    }\n").contains("songTopBack();"), "looked at whenever Settings is back");
         truth(!sw.contains("putBoolean(") && !pg.contains("putInt("), "nothing else stored");
-        // every language's card line names the setting as its Settings does
+        // every language's card names the wide page's switch as its Settings does
         for (String lang : new String[] {"nl", "fr", "de", "it", "es", "pt", "pl"}) {
             String xml = file("launcher/translations/values-" + lang + "/strings.xml");
-            java.util.regex.Matcher t = java.util.regex.Pattern.compile("<string name=\"set_layout_now_playing\">([^<]*)</string>").matcher(xml);
-            java.util.regex.Matcher w = java.util.regex.Pattern.compile("<string name=\"wn_song\">([^<]*)</string>").matcher(xml);
-            truth(t.find() && w.find() && w.group(1).contains(t.group(1)), lang + ": the song line names the switch");
+            java.util.regex.Matcher t = java.util.regex.Pattern.compile("<string name=\"set_layout_wide\">([^<]*)</string>").matcher(xml);
+            java.util.regex.Matcher w = java.util.regex.Pattern.compile("<string name=\"wn_page\">([^<]*)</string>").matcher(xml);
+            truth(t.find() && w.find() && w.group(1).contains(t.group(1)), lang + ": the page's line names the switch");
         }
         equal("i", Backup.Policy.expectedType(U.P_SONG_TOP), "a backup keeps the choice as a number");
         truth(Backup.Policy.expectedType("now_playing") == null, "the test copy's old on/off is gone");
@@ -12552,8 +12543,7 @@ public final class RefreshRegression {
     }
 
     /**
-     * 1.9.0's What's new card: the release's new things (the fixes go in the changelog), each on the TVs it's true
-     * for: no evening screensaver on a Fire TV (Amazon's stays), no second pictures without a TMDB key.
+     * The What's new card: the release's new things (the fixes go in the changelog), each on the TVs it's true for.
      */
     /** The name of a text's id, as its strings.xml writes it. */
     private static String stringName(int id) throws Exception {
@@ -12562,38 +12552,17 @@ public final class RefreshRegression {
     }
 
     private static void v190WhatsNewChecks() throws Exception {
-        int[] titles = {R.string.wn_pictures_title, R.string.wn_light_title, R.string.wn_evening_title, R.string.wn_spotlight_title,
-                R.string.wn_music_title, R.string.wn_song_title};
-        equal(titles.length, WhatsNew.ITEMS.length, "six highlights");
+        int[] titles = {R.string.wn_page_title, R.string.wn_time_title, R.string.wn_shows_title, R.string.wn_pick_title, R.string.wn_looks_title};
+        equal(titles.length, WhatsNew.ITEMS.length, "2.0.0's highlights");
         for (int i = 0; i < titles.length; i++) equal(titles[i], WhatsNew.ITEMS[i].title, "in this order: " + Tr.en(titles[i]));
-        for (WhatsNew.Item it : WhatsNew.ITEMS) {
-            // a Fire TV keeps Amazon's screensaver, and can't switch Notification access on from the TV itself
-            int want = it.title == R.string.wn_evening_title || it.title == R.string.wn_song_title ? WhatsNew.NOT_FIRE_TV
-                    : it.title == R.string.wn_pictures_title ? WhatsNew.TMDB_KEY : WhatsNew.EVERY_TV;
-            equal(want, it.needs, "true on the TVs it's shown on: " + Tr.en(it.title));
-        }
-        WhatsNew.Item[][] tvs = {WhatsNew.items(false, true), WhatsNew.items(true, true), WhatsNew.items(false, false), WhatsNew.items(true, false)};
-        int[] sizes = {6, 4, 5, 3};
-        String[] names = {"a TV with a key", "a Fire TV with a key", "a TV without a key", "a Fire TV without a key"};
-        for (int k = 0; k < tvs.length; k++) {
-            equal(sizes[k], tvs[k].length, names[k]);
-            boolean fire = k == 1 || k == 3, key = k == 0 || k == 1;
-            for (WhatsNew.Item it : tvs[k]) {
-                truth(!(fire && it.title == R.string.wn_evening_title), names[k] + ": no evening screensaver line");
-                truth(!(fire && it.title == R.string.wn_song_title), names[k] + ": no song at the top");
-                truth(key || it.title != R.string.wn_pictures_title, names[k] + ": no second pictures");
-            }
-            boolean music = false;
-            for (WhatsNew.Item it : tvs[k]) music |= it.title == R.string.wn_music_title;
-            truth(music, names[k] + ": the music buttons on every TV");
-            truth(tvs[k].length > 0 && tvs[k][tvs[k].length - 1].title == (fire ? R.string.wn_music_title : R.string.wn_song_title),
-                    names[k] + ": the music last, the song after it where it's shown");
+        for (boolean fire : new boolean[] {false, true}) {
+            equal(5, WhatsNew.items(fire, true).length, "with a key: all of them");
+            WhatsNew.Item[] none = WhatsNew.items(fire, false);
+            equal(4, none.length, "without a key: all but one");
+            for (WhatsNew.Item it : none) truth(it.title != R.string.wn_pick_title, "no lists to pick from without a key");
         }
         String card = cut(readSource("WhatsNew.java"), "final Item[] shown = items(", "for (int i = 0; i < shown.length; i += 2) {");
         truth(card.contains("!android.text.TextUtils.isEmpty(Streaming.tmdbKey(act))"), "the card asks whether this TV has a key");
-        for (int t : titles) truth(!Tr.en(t).isEmpty(), "a title in English");
-        truth(!readSource("WhatsNew.java").contains("wn_shelves"), "1.8.2's highlight is gone from the card (it's in git, at v1.8.2)");
-        equal(Icon.NOTE, WhatsNew.ITEMS[5].icon, "the song: a music note, not a list (Gemini)");
         // every language fits the card as English does (Gemini: two were a letter over)
         for (String lang : new String[] {"nl", "fr", "de", "it", "es", "pt", "pl"}) {
             String xml = file("launcher/translations/values-" + lang + "/strings.xml");

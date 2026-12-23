@@ -1,9 +1,10 @@
 # SuppA · Features & Live TV
 
-Full overview of what's in SuppA 1.9.1. Back to the [README](../README.md), or see [Help & privacy](help-and-privacy.md) and [Build & tools](build-and-tools.md).
+Full overview of what's in SuppA 2.0.0. Back to the [README](../README.md), or see [Help & privacy](help-and-privacy.md) and [Build & tools](build-and-tools.md).
 
 ## Home
 
+- **Wide app page:** Your apps as wide panels, the time with the weather and the date in the picture, and up to 12 unfinished shows. **Up** goes to the buttons (**Pick for me**, **Search**, **Settings**, and next to them your profile, HDMI and Pictures), **Down** to the shows and then the shelves. The page keeps its size whatever **Interface size** and screen edge you pick. Turn it off under **Settings → Home & ambient → Wide app page**; what the Spotlight and the dock do below then applies on Home at rest.
 - **Spotlight:** Full-screen trending, new and popular movies and shows with official title logos and "Because you watched…" picks. Set a content region (*Auto* uses your TV's country) for local releases and country-specific picks. **New at home** highlights digital releases from the last 45 days in your region. Any speed you pick under **Settings → Spotlight & feeds → Change title every** holds day and night; on the default speed, Evening mode slows rotation from 12 s to 20 s after sunset. The Spotlight keeps rotating while you rest on **More info**, a Cinema Dock app or the top bar's buttons, and stays put on **Live TV** and **All apps**.
   - **Second country:** Under **Settings → Spotlight & feeds → Second country**, movies and series made in a second country take turns with your region's in the Spotlight (labelled "From \<country\>"), and service pages add **Series from** and **Movies from** rows for it. Release dates and services still follow your main region. Needs a TMDB key.
   - **Titles from:** Under **Settings → Spotlight & feeds → Titles from**, each profile can feed Spotlight (and Ambient) from **SuppA's picks**, **Continue watching** (with episode progress), **Watchlist**, or a movie/series add-on list. Custom lists show in their own order without filters or For you mixed in, and fall back to SuppA's picks if empty.

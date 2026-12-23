@@ -4,6 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.0.0](#v200) | 23 Dec 2026 | A page of its own: your apps as wide panels in their own colours, the time and the weather in the picture, your unfinished shows, Pick for me, new lettering |
 | [v1.9.1](#v191) | 23 Dec 2026 | The first SuppA: the time inside your own pictures, one row of apps, a Pictures screen, 12-hour clock |
 | [v1.9.0](#v190) | 21 Dec 2026 | More artwork and music buttons in Ambient, Song at the top, Evening mode in the screensaver, a second country, HDMI button and held Volume fixes |
 | [v1.8.2](#v182) | 20 Dec 2026 | Toggle to show all shelves together again, on-time Bedtime support for Android 12/13, shelf-scroll fix, GPL-3.0 licence |
@@ -28,6 +29,20 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Vesper tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio fork detection |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+## v2.0.0
+
+*23 December 2026. Home has a page of its own.*
+
+- **Your apps are wide panels** in the colours of their icons. The one you're on opens and shows its name. Six fit; with more, the row slides.
+- **The time is large, in the picture,** with the weather and the date under it, or the day's greeting.
+- **The shows you haven't finished** are small pictures at the bottom, with what's left and when you'd be done. Down goes to them, Down again to the shelves.
+- **Pick for me** at the top opens a title from your Watchlist and For you, never the same one twice running.
+- **Themes, finishes and the atmosphere show on the page:** All apps and the shade take your theme's colour, Frost, Crystal and Basalt each make their own panels, and snow lies on them when it snows.
+- **New lettering:** Archivo, in every screen.
+- **The row of icons is still there:** turn off **Settings > Home & ambient > Wide app page**.
 
 ---
 

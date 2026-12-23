@@ -3973,41 +3973,35 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Du findest das wieder unter %s</string>
 
-    <!-- en: More artwork in Ambient -->
-    <string name="wn_pictures_title">Mehr Bilder in Ambient</string>
+    <!-- en: Your apps, wide -->
+    <string name="wn_page_title">Deine Apps, breit</string>
 
-    <!-- en: When a movie or show comes back up in Ambient, it can show another clean backdrop without text. -->
-    <string name="wn_pictures">Kommt ein Film oder eine Serie in Ambient wieder, kann ein anderes Hintergrundbild ohne Schrift erscheinen.</string>
+    <!-- en: Each app is a panel in its own colours. Want small icons again? Turn off Wide app page in Settings. -->
+    <string name="wn_page">Jede App ist eine Fläche in ihren Farben. Lieber kleine Symbole? Schalte Breite App-Seite in den Einstellungen aus.</string>
 
-    <!-- en: Readable on bright art -->
-    <string name="wn_light_title">Lesbar auf hellen Bildern</string>
+    <!-- en: Time and weather -->
+    <string name="wn_time_title">Uhrzeit und Wetter</string>
 
-    <!-- en: Bright backdrops in Ambient now get a subtle shade behind the clock and title so text stays clear. -->
-    <string name="wn_light">Helle Hintergründe in Ambient bekommen jetzt einen leichten Schatten hinter Uhr und Titel, damit alles lesbar bleibt.</string>
+    <!-- en: The time stands in your picture, with the weather and the date under it. -->
+    <string name="wn_time">Die Uhrzeit steht in deinem Bild, darunter Wetter und Datum.</string>
 
-    <!-- en: Evening mode screensaver -->
-    <string name="wn_evening_title">Abends im Bildschirmschoner</string>
+    <!-- en: Carry on watching -->
+    <string name="wn_shows_title">Weiterschauen</string>
 
-    <!-- en: With Evening mode on, SuppA’s Ambient screensaver also dims and warms after sunset. -->
-    <string name="wn_evening">Mit „Abendmodus“ wird auch der Ambient-Bildschirmschoner von SuppA nach Sonnenuntergang dunkler und wärmer.</string>
+    <!-- en: Press Down for the shows you haven’t finished, with what’s left and when you’d be done. -->
+    <string name="wn_shows">Drücke Runter für angefangene Titel, mit Restzeit und wann du fertig wärst.</string>
 
-    <!-- en: Spotlight keeps rotating -->
-    <string name="wn_spotlight_title">Spotlight läuft weiter</string>
+    <!-- en: Pick for me -->
+    <string name="wn_pick_title">Für mich auswählen</string>
 
-    <!-- en: Spotlight now keeps rotating while you focus a Cinema Dock app or the top bar, not just More info. -->
-    <string name="wn_spotlight">Spotlight läuft jetzt weiter, auch auf einer App im Cinema Dock oder in der oberen Leiste, nicht nur bei „Mehr Infos“.</string>
+    <!-- en: Can’t choose? The new button at the top opens a title from your own lists. -->
+    <string name="wn_pick">Keine Idee? Die neue Taste oben öffnet einen Titel aus deinen eigenen Listen.</string>
 
-    <!-- en: Your music in Ambient -->
-    <string name="wn_music_title">Deine Musik in Ambient</string>
+    <!-- en: Your look, everywhere -->
+    <string name="wn_looks_title">Dein Stil, überall</string>
 
-    <!-- en: Play, pause and skip on the remote now go on to Android, and Home’s Ambient stays on screen. -->
-    <string name="wn_music">Wiedergabe, Pause und Weiter der Fernbedienung gehen jetzt an Android, und Ambient auf dem Startbildschirm bleibt.</string>
-
-    <!-- en: Song at the top -->
-    <string name="wn_song_title">Musiktitel oben</string>
-
-    <!-- en: Turn on Song at the top in Settings to see what’s playing on Home and in Ambient. -->
-    <string name="wn_song">Schalte „Musiktitel oben“ in den Einstellungen ein, um auf dem Startbildschirm und in Ambient zu sehen, was läuft.</string>
+    <!-- en: Themes, finishes and the atmosphere now colour the whole page. Snow lies on your apps when it snows. -->
+    <string name="wn_looks">Themen, Oberflächen und Atmosphäre färben jetzt die ganze Seite. Bei Schnee liegt Schnee auf deinen Apps.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK zum Öffnen</string>

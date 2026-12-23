@@ -1,6 +1,6 @@
 # Clean your TV by SuppA
 
-A calm, open-source home screen for Android TV and Google TV. Your own pictures fill the screen, the time stands *inside* the picture, behind whoever is in it, and there is one row of apps. No ads, no tracking, no account.
+A calm, open-source home screen for Android TV and Google TV. Your own pictures fill the screen, the time stands *inside* the picture, behind whoever is in it, and your apps are wide panels in their own colours. No ads, no tracking, no account.
 
 **[Download SuppA.apk](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest)** · [Install](#install) · [Your own pictures](#pictures) · [Features](docs/features.md) · [Privacy](docs/help-and-privacy.md#privacy) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,9 @@ SuppA is built on [Vesper Home](https://github.com/KC900/vesper-home) 1.9.0 and 
 
 ## What makes it SuppA
 - **Depth**: the time is drawn between the picture and a cut-out of the person or object in front of it. A picture without a cut-out shows the time in front.
-- **One row**: at rest there is only the picture, the time and your apps. The app you are on becomes a white pill with its name. Up shows the buttons, Down shows the shelves.
+- **Apps first**: every app is a panel in the colours of its own icon, and the one you are on opens wide with its name.
+- **One page**: the time with the weather and the date, your apps, and the shows you haven't finished. Up goes to the buttons, Down to the shows and then the shelves.
+- **Pick for me**: one button opens a title from your own Watchlist and For you.
 - **Pictures**: turn each one on or off, set how often they change, shuffle, add from a phone. Pictures that are too dark are marked.
 - **Volume on a BRAVIA**: the Home button service only asks for the remote's keys while a button has a job, so holding Volume isn't slowed down.
 - **12-hour clock** by default, and a small shield while a VPN is on.
@@ -144,6 +146,7 @@ Profiles keep separate Watchlists, For you picks, Continue watching rows, Live T
 <details>
 <summary><b>Layouts, themes & wallpapers</b></summary>
 
+- **Wide app page or a row of icons:** Turn off **Settings → Home & ambient → Wide app page** for one row of small icons, with the Spotlight above it when you have no pictures of your own.
 - **Cinema Dock or Classic:** Turn off **Settings → Home & ambient → Cinema Dock layout** to use Classic (all rows visible at once). On Cinema Dock, pressing **Down** shows one shelf at a time; turn off **One shelf at a time** if you'd rather open all shelves together. You can also put apps first, show titles/years on posters, or adjust screen margins if your TV crops the edges.
 - **Themes & motion:** Pick from 8 glass themes in **Settings → Look & feel**, and optionally turn on **Colours from artwork** to tint the UI to the current backdrop. **Reduced motion** disables the drifting backdrop, card zoom, and gliding focus ring.
 - **Finish:** Under **Settings → Look & feel → Finish**, choose between **Frost** (dark glass), **Crystal** (clear glass; bends the backdrop along the edges on Android 10+) and **Basalt** (matte dark stone).
