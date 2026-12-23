@@ -131,6 +131,6 @@ Vesper Home started as a fork of [Horizon Home Kit](https://github.com/jyotiprak
 - **Weather & location:** [Open-Meteo](https://open-meteo.com), [ipapi.co](https://ipapi.co), [GeoJS](https://www.geojs.io), and [ipwho.is](https://ipwho.is).
 - **Players:** [Nuvio](https://nuvio.tv), Nuvio Arc, and [VesperTV](https://github.com/NoXqc/VesperTV).
 - **Live TV channels & EPG:** [iptv-org](https://github.com/iptv-org), [Free-TV/IPTV](https://github.com/Free-TV/IPTV), [AdeelWajid/iptv_validated_list](https://github.com/AdeelWajid/iptv_validated_list), [i.mjh.nz](https://github.com/matthuisman/i.mjh.nz), [epg.pw](https://epg.pw), and epgshare01.
-- **Font:** Manrope (SIL Open Font License 1.1).
+- **Font:** Archivo (SIL Open Font License 1.1).
 
-Licensed under **GPL-3.0** ([`LICENSE`](../LICENSE)). Third-party notices for Horizon Home Kit (MIT), Veil, and Manrope are in [`NOTICE`](../NOTICE), with the font licence in [`OFL-Manrope.txt`](../launcher/assets/licenses/OFL-Manrope.txt) (all three are bundled inside the app as well). Not affiliated with NVIDIA, Google, XGIMI, TMDB, Nuvio, VesperTV, or any streaming service. SuppA hosts no video: films and shows open in your player app, and Live TV plays from the guide or your own sources.
+Licensed under **GPL-3.0** ([`LICENSE`](../LICENSE)). Third-party notices for Horizon Home Kit (MIT), Veil, and Archivo are in [`NOTICE`](../NOTICE), with the font licence in [`OFL-Archivo.txt`](../launcher/assets/licenses/OFL-Archivo.txt) (all three are bundled inside the app as well). Not affiliated with NVIDIA, Google, XGIMI, TMDB, Nuvio, VesperTV, or any streaming service. SuppA hosts no video: films and shows open in your player app, and Live TV plays from the guide or your own sources.

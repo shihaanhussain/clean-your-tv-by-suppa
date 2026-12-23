@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * Design tokens and building blocks based on Veil (github.com/trbrnt/Veil, Copyright trbrnt, GPL-3.0), by way of
  * Horizon Home Kit: calm dark base,
- * artwork-led accent, Manrope type, glass pills that turn solid white when focused.
+ * artwork-led accent, Archivo type, glass pills that turn solid white when focused.
  * Sizes are in Veil's dp: the UI is drawn for 1920x1080 at 2 px per dp.
  */
 final class V {
@@ -189,7 +189,7 @@ final class V {
     static int dp(float v) { return Math.round(v * scale); }
     static float dpf(float v) { return v * scale; }
 
-    // ------------------------------------------------------------------ Manrope
+    // ------------------------------------------------------------------ Archivo
 
     private static final Map<Integer, Typeface> fonts = new HashMap<>();
 
@@ -197,7 +197,7 @@ final class V {
         Typeface t = fonts.get(weight);
         if (t != null) return t;
         try {
-            t = new Typeface.Builder(c.getAssets(), "manrope.ttf")
+            t = new Typeface.Builder(c.getAssets(), "archivo.ttf")
                     .setFontVariationSettings("'wght' " + weight)
                     .setWeight(weight)
                     .build();

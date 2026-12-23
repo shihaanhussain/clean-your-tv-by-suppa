@@ -32,6 +32,7 @@ public final class RefreshRegression {
         wideTime();
         showStrip();
         wideSetup();
+        lettering();
         wideLooks();
         pickForMe();
         equal(2, HomeActivity.preservedIndex(Arrays.asList("b", "c", "a"), "a", 0), "reordered CW keeps program");
@@ -13921,6 +13922,20 @@ public final class RefreshRegression {
             truth(cut(home, from, "\n    }\n").contains("syncWideLine();"), "kept up to date: " + from);
         truth(cut(home, "private void updateAtmosphere() {", "\n    }\n").contains("wideRow.snow(AtmosphereView.hasSnowRim(eff))"), "snow lies on the panels");
         truth(panel.contains("Finish.CRYSTAL") && panel.contains("Finish.BASALT"), "every finish has its own panels");
+    }
+
+    /** 2.0.0: SuppA's own lettering, with its licence in the app. */
+    private static void lettering() throws Exception {
+        truth(readSource("V.java").contains("\"archivo.ttf\""), "Archivo everywhere");
+        truth(new java.io.File("launcher/assets/archivo.ttf").length() > 100000, "the typeface is in the app");
+        truth(!new java.io.File("launcher/assets/manrope.ttf").exists() && !new java.io.File("launcher/assets/licenses/OFL-Manrope.txt").exists(), "the old one isn't");
+        java.nio.charset.Charset utf8 = java.nio.charset.StandardCharsets.UTF_8;
+        String licence = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("launcher/assets/licenses/OFL-Archivo.txt")), utf8);
+        truth(licence.contains("Archivo Project Authors") && licence.contains("SIL OPEN FONT LICENSE Version 1.1"), "with its whole licence");
+        for (String f : new String[] {"NOTICE", "launcher/build.sh", "docs/help-and-privacy.md"}) {
+            String text = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(f)), utf8);
+            truth(text.contains("OFL-Archivo.txt") && !text.contains("Manrope"), f + " names it");
+        }
     }
 
     private static void pickForMe() throws Exception {

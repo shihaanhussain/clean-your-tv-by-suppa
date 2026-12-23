@@ -51,11 +51,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-* The Manrope font (launcher/assets/manrope.ttf), Copyright 2019 The
-  Manrope Project Authors, is licensed under the SIL Open Font License 1.1.
-  Its licence is in launcher/assets/licenses/OFL-Manrope.txt.
+* The Archivo font (launcher/assets/archivo.ttf), Copyright 2020 The
+  Archivo Project Authors, is licensed under the SIL Open Font License 1.1.
+  Its licence is in launcher/assets/licenses/OFL-Archivo.txt.
 
-The app carries these texts too: LICENSE, NOTICE and OFL-Manrope.txt are
+The app carries these texts too: LICENSE, NOTICE and OFL-Archivo.txt are
 in its assets/licenses folder.
 
 SuppA renamed the files, packages and scripts it took from Vesper Home on 23 December 2026.

@@ -70,9 +70,9 @@ python3 - build/SuppA.apk <<'PY'
 import sys, zipfile
 apk = zipfile.ZipFile(sys.argv[1])
 for entry, source in (("assets/licenses/LICENSE", "../LICENSE"), ("assets/licenses/NOTICE", "../NOTICE"),
-                      ("assets/licenses/OFL-Manrope.txt", "assets/licenses/OFL-Manrope.txt")):
+                      ("assets/licenses/OFL-Archivo.txt", "assets/licenses/OFL-Archivo.txt")):
     if entry not in apk.namelist() or apk.read(entry) != open(source, "rb").read():
         sys.exit("The app's " + entry + " is missing or differs from " + source)
-print("Licences in the app: LICENSE, NOTICE, OFL-Manrope.txt")
+print("Licences in the app: LICENSE, NOTICE, OFL-Archivo.txt")
 PY
 ls -la build/SuppA.apk

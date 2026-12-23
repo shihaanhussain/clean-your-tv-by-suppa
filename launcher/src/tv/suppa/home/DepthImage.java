@@ -53,7 +53,7 @@ final class DepthImage extends ImageView {
     }
 
     /** What the time covers on the wide page, on a 1920 x 1080 picture ("12:58" in Archivo, a little generous). */
-    static final int WIDE_L = 80, WIDE_T = 88, WIDE_R = 720, WIDE_B = 294;
+    static final int WIDE_L = 80, WIDE_T = 88, WIDE_R = 756, WIDE_B = 294;
 
     /** More than 18 percent of that is behind the cut-out: the time wouldn't read there. {@code px}: the cut-out, w x h. */
     static boolean hides(int[] px, int w, int h) {
