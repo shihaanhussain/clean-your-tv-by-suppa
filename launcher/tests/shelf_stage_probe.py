@@ -146,7 +146,7 @@ public class HomeActivity {
         final View v; Runnable end, waiting; float to = -1, y = Float.NaN; Anim(View v) { this.v = v; }
         void cancel() { ends.remove(waiting); waiting = null; end = null; to = -1; y = Float.NaN; }
         Anim alpha(float a) { to = a; return this; } Anim translationY(float t) { y = t; return this; }
-        Anim setDuration(int ms) { return this; } Anim setInterpolator(Object o) { return this; }
+        Anim setDuration(int ms) { return this; } Anim withLayer() { return this; } Anim setInterpolator(Object o) { return this; }
         Anim withEndAction(Runnable r) { end = r; return this; }
         void start() {
             ends.remove(waiting);

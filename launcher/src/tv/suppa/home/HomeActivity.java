@@ -3650,13 +3650,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockArea.animate().cancel();
             shelvesBox.animate().cancel();
             if (animate) {
-                dockArea.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withEndAction(() -> {
+                dockArea.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withLayer().withEndAction(() -> {
                     if (shelvesOpen) dockArea.setVisibility(View.GONE);
                 }).start();
                 shelvesBox.setVisibility(View.VISIBLE);
                 shelvesBox.setAlpha(0f);
                 shelvesBox.setTranslationY(V.dpf(24) * rise);
-                shelvesBox.animate().alpha(1f).translationY(0f).setDuration(260)
+                shelvesBox.animate().alpha(1f).translationY(0f).setDuration(260).withLayer()
                         .setInterpolator(new DecelerateInterpolator(1.5f)).start();
             } else {
                 dockArea.setAlpha(0f);
@@ -7102,9 +7102,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (hero == null || topLeft == null || topRight == null || wall == null || isDestroyed()) return;
         final boolean on = inPicture(), rest = on && !shelvesOpen, clock = rest && wall.clockUp() && !livePlaying;
         final int ms = animate && !reducedMotion ? 260 : 0;
+        final int dim = U.lowRam(this) || U.midRam(this) ? 0 : ms; // every step of these fades paints the whole picture again
         hero.setVisibility(rest ? View.INVISIBLE : View.VISIBLE);
         for (View b : topExtras) b.animate().alpha(rest && !topFocused ? 0f : 1f).setDuration(ms).start();
-        if (wideShade != null) wideShade.animate().alpha(rest && !ambient ? 1f : 0f).setDuration(ms).start();
+        if (wideShade != null) wideShade.animate().alpha(rest && !ambient ? 1f : 0f).setDuration(dim).start();
         topRight.animate().alpha(quiet() && rest && !topFocused ? 0f : 1f).setDuration(ms).start();
         if (wideLine != null) wideLine.animate().alpha((clock && !topFocused) || (rest && movingPkg != null) ? 1f : 0f).setDuration(ms).start();
         if (topLabel != null) {
@@ -7118,15 +7119,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         topLeft.animate().alpha(clock && !topFocused ? 0f : 1f).setDuration(ms).start();
         // Up shows the small clock with the weather: never two clocks at once
-        if (!ambient) wall.setClockLevel(on && (shelvesOpen || topFocused) ? 0f : 1f, ms);
+        if (!ambient) wall.setClockLevel(on && (shelvesOpen || topFocused) ? 0f : 1f, dim);
         if (vpnBadge != null) vpnBadge.setVisibility(vpnOn && !shelvesOpen ? View.VISIBLE : View.GONE);
         if (dockCaption != null) dockCaption.setVisibility(on ? View.GONE : View.VISIBLE);
         if (ambient) return;
         if (!on && !wasInPicture) return;
         wasInPicture = on;
-        if (shade != null) { shade.animate().cancel(); shade.animate().alpha(rest ? 0f : shadeLevel).setDuration(ms).start(); }
-        if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(rest ? 0f : heroScrimAlpha()).setDuration(ms).start(); }
-        if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(rest ? (topFocused ? 0.7f : 0f) : tone.top).setDuration(ms).start(); }
+        if (shade != null) { shade.animate().cancel(); shade.animate().alpha(rest ? 0f : shadeLevel).setDuration(dim).start(); }
+        if (heroScrim != null) { heroScrim.animate().cancel(); heroScrim.animate().alpha(rest ? 0f : heroScrimAlpha()).setDuration(dim).start(); }
+        if (topScrim != null) { topScrim.animate().cancel(); topScrim.animate().alpha(rest ? (topFocused ? 0.7f : 0f) : tone.top).setDuration(dim).start(); }
     }
 
     /** Reads where the time goes on Ambient's next picture, then runs {@code then}, unless a newer turn began. */

@@ -9,8 +9,8 @@ import android.widget.FrameLayout;
  * it's painted once and shown again as it is, so a TV with a modest graphics chip only has the apps to draw.
  */
 final class Backdrop extends FrameLayout {
-    /** How long after the last button it's painted afresh again: the longest move, and a little. */
-    static final int HOLD_MS = 420;
+    /** How long after the last button it's painted afresh again: the longest move, the shelves opening, and a little. */
+    static final int HOLD_MS = 900;
     private boolean held;
     private final Runnable letGo = () -> hold(false);
 

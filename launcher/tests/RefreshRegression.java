@@ -13866,7 +13866,10 @@ public final class RefreshRegression {
         // smooth on a modest graphics chip: the backdrop is painted once while you move (Epson HB79: 43 frames a second before, 60 after)
         {
             String back = readSource("Backdrop.java"), h = readSource("HomeActivity.java"), wallSrc = readSource("HeroWall.java");
-            truth(back.contains("static final int HOLD_MS = 420;") && 420 > WideRowView.MOVE_MS, "it's held for longer than a move takes");
+            truth(back.contains("static final int HOLD_MS = 900;") && 900 > WideRowView.MOVE_MS + 480, "it's held for longer than a move takes, the shelves' and the film's name with them");
+            truth(count(cut(h, "private void syncSuppa(boolean animate) {", "\n    }\n"), ".setDuration(dim)") == 4 && h.contains("final int dim = U.lowRam(this) || U.midRam(this) ? 0 : ms;"), "on a small TV the shades land at once");
+            truth(h.contains("wall.setClockLevel(on && (shelvesOpen || topFocused) ? 0f : 1f, dim);"), "and so does the time inside the picture");
+            truth(cut(h, "private void setShelvesOpen(boolean open, boolean animate) {", "\n    }\n").contains(".setDuration(260).withLayer()"), "the shelves fade as one picture");
             truth(ordered(back, "removeCallbacks(letGo);", "hold(true);", "postDelayed(letGo, HOLD_MS);"), "every press holds it again");
             truth(back.contains("on ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE") && back.contains("onDetachedFromWindow"), "and its memory goes afterwards");
             truth(h.contains("        if (backdrop != null && e.getAction() == KeyEvent.ACTION_DOWN) backdrop.stir();\n        okHeld = okHeldAfter("), "any button starts it, but the welcome's own");
