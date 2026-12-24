@@ -8615,6 +8615,16 @@ public final class RefreshRegression {
         truth(cut(src, "private void prefetchTrendLogo(int idx) {", "\n    }\n").contains("if (it.tmdbPath() == null || trendLogos.containsKey(key)) return;"), "the next title's logo isn't asked for either");
         equal("movie/5", bare.tmdbPath(), "a title with its own id, as before");
         String swap = cut(src, "private void handleProfileChange(boolean toastIfSwitched) {", "build(true);");
+        // seen on the projector: Home on a film's page or in Search closed it, then the closing gave the highlight back to where it was opened
+        truth(cut(src, "@Override protected void onNewIntent(Intent intent) {", "\n    }\n").contains("homeAt = inputVersion;"), "Home notes when it was pressed");
+        String closed = cut(src, "detailsSheet = new DetailsSheet(this, root, true, () -> {", "glassMenu = new GlassMenu(");
+        equal(2, closed.split("if \\(homeAt == inputVersion\\) \\{ focusDefault\\(\\); return; \\}", -1).length - 1, "closed by Home, a page and Search both leave the highlight to the first app");
+        // seen on the projector: "BORN NULL" (TMDB sends null for what it doesn't know, and optString reads that as the word)
+        for (String f : new String[] {"Streaming.java", "ForYou.java"}) for (String key : new String[] {"birthday", "place_of_birth", "biography", "overview", "character", "job", "air_date"})
+            truth(!code(readSource(f)).contains("optString(\"" + key + "\""), f + ": " + key + " can be null, so it's read with Streaming.said");
+        for (String f : new String[] {"Streaming.java", "ForYou.java"})
+            truth(!java.util.regex.Pattern.compile("optString\\([^;,]*(release|first_air)_date").matcher(code(readSource(f))).find(), f + ": a date can be null too");
+        truth(code(readSource("Streaming.java")).contains("return o.isNull(key) ? \"\" : o.optString(key, \"\");"), "unknown reads as nothing");
         // seen on the projector: another profile picked in Settings, then Home: the page was made again and the gear kept the highlight
         truth(ordered(cut(src, "@Override protected void onNewIntent(Intent intent) {", "\n    }\n"), "homeAsked = true;", "focusDefault();"), "Home remembers it was pressed");
         truth(ordered(cut(src, "@Override protected void onResume() {", "\n    }\n"), "handleProfileChange(false);", "if (homeAsked) focusDefault();", "homeAsked = false;"),

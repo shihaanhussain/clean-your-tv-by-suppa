@@ -824,10 +824,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Home was pressed and this page isn't in front yet: see onResume. */
     private boolean homeAsked;
+    /** inputVersion as Home was last pressed: a page or Search it closes ends a moment later, and leaves the first app the highlight. */
+    private int homeAt = -1;
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         homeAsked = true;
+        homeAt = inputVersion;
         boolean wakeAsk = intent != null && intent.getBooleanExtra(EXTRA_WAKE_PICKER, false);
         // Home pressed on the welcome lifts it (the remote's Home never reaches its window). Not the helper's wake
         // intent: that's the same TV start, and the welcome asks who's watching when it lifts.
@@ -1500,6 +1503,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             View target = detailsReturnTarget();
             lastDetailsFocus = null;
             lastDetailsRow = null;
+            if (homeAt == inputVersion) { focusDefault(); return; }
             if (target != null) target.post(target::requestFocus);
         });
         if (searchSheet != null) searchSheet.destroyVoice(); // the one replaced lets go of its speech recognizer
@@ -1516,6 +1520,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             @Override public void onDismiss() {
                 updateAtmospherePause();
+                if (homeAt == inputVersion) { focusDefault(); return; }
                 View target = searchBtn != null ? searchBtn : spotBtn;
                 if (target != null) target.post(target::requestFocus);
             }

@@ -535,14 +535,14 @@ final class ForYou {
                 cand = new Cand(type, id);
                 cand.title = title;
                 cand.origTitle = o.optString("movie".equals(type) ? "original_title" : "original_name", null);
-                cand.overview = o.optString("overview", null);
+                cand.overview = Streaming.said(o, "overview");
                 String bd = o.optString("backdrop_path", null), ps = o.optString("poster_path", null);
                 if (bd != null && !"null".equals(bd)) {
                     cand.poster = "https://image.tmdb.org/t/p/original" + bd;
                     cand.thumb = "https://image.tmdb.org/t/p/w780" + bd;
                 }
                 if (ps != null && !"null".equals(ps)) cand.posterTall = "https://image.tmdb.org/t/p/w342" + ps;
-                String dt = o.optString("movie".equals(type) ? "release_date" : "first_air_date", "");
+                String dt = Streaming.said(o, "movie".equals(type) ? "release_date" : "first_air_date");
                 cand.date = dt;
                 if (dt.length() >= 4) cand.year = dt.substring(0, 4);
                 cand.vote = o.optDouble("vote_average", 0);

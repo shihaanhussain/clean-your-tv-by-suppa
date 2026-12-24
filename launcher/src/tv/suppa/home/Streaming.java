@@ -579,11 +579,11 @@ final class Streaming {
             it.title = o.optString("movie".equals(type) ? "title" : "name", o.optString("title", o.optString("name")));
             it.origTitle = o.optString("movie".equals(type) ? "original_title" : "original_name", null);
             if (TextUtils.isEmpty(it.title) || it.tmdbId == 0) continue;
-            it.desc = o.optString("overview", null);
+            it.desc = said(o, "overview");
             String bd = o.optString("backdrop_path", null), ps = o.optString("poster_path", null);
             if (bd != null && !"null".equals(bd)) { it.poster = "https://image.tmdb.org/t/p/original" + bd; it.thumb = "https://image.tmdb.org/t/p/w780" + bd; }
             if (ps != null && !"null".equals(ps)) it.posterTall = "https://image.tmdb.org/t/p/w342" + ps;
-            String date = o.optString("movie".equals(type) ? "release_date" : "first_air_date", "");
+            String date = said(o, "movie".equals(type) ? "release_date" : "first_air_date");
             if (date.length() >= 4) it.year = date.substring(0, 4);
             double v = o.optDouble("vote_average", 0);
             if (v > 0 && o.optInt("vote_count", 0) >= 25) {
@@ -1306,6 +1306,11 @@ final class Streaming {
         final List<Nuvio.Item> credits = new ArrayList<>();
     }
 
+    /** A text TMDB sends, or "" when it sends null for what it doesn't know: optString reads that as the word "null". */
+    static String said(JSONObject o, String key) {
+        return o.isNull(key) ? "" : o.optString(key, "");
+    }
+
     private static String pickYoutubeTrailer(JSONObject vids) {
         if (vids == null) return null;
         JSONArray vr = vids.optJSONArray("results");
@@ -1457,7 +1462,7 @@ final class Streaming {
         for (int i = 0; i < parts.length(); i++) {
             JSONObject p = parts.optJSONObject(i);
             ids[i] = p == null ? 0 : p.optLong("id", 0);
-            dates[i] = p == null ? "" : p.optString("release_date", "");
+            dates[i] = p == null ? "" : said(p, "release_date");
         }
         Collection col = new Collection();
         String n = o.optString("name", "");
@@ -1502,17 +1507,17 @@ final class Streaming {
                 JSONObject y = dates.optJSONObject(j);
                 if (y == null) continue;
                 ratings.add(new String[] {cc, y.optString("certification", ""), String.valueOf(y.optInt("type", 0))});
-                releases.add(new String[] {cc, String.valueOf(y.optInt("type", 0)), y.optString("release_date", "")});
+                releases.add(new String[] {cc, String.valueOf(y.optInt("type", 0)), said(y, "release_date")});
             }
         }
         d.ageRating = Ratings.shown(Ratings.pick(ratings, contentRegion(c)));
         java.time.LocalDate today = java.time.LocalDate.now();
         if (series) {
             JSONObject next = o.optJSONObject("next_episode_to_air"), last = o.optJSONObject("last_episode_to_air");
-            d.dateNote = Dates.series(o.optString("status", ""), o.optString("first_air_date", ""),
-                    next == null ? null : next.optString("air_date", ""), next == null ? 0 : next.optInt("season_number", 0),
+            d.dateNote = Dates.series(o.optString("status", ""), said(o, "first_air_date"),
+                    next == null ? null : said(next, "air_date"), next == null ? 0 : next.optInt("season_number", 0),
                     next == null ? 0 : next.optInt("episode_number", 0),
-                    last == null ? null : last.optString("air_date", ""), last == null ? 0 : last.optInt("season_number", 0),
+                    last == null ? null : said(last, "air_date"), last == null ? 0 : last.optInt("season_number", 0),
                     last == null ? 0 : last.optInt("episode_number", 0), today);
         } else {
             d.dateNote = Dates.film(releases, contentRegion(c), today);
@@ -1522,13 +1527,13 @@ final class Streaming {
                 d.collectionName = coll.optString("name", "");
             }
         }
-        d.overview = o.optString("overview", "");
+        d.overview = said(o, "overview");
         JSONObject ext = o.optJSONObject("external_ids");
         String extImdb = ext == null ? "" : ext.optString("imdb_id", "");
         if (extImdb.startsWith("tt")) d.imdbId = extImdb;
         else if (o.optString("imdb_id", "").startsWith("tt")) d.imdbId = o.optString("imdb_id", "");
         if (d.imdbId != null && !it.guess()) it.imdbId = d.imdbId; // a namesake's never replaces the title's own
-        String date = o.optString(series ? "first_air_date" : "release_date", "");
+        String date = said(o, series ? "first_air_date" : "release_date");
         d.year = date.length() >= 4 ? date.substring(0, 4) : it.year;
         double v = o.optDouble("vote_average", it.vote);
         d.voteCount = o.optInt("vote_count", 0);
@@ -1569,7 +1574,7 @@ final class Streaming {
                 if (crew != null) {
                     for (int i = 0; i < crew.length(); i++) {
                         JSONObject m = crew.optJSONObject(i);
-                        if (m != null && "Director".equals(m.optString("job"))) {
+                        if (m != null && "Director".equals(said(m, "job"))) {
                             d.credit = m.optString("name", "");
                             d.creditId = m.optLong("id", 0);
                             break;
@@ -1585,7 +1590,7 @@ final class Streaming {
                     String nm = m.optString("name", "");
                     if (TextUtils.isEmpty(nm)) continue;
                     long pid = m.optLong("id", 0);
-                    String ch = m.optString("character", "");
+                    String ch = said(m, "character");
                     String pp = m.optString("profile_path", "");
                     String photo = !TextUtils.isEmpty(pp) && !"null".equals(pp) ? "https://image.tmdb.org/t/p/w185" + pp : null;
                     d.cast.add(new CastMember(pid, nm, ch, photo));
@@ -1598,7 +1603,7 @@ final class Streaming {
             JSONObject en = cachedObj(c, "https://api.themoviedb.org/3/" + (series ? "tv" : "movie") + "/" + it.tmdbId
                     + "?api_key=" + k + "&language=en-US&append_to_response=videos");
             if (en != null) {
-                if (TextUtils.isEmpty(d.overview)) d.overview = en.optString("overview", "");
+                if (TextUtils.isEmpty(d.overview)) d.overview = said(en, "overview");
                 if (TextUtils.isEmpty(d.trailerKey)) d.trailerKey = pickYoutubeTrailer(en.optJSONObject("videos"));
             }
         }
@@ -1627,18 +1632,18 @@ final class Streaming {
         p.id = personId;
         p.name = o.optString("name", "");
         p.department = o.optString("known_for_department", "");
-        p.biography = o.optString("biography", "");
+        p.biography = said(o, "biography");
         if (!LocaleCfg.isEnglish(lang) && TextUtils.isEmpty(p.biography)) {
             JSONObject en = cachedObj(c, "https://api.themoviedb.org/3/person/" + personId + "?api_key=" + k + "&language=en-US");
-            if (en != null) p.biography = en.optString("biography", "");
+            if (en != null) p.biography = said(en, "biography");
         }
         String pp = o.optString("profile_path", "");
         if (!TextUtils.isEmpty(pp) && !"null".equals(pp)) p.photoUrl = "https://image.tmdb.org/t/p/w185" + pp;
 
         List<String> born = new ArrayList<>();
-        String bd = o.optString("birthday", "");
+        String bd = said(o, "birthday");
         if (bd.length() >= 4) born.add(Tr.s(R.string.st_born, bd.substring(0, 4)));
-        String pob = o.optString("place_of_birth", "");
+        String pob = said(o, "place_of_birth");
         if (!TextUtils.isEmpty(pob) && !"null".equals(pob)) born.add(pob);
         p.bornLine = TextUtils.join(" \u00b7 ", born);
 
@@ -1655,7 +1660,7 @@ final class Streaming {
                 for (int i = 0; i < crew.length(); i++) {
                     JSONObject co = crew.optJSONObject(i);
                     if (co == null) continue;
-                    String job = co.optString("job", "");
+                    String job = said(co, "job");
                     String mt = co.optString("media_type", "");
                     long tid = co.optLong("id", 0);
                     if (("Director".equals(job) || "Creator".equals(job)) && tid > 0) {
@@ -1708,21 +1713,21 @@ final class Streaming {
                 it.directed = directedKeys.contains(key);
                 it.title = co.optString("movie".equals(mt) ? "title" : "name", "");
                 if (TextUtils.isEmpty(it.title)) continue;
-                it.desc = co.optString("overview", null);
+                it.desc = said(co, "overview");
                 if (!TextUtils.isEmpty(bdp) && !"null".equals(bdp)) {
                     it.poster = "https://image.tmdb.org/t/p/original" + bdp;
                     it.thumb = "https://image.tmdb.org/t/p/w780" + bdp;
                 }
                 if (!TextUtils.isEmpty(ps) && !"null".equals(ps)) it.posterTall = "https://image.tmdb.org/t/p/w342" + ps;
-                String dt = co.optString("movie".equals(mt) ? "release_date" : "first_air_date", "");
+                String dt = said(co, "movie".equals(mt) ? "release_date" : "first_air_date");
                 if (dt.length() >= 4) it.year = dt.substring(0, 4);
                 double vv = co.optDouble("vote_average", 0);
                 if (vv > 0 && co.optInt("vote_count", 0) >= 20) {
                     it.vote = (float) vv;
                     it.rating = "\u2605 " + String.format(java.util.Locale.ROOT, "%.1f", vv);
                 }
-                String ch = co.optString("character", "");
-                if (TextUtils.isEmpty(ch)) ch = co.optString("job", "");
+                String ch = said(co, "character");
+                if (TextUtils.isEmpty(ch)) ch = said(co, "job");
                 it.channel = ch;
                 p.credits.add(it);
             }
@@ -1786,13 +1791,13 @@ final class Streaming {
                 it.imdbId = "tmdb:" + tid;
                 it.title = title;
                 it.origTitle = o.optString("movie".equals(mt) ? "original_title" : "original_name", null);
-                it.desc = o.optString("overview", null);
+                it.desc = said(o, "overview");
                 if (!TextUtils.isEmpty(bd) && !"null".equals(bd)) {
                     it.poster = "https://image.tmdb.org/t/p/original" + bd;
                     it.thumb = "https://image.tmdb.org/t/p/w780" + bd;
                 }
                 if (!TextUtils.isEmpty(ps) && !"null".equals(ps)) it.posterTall = "https://image.tmdb.org/t/p/w342" + ps;
-                String dt = o.optString("movie".equals(mt) ? "release_date" : "first_air_date", "");
+                String dt = said(o, "movie".equals(mt) ? "release_date" : "first_air_date");
                 if (dt.length() >= 4) it.year = dt.substring(0, 4);
                 double vv = o.optDouble("vote_average", 0);
                 if (vv > 0 && o.optInt("vote_count", 0) >= 15) {
