@@ -4851,7 +4851,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         c.add(Calendar.MILLISECOND, (int) left);
         String doneAt = prefs.getBoolean(U.P_CLOCK_24H, false)
                 ? DateFormat.format("HH:mm", c.getTime()).toString()
-                : DateFormat.format("h:mm a", c.getTime()).toString();
+                : AmPm.half(DateFormat.format("h:mm a", c.getTime()).toString());
         return it.leftLine() + " \u00b7 " + Tr.s(R.string.hm_done_by, doneAt);
     }
 
@@ -7780,13 +7780,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Date now = new Date();
         String tm = prefs.getBoolean(U.P_CLOCK_24H, false)
                 ? DateFormat.format("HH:mm", now).toString()
-                : DateFormat.format("h:mm a", now).toString();
+                : AmPm.half(DateFormat.format("h:mm a", now).toString());
         clock.setText(tm);
         if (strip != null) strip.refresh();
         syncWideLine();
         if (wall != null) {
             boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);
-            wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString(), h24 ? "" : DateFormat.format("a", now).toString());
+            wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString(), h24 ? "" : AmPm.half(DateFormat.format("a", now).toString()));
         }
         if (ambientClock != null) {
             ambientClock.setText(tm);

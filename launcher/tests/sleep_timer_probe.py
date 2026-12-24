@@ -455,7 +455,7 @@ def run():
             f.write_text(text.replace("@@ASKS@@", str(asks_up_to())), encoding="utf-8")
         pkg = work / "src/tv/suppa/home"
         ids = set()
-        for name in ("Sleep.java", "SleepReceiver.java"):
+        for name in ("Sleep.java", "SleepReceiver.java", "AmPm.java"):
             text = (src / name).read_text(encoding="utf-8")
             ids |= set(re.findall(r"R\.string\.(\w+)", text))
             (pkg / name).write_text(text.replace("System.currentTimeMillis()", "Now.get()"), encoding="utf-8")

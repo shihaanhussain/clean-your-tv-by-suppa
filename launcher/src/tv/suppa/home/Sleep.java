@@ -110,7 +110,7 @@ final class Sleep {
     static String clock(Context c, long ms) {
         Date d = new Date(ms);
         return U.prefs(c).getBoolean(U.P_CLOCK_24H, false) ? DateFormat.format("HH:mm", d).toString()
-                : DateFormat.format("h:mm a", d).toString();
+                : AmPm.half(DateFormat.format("h:mm a", d).toString());
     }
 
     /** A timer for {@code minutes} from now, with its length and end as the label. */

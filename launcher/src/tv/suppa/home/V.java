@@ -66,6 +66,12 @@ final class V {
     /** A card or menu on the control panel: the theme's one colour, a touch lighter so it stands off it. */
     static int raised() { return U.mix(0xFF000000 | BG, 0xFFFFFFFF, 0.05f); }
 
+    /** The theme's colour at {@code a} (0 to 255), over a film's picture on its page. */
+    static int over(int a) { return a << 24 | BG & 0xFFFFFF; }
+
+    /** The same, nearly black: behind a panel, and under a row of posters. */
+    static int under(int a) { return a << 24 | U.mix(0xFF000000 | BG, 0xFF000000, 0.7f) & 0xFFFFFF; }
+
     static int accent() { return artAccent != null ? artAccent : themeAccent; }
 
     /**

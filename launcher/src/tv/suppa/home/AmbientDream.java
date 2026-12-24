@@ -362,7 +362,7 @@ public class AmbientDream extends DreamService {
     private void updateClock() {
         if (clock == null) return;
         Date now = new Date();
-        clock.setText(clock24 ? DateFormat.format("HH:mm", now).toString() : DateFormat.format("h:mm a", now).toString());
+        clock.setText(clock24 ? DateFormat.format("HH:mm", now).toString() : AmPm.half(DateFormat.format("h:mm a", now).toString()));
         date.setText(DateFormat.format(Tr.datePattern(java.util.Locale.getDefault(), "EEEE, d MMMM", "EEEEdMMMM"), now));
     }
 

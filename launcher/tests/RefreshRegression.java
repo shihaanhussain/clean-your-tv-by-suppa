@@ -13982,8 +13982,13 @@ public final class RefreshRegression {
         equal(4, DepthImage.within(4, 4), "the last one is a choice");
         String draws = cut(depth, "private void time(Canvas c, Spec s, float dx) {", "\n    }\n");
         truth(ordered(draws, "measureText(half)", "start(s, all)", "c.drawText(time,", "if (!half.isEmpty()) c.drawText(half,"), "AM or PM behind it, and the whole of it is centred");
-        truth(home.contains("h24 ? \"\" : DateFormat.format(\"a\", now).toString()"), "none on a 24-hour clock");
+        truth(home.contains("h24 ? \"\" : AmPm.half(DateFormat.format(\"a\", now).toString())"), "none on a 24-hour clock");
         truth(home.contains("(clock && !topFocused && page != AppPage.QUIET)") && home.contains("wall.setLine(line, temp)"), "the weather and the date go with the time, never twice");
+        for (String x : new String[] {"p.m.", "pm", "PM", "p. m.", "p.\u202fm."}) equal("PM", AmPm.half(x), "one way to write it: " + x);
+        equal("9:59 PM", AmPm.half("9:59 p.m."), "in a time as well (Canadian English, seen on the Sony)");
+        equal("12:05 AM", AmPm.half("12:05 a.m."), "after midnight");
+        equal("21:59", AmPm.half("21:59"), "a 24-hour clock has none");
+        equal("9:59 nachm.", AmPm.half("9:59 nachm."), "another language keeps its own");
         // logos without tiles
         String bare = code(readSource("WidePanel.java"));
         truth(ordered(cut(bare, "private void glass(", "\n    }\n"), "final boolean tiled = !bare || isFocused();", "if (tiled) {", "c.drawBitmap(m.bitmap", "if (tiled) c.drawRoundRect("), "only the one you're on has its tile");
@@ -14265,6 +14270,11 @@ public final class RefreshRegression {
             truth(contrast(on, bg) >= 4.5, t[1] + ": and so does its colour");
         }
         String set = code(readSource("SettingsActivity.java"));
+        for (String f : new String[] {"SearchSheet.java", "DetailsSheet.java", "ServiceActivity.java"}) {
+            String src = code(readSource(f));
+            truth(!src.contains("0A0D14") && !src.contains("0C1018") && !src.contains("141926") && !src.contains("06080E"), "no navy of its own left: " + f);
+            truth(f.startsWith("Service") || src.contains("new int[] {V.raised(), 0xFF000000 | V.BG}"), "the control panel's colour, theme and all: " + f);
+        }
         truth(cut(set, "private int panelColour() {", "\n    }\n").contains("return 0xFF000000 | V.BG;") && !set.contains("glassTint"), "the panel is one solid colour on every page, the theme's own");
         truth(!set.contains("\"theme\", \"ember\""), "one default theme, in one place");
         truth(!set.contains("V.cinemaAccent()") && !set.contains("V.accent()"), "the control panel keeps the theme's colour whatever picture is behind it");

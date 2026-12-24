@@ -78,7 +78,7 @@ final class SearchSheet {
         this.cb = cb;
 
         overlay = new FrameLayout(a);
-        overlay.setBackgroundColor(0xC205070C);
+        overlay.setBackgroundColor(V.under(0xC2));
         overlay.setClickable(true);
         overlay.setFocusable(false);
         overlay.setAlpha(0f);
@@ -88,7 +88,7 @@ final class SearchSheet {
         card.setClipToOutline(true);
         V.round(card, 22);
         GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xE6141926, 0xE60B0E16});
+                new int[] {V.raised(), 0xFF000000 | V.BG});
         cardBg.setCornerRadius(V.dpf(22));
         card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
 
@@ -99,7 +99,7 @@ final class SearchSheet {
 
         View veil = new View(a);
         veil.setBackground(Finish.veil(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {0x780A0D14, 0xC20A0D14, 0xE6080A10}));
+                new int[] {V.over(0x78), V.over(0xC2), V.over(0xE6)}));
         card.addView(veil, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         View rim = new View(a);
@@ -173,7 +173,7 @@ final class SearchSheet {
         input.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x24FFFFFF, 0x620C1018});
+                        new int[] {0x24FFFFFF, V.over(0x62)});
                 foc.setCornerRadius(V.dpf(18));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 inputBox.setBackground(foc);
@@ -532,7 +532,7 @@ final class SearchSheet {
             boolean has = voiceBtn.hasFocus();
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
+                        new int[] {0x26FFFFFF, V.over(0x6E)});
                 foc.setCornerRadius(V.dpf(18));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 voiceBtn.setBackground(foc);
@@ -663,7 +663,7 @@ final class SearchSheet {
                 chip.setOnFocusChangeListener((v, has) -> {
                     if (has) {
                         GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                                new int[] {0x26FFFFFF, 0x6E0C1018});
+                                new int[] {0x26FFFFFF, V.over(0x6E)});
                         foc.setCornerRadius(V.dpf(12));
                         foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                         chip.setBackground(foc);
@@ -943,7 +943,7 @@ final class SearchSheet {
                 updateVoicePill();
             } else if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
+                        new int[] {0x26FFFFFF, V.over(0x6E)});
                 foc.setCornerRadius(V.dpf(18));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 p.setBackground(foc);

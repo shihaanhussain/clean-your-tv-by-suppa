@@ -128,7 +128,7 @@ final class DetailsSheet {
         this.onDismiss = onDismiss;
 
         overlay = new FrameLayout(a);
-        overlay.setBackgroundColor(0xC205070C);
+        overlay.setBackgroundColor(V.under(0xC2));
         overlay.setClickable(true);
         overlay.setFocusable(false);
         overlay.setAlpha(0f);
@@ -140,7 +140,7 @@ final class DetailsSheet {
         card.setClipToOutline(true);
         V.round(card, 22);
         GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xE6141926, 0xE60B0E16});
+                new int[] {V.raised(), 0xFF000000 | V.BG});
         cardBg.setCornerRadius(V.dpf(22));
         card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
 
@@ -151,7 +151,7 @@ final class DetailsSheet {
 
         View veil = new View(a);
         veil.setBackground(Finish.veil(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {0x700A0D14, 0xB80A0D14, 0xE0080A10}));
+                new int[] {V.over(0x70), V.over(0xB8), V.over(0xE0)}));
         card.addView(veil, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         View rim = new View(a);
@@ -196,7 +196,7 @@ final class DetailsSheet {
         creditPill.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
+                        new int[] {0x26FFFFFF, V.over(0x6E)});
                 foc.setCornerRadius(V.dpf(11));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 creditPill.setBackground(foc);
@@ -500,7 +500,7 @@ final class DetailsSheet {
         // ------------------------------------------------------------ FULL-TEXT READER OVERLAY
         textOverlay = U.col(a);
         textOverlay.setPadding(V.dp(28), V.dp(24), V.dp(28), V.dp(22));
-        textOverlay.setBackgroundColor(0xEB0B0E16);
+        textOverlay.setBackgroundColor(V.over(0xF4));
         textOverlay.setVisibility(View.GONE);
         LinearLayout th = U.row(a);
         th.setGravity(Gravity.CENTER_VERTICAL);
@@ -1271,7 +1271,7 @@ final class DetailsSheet {
     private void styleFilterChip(TextView chip, boolean active, boolean focused) {
         if (focused) {
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[] {0x26FFFFFF, 0x6E0C1018});
+                    new int[] {0x26FFFFFF, V.over(0x6E)});
             bg.setCornerRadius(V.dpf(11));
             bg.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
             chip.setBackground(bg);
@@ -1402,7 +1402,7 @@ final class DetailsSheet {
         p.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
+                        new int[] {0x26FFFFFF, V.over(0x6E)});
                 foc.setCornerRadius(V.dpf(17));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 p.setBackground(foc);

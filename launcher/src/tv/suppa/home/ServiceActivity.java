@@ -74,7 +74,7 @@ public class ServiceActivity extends Activity {
         // Soft bottom shelf scrim so poster rows always pop cleanly over bright artwork
         View shelfScrim = new View(this);
         shelfScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[] {0xF206080E, 0xCC06080E, 0x5506080E, 0x0006080E}));
+                new int[] {V.under(0xF2), V.under(0xCC), V.under(0x55), V.under(0)}));
         root.addView(shelfScrim, U.flp(U.MATCH, V.dp(280), Gravity.BOTTOM));
 
         // Top-left: compact ultra-clear Liquid Glass service pill
