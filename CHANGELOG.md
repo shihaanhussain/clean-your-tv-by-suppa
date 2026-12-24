@@ -4,6 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.0.1](#v201) | 24 Dec 2026 | Updates from inside SuppA work |
 | [v2.0.0](#v200) | 23 Dec 2026 | A page of its own: your apps as one quiet row, just names or wide panels, the time and the weather in the picture, your unfinished shows, Pick for me, new lettering |
 | [v1.9.1](#v191) | 23 Dec 2026 | The first SuppA: the time inside your own pictures, one row of apps, a Pictures screen, 12-hour clock |
 | [v1.9.0](#v190) | 21 Dec 2026 | More artwork and music buttons in Ambient, Song at the top, Evening mode in the screensaver, a second country, HDMI button and held Volume fixes |
@@ -31,6 +32,12 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+## v2.0.1
+
+*24 December 2026.*
+
+- **Updates from inside SuppA work.** In 2.0.0 the check for new versions was still switched off, so **Settings > Backup & updates > About & updates** did nothing. If you have 2.0.0, install this one by hand; from here on SuppA tells you when there's a new version, and only installs it when you say so.
 
 ## v2.0.0
 

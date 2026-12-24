@@ -1,6 +1,6 @@
 # SuppA TV · Features & Live TV
 
-Full overview of what's in SuppA 2.0.0. Back to the [README](../README.md), or see [Help & privacy](help-and-privacy.md) and [Build & tools](build-and-tools.md).
+Full overview of what's in SuppA 2.0.1. Back to the [README](../README.md), or see [Help & privacy](help-and-privacy.md) and [Build & tools](build-and-tools.md).
 
 ## Home
 
