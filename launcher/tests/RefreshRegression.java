@@ -3330,7 +3330,7 @@ public final class RefreshRegression {
         for (int yy = y; yy < y + ph; yy++) for (int xx = x; xx < x + pw; xx++) px[yy * w + xx] = color;
     }
 
-    private static void homeAfterUpdateChecks() {
+    private static void homeAfterUpdateChecks() throws Exception {
         final long now = 1_000_000_000L;
         truth(HomeButtonService.reopenAfterUpdate(true, now - 2_000, now), "updated 2 s ago while Home was on screen: back to Home");
         truth(!HomeButtonService.reopenAfterUpdate(false, now - 2_000, now), "updated while another app was in front: leave it there");
@@ -3344,6 +3344,21 @@ public final class RefreshRegression {
         truth(!HomeButtonService.reopenAfterUpdate(false, now - 1_000, now - 2_000, now), "Install now after the update happened doesn't count");
         truth(!HomeButtonService.reopenAfterUpdate(false, now - 60_000, now - HomeButtonService.REOPEN_WINDOW_MS, now),
                 "service back only after the window: not the update, even after Install now");
+
+        // The TV itself started (2.0.0): Google's home is in front before the service listens, so nothing tells it.
+        truth(HomeButtonService.openAfterStart(44_000, 7, 6), "the TV just started: SuppA comes over Google's home");
+        truth(!HomeButtonService.openAfterStart(60_000, 7, 7), "the service restarted in the same start: the app you're in stays");
+        truth(!HomeButtonService.openAfterStart(Opening.BOOT_START_MS + 1, 7, 6), "switched on long after the start: nothing is pulled forward");
+        truth(!HomeButtonService.openAfterStart(44_000, CrashGuard.UNKNOWN_BOOT, 6), "a TV that hides its count of starts: as before");
+        String connected = cut(readSource("HomeButtonService.java"), "void onServiceConnected()", "void onDestroy()");
+        truth(ordered(connected, "openAfterStart(", "putLong(K_OPENED_BOOT", "openSuppA()"), "noted first, so once per start");
+        String picker = cut(readSource("HomeActivity.java"), "private final Runnable wakePicker", "private long startAt");
+        truth(ordered(picker, "introAt = 0;", "!screenOn()", "showIntro(at)"), "started with the screen off: the opening waits for the screen");
+
+        // Android 13 never gives READ_EXTERNAL_STORAGE: asking put its empty dialog over Home at every start.
+        truth(HomeActivity.worthAsking("android.permission.READ_EXTERNAL_STORAGE", 32), "Android 12: the files permission exists");
+        truth(!HomeActivity.worthAsking("android.permission.READ_EXTERNAL_STORAGE", 33), "Android 13 and later always say no");
+        truth(HomeActivity.worthAsking("android.permission.READ_TV_LISTINGS", 34), "Continue watching still asks");
     }
 
     private static Nuvio.Item item(String type, long id, String title) {
@@ -10980,7 +10995,7 @@ public final class RefreshRegression {
         truth(home.contains("        long now = SystemClock.elapsedRealtime(), at = wakeAt, introStart = introAt;\n"
                 + "        boolean fresh = Profiles.Wake.isFresh(at, now);\n        wakeAt = 0;\n        introAt = 0;\n"
                 + "        if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts\n"
-                + "        if (!fresh) return;\n        startAt = introStart;\n"
+                + "        if (!fresh || !screenOn()) return; // started in the dark (an update at night): the screen coming on asks\n        startAt = introStart;\n"
                 + "        if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;\n"
                 + "        if (!askWhosWatching()) openStartApp();"), "start: the welcome if due (its own start), else who's watching; each start once");
         truth(home.contains("            if (Profiles.Wake.isBootStart(now)) wakeAt = Math.max(1L, now);\n"

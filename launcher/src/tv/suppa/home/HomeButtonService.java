@@ -157,6 +157,18 @@ public class HomeButtonService extends AccessibilityService {
         return selfUpdateAtMs > 0 && asked >= 0 && asked < SELF_UPDATE_WINDOW_MS;
     }
 
+    /** The start of the TV SuppA was last opened for ({@link CrashGuard#bootId}). */
+    private static final String K_OPENED_BOOT = "opened_boot";
+
+    /**
+     * The TV itself just started (2.0.0): Android puts Google's home in front about a second before this service
+     * listens, so nothing tells it. After an update in the night, with the screen off, Google's home then stayed there
+     * until the TV was switched on (seen on the Epson, 24 Dec). Once per start: Android may start this service again.
+     */
+    static boolean openAfterStart(long elapsed, long boot, long openedBoot) {
+        return Opening.bootStart(elapsed) && boot != CrashGuard.UNKNOWN_BOOT && boot != openedBoot;
+    }
+
     /** This service while Android runs it; null while it's switched off. */
     private static volatile HomeButtonService live;
 
@@ -234,6 +246,12 @@ public class HomeButtonService extends AccessibilityService {
             if (reopenAfterUpdate(wasInFront, selfUpdateAt, updatedAt, System.currentTimeMillis())) {
                 android.util.Log.i(TAG, wasInFront ? "updated while Home was on screen: back to Home"
                         : "updated from SuppA's Install now: back to Home");
+                openSuppA();
+            }
+            long boot = CrashGuard.bootId(this);
+            if (openAfterStart(SystemClock.elapsedRealtime(), boot, st.getLong(K_OPENED_BOOT, CrashGuard.UNKNOWN_BOOT))) {
+                st.edit().putLong(K_OPENED_BOOT, boot).apply();
+                android.util.Log.i(TAG, "the TV started: SuppA over its own home");
                 openSuppA();
             }
         } catch (Throwable ignored) {

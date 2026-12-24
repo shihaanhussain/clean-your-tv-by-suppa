@@ -1346,11 +1346,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
+    /** Android 13 and later never give the files permission: asking only put an empty dialog over Home at every start. */
+    static boolean worthAsking(String permission, int sdk) {
+        return sdk < 33 || !"android.permission.READ_EXTERNAL_STORAGE".equals(permission);
+    }
+
     private void askPermissions() {
         List<String> need = new ArrayList<>();
         for (String p : new String[] {Manifest.permission.READ_EXTERNAL_STORAGE,
                 "com.android.providers.tv.permission.READ_EPG_DATA", "android.permission.READ_TV_LISTINGS"}) {
-            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);
+            if (worthAsking(p, android.os.Build.VERSION.SDK_INT) && checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);
         }
         if (!need.isEmpty()) try { requestPermissions(need.toArray(new String[0]), 7); } catch (Throwable ignored) {}
     }
@@ -2130,11 +2135,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wakeAt = 0;
         introAt = 0;
         if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts
-        if (!fresh) return;
+        if (!fresh || !screenOn()) return; // started in the dark (an update at night): the screen coming on asks
         startAt = introStart;
         if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;
         if (!askWhosWatching()) openStartApp();
     };
+
+    private boolean screenOn() {
+        android.os.PowerManager power = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        return power == null || power.isInteractive();
+    }
 
     /** When the TV turned on (elapsedRealtime), while its app hasn't opened yet; 0 = nothing to open. */
     private long startAt;
