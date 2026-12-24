@@ -144,6 +144,8 @@ final class DepthImage extends ImageView {
     static float shade(float light) { return Math.max(0.10f, Math.min(0.62f, 0.10f + (light - 0.18f) * 1.1f)); }
 
     static final int LIGHT = 0xFFFFFFFF, DARK = 0xFF0D1B28;
+    /** A match that's on: the same warm light on every picture. The theme's colour can follow a grey one, and got lost. */
+    static final int ON = 0xFFF0B160;
     /** How far the time moves while the picture drifts, in picture pixels: enough to be kind to an OLED. */
     private static final float SWAY = 10f;
     private final android.graphics.Matrix still = new android.graphics.Matrix();
@@ -267,6 +269,7 @@ final class DepthImage extends ImageView {
         }
         if (s.x2 < 0) {
             time(c, s, dx);
+            if (depth.cut == null) lines(c, s, dx);
         } else {
             // "8" on a 12-hour clock stands where the last digit of "20" does
             float pad = hours.length() == 1 ? text.measureText("00") - text.measureText(hours) : 0f;
@@ -290,23 +293,21 @@ final class DepthImage extends ImageView {
         c.scale(d.getIntrinsicWidth() / 1920f, d.getIntrinsicHeight() / 1080f);
         text.setAlpha(Math.round(255 * level * THROUGH));
         time(c, s, dx);
+        text.setAlpha(Math.round(255 * level));
+        lines(c, s, dx);
         c.restore();
     }
 
     /** Where something {@code w} wide starts. */
     static float start(Spec s, float w) { return s.mid ? s.x1 - w / 2f : s.end ? s.x1 - w : s.x1; }
 
-    /** One line: the time, AM or PM small behind it, and what belongs under it. */
+    /** One line: the time, and AM or PM small behind it. */
     private void time(Canvas c, Spec s, float dx) {
         String time = hours + ":" + minutes;
         if (s.row && s.line == 0) { // all in one line
             if (!half.isEmpty()) time += " " + half;
             if (!warm.isEmpty()) time += "   \u00b7   " + warm;
             c.drawText(time, start(s, text.measureText(time)) + dx, s.y, text);
-            words.setTypeface(plain);
-            if (depth.cut == null) words.setShadowLayer(8, 0, 1, 0x66000000);
-            else words.clearShadowLayer();
-            score(c, s, dx, 28, s.y + 50);
             return;
         }
         words.setColor(text.getColor());
@@ -319,16 +320,25 @@ final class DepthImage extends ImageView {
         final float x = start(s, all) + dx;
         c.drawText(time, x, s.y, text);
         if (!half.isEmpty()) c.drawText(half, x + digits + gap, s.y, words);
-        if (s.line <= 0) return;
-        if (!under.isEmpty()) {
+    }
+
+    /** What belongs under the time over the quiet row: the weather and the date, and today's match. Always in front. */
+    private void lines(Canvas c, Spec s, float dx) {
+        if (!s.row) return;
+        words.setColor(text.getColor());
+        words.setColorFilter(text.getColorFilter());
+        words.setTypeface(plain);
+        words.setShadowLayer(8, 0, 1, 0x66000000);
+        if (s.line > 0 && !under.isEmpty()) {
             words.setTextSize(s.line);
             words.setAlpha(Math.round(words.getAlpha() * 0.86f));
             c.drawText(under, start(s, words.measureText(under)) + dx, s.y + s.line * 1.75f, words);
         }
-        if (s.row) score(c, s, dx, s.line, s.y + s.line * 3.2f);
+        if (s.line > 0) score(c, s, dx, s.line, s.y + s.line * 3.2f);
+        else score(c, s, dx, 28, s.y + 50);
     }
 
-    /** Today's match in one line, its minute in the theme's colour. */
+    /** Today's match in one line, its minute in bronze while it's on. */
     private void score(Canvas c, Spec s, float dx, float size, float y) {
         if (score.isEmpty()) return;
         words.setTextSize(size);
@@ -339,7 +349,7 @@ final class DepthImage extends ImageView {
         final float x = start(s, names + gap + dot + words.measureText(when)) + dx;
         c.drawText(score, x, y, words);
         if (live) {
-            words.setColor(V.accent());
+            words.setColor(ON);
             words.setAlpha(alpha);
             c.drawCircle(x + names + gap + size * .17f, y - size * .35f, size * .17f, words);
         } else {

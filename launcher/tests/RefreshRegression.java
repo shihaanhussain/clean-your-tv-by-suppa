@@ -11077,6 +11077,10 @@ public final class RefreshRegression {
         equal(30 * mi, Football.nextMs(java.util.Collections.<Football.Match>emptyList(), noon), "nothing on: half an hour");
         equal("[20261226]", Football.days(Football.kickoff("2026-12-26T05:00Z"), Football.kickoff("2026-12-27T05:00Z"), noon).toString(), "the feed's days are New York's");
         equal("[20261225, 20261226]", Football.days(Football.kickoff("2026-12-26T00:00Z"), Football.kickoff("2026-12-27T00:00Z"), noon).toString(), "London's day touches two");
+        truth(cut(readSource("DepthImage.java"), "private void score(", "\n    }\n").contains("words.setColor(ON);") && !readSource("DepthImage.java").contains("V.accent()"), "a grey picture doesn't make the live minute grey");
+        String drawn = cut(readSource("DepthImage.java"), "protected void onDraw(Canvas c) {", "\n    }\n");
+        truth(ordered(drawn, "time(c, s, dx);", "if (depth.cut == null) lines(c, s, dx);", "c.drawBitmap(depth.cut", "255 * level * THROUGH", "time(c, s, dx);", "text.setAlpha(Math.round(255 * level));", "lines(c, s, dx);"),
+                "only the big digits go behind who stands in the picture: the date and the match stay in front, readable");
         equal("", Football.teamId(""), "every match");
         equal("359", Football.teamId("359|Arsenal"), "a team is kept with its name");
         equal("Arsenal", Football.teamName("359|Arsenal"), "to show without the network");
