@@ -611,9 +611,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (shownProfileRev != Profiles.revision(this) || shownRestoreGen != Backup.restoreGeneration()) {
             // Switched in Settings (or restored from the phone) while Home was away: Settings already said so.
             handleProfileChange(false);
+            if (homeAsked) focusDefault(); // the first app asked for in onNewIntent went with the page as it was
         } else {
             refreshProfileChip();
         }
+        homeAsked = false;
         resumed = true;
         inFront = true;
         U.MAIN.post(ambientPick);
@@ -820,8 +822,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this); // null for a stray copy
     }
 
+    /** Home was pressed and this page isn't in front yet: see onResume. */
+    private boolean homeAsked;
+
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        homeAsked = true;
         boolean wakeAsk = intent != null && intent.getBooleanExtra(EXTRA_WAKE_PICKER, false);
         // Home pressed on the welcome lifts it (the remote's Home never reaches its window). Not the helper's wake
         // intent: that's the same TV start, and the welcome asks who's watching when it lifts.

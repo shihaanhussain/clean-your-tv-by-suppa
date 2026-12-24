@@ -8615,6 +8615,10 @@ public final class RefreshRegression {
         truth(cut(src, "private void prefetchTrendLogo(int idx) {", "\n    }\n").contains("if (it.tmdbPath() == null || trendLogos.containsKey(key)) return;"), "the next title's logo isn't asked for either");
         equal("movie/5", bare.tmdbPath(), "a title with its own id, as before");
         String swap = cut(src, "private void handleProfileChange(boolean toastIfSwitched) {", "build(true);");
+        // seen on the projector: another profile picked in Settings, then Home: the page was made again and the gear kept the highlight
+        truth(ordered(cut(src, "@Override protected void onNewIntent(Intent intent) {", "\n    }\n"), "homeAsked = true;", "focusDefault();"), "Home remembers it was pressed");
+        truth(ordered(cut(src, "@Override protected void onResume() {", "\n    }\n"), "handleProfileChange(false);", "if (homeAsked) focusDefault();", "homeAsked = false;"),
+                "and a page made again for another profile starts on the first app too");
         truth(swap.contains("if (trendOwn) trend = new ArrayList<>();") && swap.contains("cwRead = false;") && swap.contains("spotList = null;") && swap.contains("spotOwn = false;"),
                 "a profile switch never shows the last profile's own titles");
         truth(src.contains("if (!spot.isEmpty()) spotListRead(src, spot);") && count(src, "spotListRead(src, spot);") == 2,
