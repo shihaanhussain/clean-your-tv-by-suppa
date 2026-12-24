@@ -1523,11 +1523,7 @@
     <!-- en: Add your wallpapers with your phone: they show as soon as they\'re on the TV -->
     <string name="wall_add_with_phone">Añade tus fondos de pantalla con el móvil: aparecen en cuanto llegan a la TV</string>
 
-    <!-- en: Add or remove with your phone -->
-    <string name="wall_add_remove">Añadir o quitar con el móvil</string>
 
-    <!-- en: Remove all from this TV -->
-    <string name="wall_remove_all">Quitar todos de esta TV</string>
 
     <!-- en one: Remove the wallpaper? -->
     <!-- en other: Remove all %d wallpapers? -->
@@ -1542,8 +1538,6 @@
     <!-- en: Remove all -->
     <string name="wall_remove_all_yes">Quitar todos</string>
 
-    <!-- en: Wallpapers removed -->
-    <string name="wall_removed">Se han quitado los fondos de pantalla</string>
 
     <!-- en: Any -->
     <string name="rating_any">Cualquiera</string>

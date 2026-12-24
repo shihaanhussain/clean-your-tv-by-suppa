@@ -14166,6 +14166,12 @@ public final class RefreshRegression {
         // seen on the TV
         equal(640, AppPage.SHOWS_LEFT, "beside the names there is room for a whole line: the episode, what's left, when you'd be done");
         truth(readSource("PicturesActivity.java").contains("grid.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30));"), "Pictures: the room for the ring is inside what scrolls, so the rows fade at the real edge");
+        // seen 24 Dec: Pictures was still pale blue beside the bronze control panel, and nothing led to "Remove all" any more
+        String pics = readSource("PicturesActivity.java");
+        truth(pics.contains("root.setBackgroundColor(0xFF000000 | V.BG);") && !pics.contains("0xFFBFD8EE"), "Pictures has the theme's own colour, like the control panel");
+        truth(pics.contains("t.setBackground(V.cinemaSurface(has, 13));") && !pics.contains("0x8CFFFFFF"), "and its buttons are the control panel's");
+        truth(ordered(pics, "glassMenu.confirmDanger(Tr.n(R.plurals.wall_remove_all_q, n)", "Wallpapers.removeAll(app);", "fill(0);", "add.requestFocus();"), "Pictures can remove them all, after asking, and the highlight has somewhere to go");
+        truth(!readSource("SettingsActivity.java").contains("Wallpapers.removeAll("), "and it's asked in that one place");
 
         // every app like the streaming services: the same dark tile, only the logo on it, all logos as heavy as each other
         for (String[] k : new String[][] {{"com.netflix.ninja", "netflix"}, {"com.apple.atve.androidtv.appletv", "appletv"}, {"com.apple.atve.sony.appletv", "appletv"},

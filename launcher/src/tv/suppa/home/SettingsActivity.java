@@ -1596,27 +1596,8 @@ public class SettingsActivity extends Activity {
     }
 
     private void wallpapersMenu() {
-        final int n = Wallpapers.count(this);
-        if (n > 0) { startActivity(new android.content.Intent(this, PicturesActivity.class)); return; }
-        if (n == 0) { showPhoneSetup(); return; }
-        glassMenu.show(SettingsIndex.WALLPAPERS.title(), Tr.s(R.string.count_of_max_tv, n, Wallpapers.MAX),
-                new String[] {Tr.s(R.string.wall_add_remove), Tr.s(R.string.wall_remove_all)}, 1, which -> {
-                    if (which == 0) {
-                        showPhoneSetup();
-                        return;
-                    }
-                    glassMenu.confirmDanger(Tr.n(R.plurals.wall_remove_all_q, n),
-                            Tr.s(R.string.wall_remove_text), Tr.s(R.string.wall_remove_all_yes), () -> {
-                                final android.content.Context app = getApplicationContext();
-                                U.IO.execute(() -> {
-                                    Wallpapers.removeAll(app);
-                                    U.MAIN.post(() -> {
-                                        say(Tr.s(R.string.wall_removed), Toast.LENGTH_SHORT);
-                                        if (!isFinishing() && !isDestroyed()) for (Runnable r : refreshers) r.run();
-                                    });
-                                });
-                            });
-                });
+        if (Wallpapers.count(this) > 0) startActivity(new android.content.Intent(this, PicturesActivity.class));
+        else showPhoneSetup();
     }
 
     /** A pill on Look & feel (Finish, Atmosphere): filled with the accent when it's the one in use, lit while focused. */

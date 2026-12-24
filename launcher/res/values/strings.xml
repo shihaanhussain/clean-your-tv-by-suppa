@@ -557,15 +557,12 @@
     <string name="backdrop_photos_none">Your wallpapers (none yet)</string>
     <string name="wall_help">Up to %d of your own pictures, added with Phone setup (QR). Shared by everyone on this TV</string>
     <string name="wall_add_with_phone">Add your wallpapers with your phone: they show as soon as they\'re on the TV</string>
-    <string name="wall_add_remove">Add or remove with your phone</string>
-    <string name="wall_remove_all">Remove all from this TV</string>
     <plurals name="wall_remove_all_q">
         <item quantity="one">Remove the wallpaper?</item>
         <item quantity="other">Remove all %d wallpapers?</item>
     </plurals>
     <string name="wall_remove_text">They\'re deleted from this TV. Profiles that show them go back to films and series.</string>
     <string name="wall_remove_all_yes">Remove all</string>
-    <string name="wall_removed">Wallpapers removed</string>
     <!-- Spotlight and Layout choices -->
     <string name="rating_any">Any</string>
     <string name="labels_focused">Focused</string>

@@ -26,6 +26,7 @@ public class PicturesActivity extends Activity {
     private SharedPreferences prefs;
     private LinearLayout grid;
     private GlassMenu glassMenu;
+    private TextView add;
     private int seen = -1, gen;
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -39,17 +40,17 @@ public class PicturesActivity extends Activity {
         V.init(this);
         prefs = U.prefs(this);
         FrameLayout root = new FrameLayout(this);
-        GradientDrawable sky = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFFBFD8EE, 0xFF8FB2D0, 0xFF5E7F9E});
-        root.setBackground(sky);
+        root.setBackgroundColor(0xFF000000 | V.BG);
         LinearLayout col = U.col(this);
         int edge = V.px(V.edge(this));
         col.setPadding(edge, V.dp(28), edge, 0);
         LinearLayout head = U.row(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = V.text(this, Tr.s(R.string.pic_title), 34, 700, DepthImage.DARK);
+        TextView title = V.text(this, Tr.s(R.string.pic_title), 34, 700, V.TEXT);
         title.setLetterSpacing(-0.02f);
         head.addView(title, new LinearLayout.LayoutParams(0, U.WRAP, 1));
-        final TextView every = pill(), shuffle = pill(), add = pill();
+        final TextView every = pill(), shuffle = pill(), all = pill();
+        add = pill();
         every.setOnClickListener(v -> {
             int now = prefs.getInt(Wallpapers.P_EVERY, Wallpapers.EVERY_DEFAULT);
             prefs.edit().putInt(Wallpapers.P_EVERY, nextEvery(now)).apply();
@@ -64,13 +65,15 @@ public class PicturesActivity extends Activity {
         });
         add.setText(Tr.s(R.string.pic_add));
         add.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_PHONE_SETUP, true)));
-        for (TextView p : new TextView[] {every, shuffle, add}) {
+        all.setText(Tr.s(R.string.wall_remove_all_yes));
+        all.setOnClickListener(v -> removeAll());
+        for (TextView p : new TextView[] {every, shuffle, all, add}) {
             LinearLayout.LayoutParams lp = U.llp(U.WRAP, U.WRAP);
             lp.leftMargin = V.dp(9);
             head.addView(p, lp);
         }
         col.addView(head, U.llp(U.MATCH, U.WRAP));
-        TextView help = V.text(this, Tr.s(R.string.pic_help), 12.5f, 500, 0xCC0D1B28);
+        TextView help = V.text(this, Tr.s(R.string.pic_help), 12.5f, 500, 0xCCFFFFFF);
         LinearLayout.LayoutParams hp = U.llp(U.WRAP, U.WRAP);
         hp.topMargin = V.dp(4);
         col.addView(help, hp);
@@ -110,16 +113,31 @@ public class PicturesActivity extends Activity {
     }
 
     private TextView pill() {
-        TextView t = V.text(this, "", 14, 600, DepthImage.DARK);
+        TextView t = V.text(this, "", 14, 600, V.TEXT);
         t.setPadding(V.dp(16), V.dp(9), V.dp(16), V.dp(9));
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        t.setBackground(V.shape(0x8CFFFFFF, 13, 0));
+        t.setBackground(V.cinemaSurface(false, 13));
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? DepthImage.DARK : 0x8CFFFFFF, 13, 0));
-            t.setTextColor(has ? 0xFFFFFFFF : DepthImage.DARK);
+            t.setBackground(V.cinemaSurface(has, 13));
         });
         return t;
+    }
+
+    private void removeAll() {
+        final int n = Wallpapers.count(this);
+        if (n == 0) return;
+        glassMenu.confirmDanger(Tr.n(R.plurals.wall_remove_all_q, n), Tr.s(R.string.wall_remove_text), Tr.s(R.string.wall_remove_all_yes), () -> {
+            final android.content.Context app = getApplicationContext();
+            U.IO.execute(() -> {
+                Wallpapers.removeAll(app);
+                U.MAIN.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    fill(0);
+                    add.requestFocus();
+                });
+            });
+        });
     }
 
     private void fill(int focus) {

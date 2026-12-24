@@ -1523,11 +1523,7 @@
     <!-- en: Add your wallpapers with your phone: they show as soon as they\'re on the TV -->
     <string name="wall_add_with_phone">Voeg je wallpapers toe met je telefoon: ze verschijnen zodra ze op de tv staan</string>
 
-    <!-- en: Add or remove with your phone -->
-    <string name="wall_add_remove">Toevoegen of verwijderen met je telefoon</string>
 
-    <!-- en: Remove all from this TV -->
-    <string name="wall_remove_all">Alles verwijderen van deze tv</string>
 
     <!-- en one: Remove the wallpaper? -->
     <!-- en other: Remove all %d wallpapers? -->
@@ -1542,8 +1538,6 @@
     <!-- en: Remove all -->
     <string name="wall_remove_all_yes">Alles verwijderen</string>
 
-    <!-- en: Wallpapers removed -->
-    <string name="wall_removed">Wallpapers verwijderd</string>
 
     <!-- en: Any -->
     <string name="rating_any">Alle</string>
