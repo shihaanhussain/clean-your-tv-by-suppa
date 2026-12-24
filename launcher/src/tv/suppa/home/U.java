@@ -110,6 +110,8 @@ final class U {
     static final String P_CLOCK_24H = "clock_24h";
     /** The welcome when the TV starts (1.6.0, Opening). Shared by every profile: it shows before one is picked. */
     static final String P_INTRO = "intro_on";
+    /** What opens when the TV turns on (2.0.0): an app's package, empty for Home. Shared by every profile. */
+    static final String P_START_OPENS = "start_opens";
     static final String P_TEMP_F = "temp_f";
     static final String P_WX_REV = "wx_rev";
     static final String P_DOCK_ORDER = "dock_order";

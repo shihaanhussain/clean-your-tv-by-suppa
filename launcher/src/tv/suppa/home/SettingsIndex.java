@@ -181,6 +181,8 @@ final class SettingsIndex {
             R.string.set_look_reduced_motion_help, R.string.set_look_reduced_motion_words);
     static final Def INTRO = def("layout.intro", "look", R.string.set_layout_intro,
             R.string.set_layout_intro_help, R.string.set_layout_intro_words);
+    static final Def START_OPENS = def("layout.start_opens", "look", R.string.set_start_opens,
+            R.string.set_start_opens_help, R.string.set_start_opens_words);
 
     // ---- Home & ambient (dock, size, clock, weather and all four Ambient & screensaver settings)
     static final Def DOCK = def("layout.dock", "layout", R.string.set_layout_dock, R.string.set_layout_dock_help, R.string.set_layout_dock_words);

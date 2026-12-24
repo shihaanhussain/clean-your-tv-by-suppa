@@ -475,6 +475,18 @@
     <!-- en: intro startup start splash boot logo opening welcome turn on -->
     <string name="set_layout_intro_words">intro inicio arranque logo bienvenida encender splash</string>
 
+    <!-- en: Opens at power-on -->
+    <string name="set_start_opens">Se abre al encender</string>
+
+    <!-- en: Home, or an app you pick, when the TV turns on -->
+    <string name="set_start_opens_help">Inicio, o la app que elijas, al encender la TV</string>
+
+    <!-- en: power on start boot launch app autostart turn on open -->
+    <string name="set_start_opens_words">encender inicio app arranque abrir</string>
+
+    <!-- en: SuppA Home -->
+    <string name="set_start_opens_home">Inicio de SuppA</string>
+
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Colores de las imágenes</string>
 

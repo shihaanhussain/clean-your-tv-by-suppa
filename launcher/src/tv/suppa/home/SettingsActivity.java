@@ -1544,6 +1544,8 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.ICON_PACK, this::iconPackLabel, this::pickIconPack);
         toggle(SettingsIndex.REDUCED_MOTION, U.P_REDUCED_MOTION, false);
         toggle(SettingsIndex.INTRO, U.P_INTRO, true);
+        action(SettingsIndex.START_OPENS, () -> opensLabel(Apps.startApp(this), R.string.set_start_opens_home), // 2.0.0
+                () -> pickOpens(SettingsIndex.START_OPENS, Apps.startApp(this), R.string.set_start_opens_home, U.P_START_OPENS));
     }
 
     // ------------------------------------------------------------------ backdrop & wallpapers
@@ -2717,27 +2719,35 @@ public class SettingsActivity extends Activity {
 
     /** The Live TV opens row: the app's icon and name, or SuppA's TV guide (also when the app chosen is gone). */
     private CharSequence liveOpensLabel() {
-        String app = Apps.liveTvApp(this);
-        if (app == null) return Tr.s(R.string.set_livetv_opens_suppa);
+        return opensLabel(Apps.liveTvApp(this), R.string.set_livetv_opens_suppa);
+    }
+
+    /** An app's icon and name, or SuppA's own ({@code own}) when none is chosen. */
+    private CharSequence opensLabel(String app, int own) {
+        if (app == null) return Tr.t(own);
         return Glyphs.with(Glyphs.appIcon(this, app, U.s(15)), Apps.labelOf(this, app));
     }
 
     /** SuppA's TV guide, the app chosen now (ticked), or another app from the TV's apps. */
     private void pickLiveOpens() {
-        final String app = Apps.liveTvApp(this);
+        pickOpens(SettingsIndex.LIVE_OPENS, Apps.liveTvApp(this), R.string.set_livetv_opens_suppa, U.P_LIVE_OPENS);
+    }
+
+    /** SuppA's own, the app chosen now, or another one, kept under {@code key}. */
+    private void pickOpens(SettingsIndex.Def def, final String app, int own, final String key) {
         final List<String> opts = new ArrayList<>();
-        opts.add((app == null ? "\u2713  " : "") + Tr.s(R.string.set_livetv_opens_suppa));
+        opts.add((app == null ? "\u2713  " : "") + Tr.t(own));
         if (app != null) opts.add("\u2713  " + Apps.labelOf(this, app));
         opts.add(Tr.s(R.string.set_livetv_opens_other));
-        glassMenu.show(SettingsIndex.LIVE_OPENS.title(), opts.toArray(new String[0]), app == null ? 0 : 1, which -> {
-            if (which == 0) setLiveOpens("");
-            else if (which == opts.size() - 1) pickApp(this::setLiveOpens);
+        glassMenu.show(def.title(), opts.toArray(new String[0]), app == null ? 0 : 1, which -> {
+            if (which == 0) setOpens(key, "");
+            else if (which == opts.size() - 1) pickApp(pkg -> setOpens(key, pkg));
             // the ticked app again: nothing changes
         });
     }
 
-    private void setLiveOpens(String pkg) {
-        prefs.edit().putString(U.P_LIVE_OPENS, pkg).apply(); // Home follows through its settings listener
+    private void setOpens(String key, String pkg) {
+        prefs.edit().putString(key, pkg).apply(); // Home follows through its settings listener
         for (Runnable r : refreshers) r.run();
     }
 

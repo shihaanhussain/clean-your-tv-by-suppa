@@ -1542,20 +1542,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 // A new profile's Home starts on the spotlight too. After a switch, build() gave focus back to the
                 // top-bar button Android picked when the picker closed, so the first Down only reached More info.
                 focusDefault();
+                openStartApp();
             }
             @Override public void onManage() {
+                startAt = 0;
                 updateAtmospherePause();
                 Intent i = new Intent(HomeActivity.this, SettingsActivity.class);
                 i.putExtra(SettingsActivity.EXTRA_PAGE, "profiles");
                 openSettings(i);
             }
             @Override public void onAdd() {
+                startAt = 0;
                 updateAtmospherePause();
                 Intent i = new Intent(HomeActivity.this, SettingsActivity.class);
                 i.putExtra(SettingsActivity.EXTRA_PAGE, "add_profile");
                 openSettings(i);
             }
             @Override public void onClosed() {
+                startAt = 0; // Back instead of a profile: you want Home
                 updateAtmospherePause();
                 U.MAIN.postDelayed(whatsNewCheck, 600);
                 offerUpdateSoon(1400);
@@ -2063,9 +2067,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         introAt = 0;
         if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts
         if (!fresh) return;
+        startAt = introStart;
         if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;
-        askWhosWatching();
+        if (!askWhosWatching()) openStartApp();
     };
+
+    /** When the TV turned on (elapsedRealtime), while its app hasn't opened yet; 0 = nothing to open. */
+    private long startAt;
+
+    /** "Opens at power-on" (2.0.0): the app chosen in Settings, once per start, after the opening and who's watching. */
+    private boolean openStartApp() {
+        long at = startAt;
+        startAt = 0;
+        if (!resumed || isFinishing() || isDestroyed() || !Apps.startDue(at, SystemClock.elapsedRealtime())) return false;
+        String pkg = Apps.startApp(this);
+        if (pkg == null) return false;
+        for (Apps.App a : apps) if (a.pkg.equals(pkg)) return Apps.launch(this, a);
+        PackageManager pm = getPackageManager(); // hidden on Home, or Home hasn't read its apps yet
+        Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
+        if (i == null) i = pm.getLaunchIntentForPackage(pkg);
+        return i != null && Apps.start(this, i);
+    }
 
     /** "Who's watching?" after a TV start, if this TV asks; false when it doesn't. */
     private boolean askWhosWatching() {
@@ -2124,7 +2146,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         introWake = 0;
-        if (!askWhosWatching()) {
+        if (!askWhosWatching() && !openStartApp()) {
             U.MAIN.removeCallbacks(whatsNewCheck);
             U.MAIN.postDelayed(whatsNewCheck, 500);
             offerUpdateSoon(1300);

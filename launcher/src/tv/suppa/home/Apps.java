@@ -547,6 +547,16 @@ final class Apps {
         return liveTvApp(U.prefs(c).getString(U.P_LIVE_OPENS, ""), c.getPackageName(), p -> opens(c, p));
     }
 
+    /** The app that opens when the TV turns on (2.0.0), null for Home: none chosen, or it's gone from this TV. */
+    static String startApp(Context c) {
+        return liveTvApp(U.prefs(c).getString(U.P_START_OPENS, ""), c.getPackageName(), p -> opens(c, p));
+    }
+
+    /** How long after the TV turned on its app may still open: later you're already using Home. */
+    static final long START_WITHIN_MS = 60_000;
+
+    static boolean startDue(long wokeAt, long now) { return wokeAt > 0 && now >= wokeAt && now - wokeAt <= START_WITHIN_MS; }
+
     /** An app's name as Android shows it; the package name when it can't be read. */
     static String labelOf(Context c, String pkg) {
         try {

@@ -128,7 +128,7 @@ final class Backup {
                 case "addon_shelf_side": case "addon_shelf_v1": case "addons_v1": case "cw_hidden_v1":
                 case "cw_owners_v1": case "apps_order": case "dock_order": case "dock_own": case "fy_cache_v1": case "fy_hidden_v1":
                 case "guide_cc": case "guide_last": case "guide_src": case "guide_srcf":
-                case "fill_off": case "folders_v1": case "icon_pack": case "last_seen_ver": case "live_opens": case "name": case "nextdns_id":
+                case "fill_off": case "folders_v1": case "icon_pack": case "last_seen_ver": case "live_opens": case "start_opens": case "name": case "nextdns_id":
                 case "nextdns_key": case "nuvio_pkg": case "pl_err": case "pl_fp":
                 case "pl_guide_err": case "pl_guide_fp": case "pl_guide_url": case "pl_prev_cc":
                 case "pl_url": case "player_pkg": case "profile_active": case "profiles_v1":

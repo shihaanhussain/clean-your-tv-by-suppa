@@ -179,6 +179,10 @@
     <string name="set_layout_intro">Welcome animation</string>
     <string name="set_layout_intro_help">A short SuppA opening when the TV turns on, then Home by itself. Any button skips it</string>
     <string name="set_layout_intro_words">intro startup start splash boot logo opening welcome turn on</string>
+    <string name="set_start_opens">Opens at power-on</string>
+    <string name="set_start_opens_help">Home, or an app you pick, when the TV turns on</string>
+    <string name="set_start_opens_words">power on start boot launch app autostart turn on open</string>
+    <string name="set_start_opens_home">SuppA Home</string>
     <string name="set_layout_art_colours">Colours from artwork</string>
     <string name="set_layout_art_colours_help">Subtle artwork colour across the glass and section labels</string>
     <string name="set_layout_art_colours_words">color tint accent dynamic</string>

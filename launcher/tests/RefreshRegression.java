@@ -5507,10 +5507,11 @@ public final class RefreshRegression {
                 "action(SettingsIndex.LIVE_OPENS, this::liveOpensLabel, this::pickLiveOpens);"), "the row sits under Live TV on Home");
         truth(cut(settings, "private void pickAppFor(final int keyCode) {", "\n    }").contains("pickApp(pkg -> setRemoteJob(keyCode, Remap.APP + pkg));"),
                 "Remote buttons and Live TV share one app picker");
-        String pickLive = cut(settings, "private void pickLiveOpens() {", "\n    }");
-        truth(pickLive.contains("if (which == 0) setLiveOpens(\"\");") && pickLive.contains("pickApp(this::setLiveOpens);"),
+        String pickLive = cut(settings, "private void pickOpens(", "\n    }");
+        truth(settings.contains("pickOpens(SettingsIndex.LIVE_OPENS, Apps.liveTvApp(this), R.string.set_livetv_opens_suppa, U.P_LIVE_OPENS);"), "Live TV opens asks for its own app");
+        truth(pickLive.contains("if (which == 0) setOpens(key, \"\");") && pickLive.contains("pickApp(pkg -> setOpens(key, pkg));"),
                 "the guide clears the choice; another app goes through the picker");
-        truth(cut(settings, "private void setLiveOpens(String pkg) {", "\n    }").contains("putString(U.P_LIVE_OPENS, pkg)"), "the choice is saved");
+        truth(cut(settings, "private void setOpens(String key, String pkg) {", "\n    }").contains("putString(key, pkg)"), "the choice is saved");
         equal("livetv.opens", firstHit("iptv", ""), "\"iptv\" finds Live TV opens");
         equal("livetv.opens", firstHit("live tv opens", ""), "and its name does");
 
@@ -10977,15 +10978,15 @@ public final class RefreshRegression {
         truth(home.contains("        long now = SystemClock.elapsedRealtime(), at = wakeAt, introStart = introAt;\n"
                 + "        boolean fresh = Profiles.Wake.isFresh(at, now);\n        wakeAt = 0;\n        introAt = 0;\n"
                 + "        if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts\n"
-                + "        if (!fresh) return;\n"
+                + "        if (!fresh) return;\n        startAt = introStart;\n"
                 + "        if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;\n"
-                + "        askWhosWatching();"), "start: the welcome if due (its own start), else who's watching; each start once");
+                + "        if (!askWhosWatching()) openStartApp();"), "start: the welcome if due (its own start), else who's watching; each start once");
         truth(home.contains("            if (Profiles.Wake.isBootStart(now)) wakeAt = Math.max(1L, now);\n"
                 + "            if (Opening.bootStart(now)) introAt = Math.max(1L, now);"), "a first Home: who's watching by its own window, the welcome only right after the box started");
         equal(2, count(home, "wakeAt = introAt = Math.max(1L, SystemClock.elapsedRealtime());"), "the screen coming on and the helper's wake: both");
         equal(4, count(home, "introAt = "), "nothing else starts it: the first Home, the screen, the helper; cleared once used");
         equal(1, count(home, "introAt = 0;"), "cleared in one place");
-        truth(home.contains("        if (!askWhosWatching()) {\n            U.MAIN.removeCallbacks(whatsNewCheck);\n            U.MAIN.postDelayed(whatsNewCheck, 500);\n            offerUpdateSoon(1300);"),
+        truth(home.contains("        if (!askWhosWatching() && !openStartApp()) {\n            U.MAIN.removeCallbacks(whatsNewCheck);\n            U.MAIN.postDelayed(whatsNewCheck, 500);\n            offerUpdateSoon(1300);"),
                 "lifted: who's watching, else What's new and the update notice");
         truth(home.contains("        return introUp()\n                || (profileOverlay != null && profileOverlay.isOpen())"), "it counts as open: no art frame behind it");
         truth(home.contains("boolean pause = !started || ambient || introUp()"), "the atmosphere rests behind it");
@@ -11027,6 +11028,15 @@ public final class RefreshRegression {
         truth(!java.util.Arrays.asList(Profiles.PERSONAL_BOOLEANS).contains(U.P_INTRO), "the TV's, not a profile's: it shows before one is picked");
         equal("b", Backup.Policy.expectedType(U.P_INTRO), "backs up as a switch");
         truth(!Backup.Policy.isTransientKey(U.P_INTRO), "and is in a backup");
+        // what opens at power-on (2.0.0)
+        truth(Apps.startDue(5_000, 5_000) && Apps.startDue(5_000, 65_000) && !Apps.startDue(5_000, 65_001) && !Apps.startDue(0, 5_000) && !Apps.startDue(9_000, 5_000),
+                "its app opens within a minute of the TV turning on, not later");
+        String opens = cut(home, "private boolean openStartApp() {", "\n    }\n");
+        truth(ordered(opens, "startAt = 0;", "!Apps.startDue(at,", "Apps.startApp(this)", "Apps.launch(this, a)"), "once per start");
+        truth(home.contains("if (!askWhosWatching()) openStartApp();") && home.contains("if (!askWhosWatching() && !openStartApp()) {"), "after the opening, and after who's watching when it asks");
+        equal(4, count(home, "startAt = 0;"), "opened, or you left the picker for something else: not again");
+        equal("s", Backup.Policy.expectedType("start_opens"), "a backup keeps it");
+        for (String q : new String[] {"power on", "autostart"}) equal("layout.start_opens", firstHit(q, ""), "search: " + q);
         for (String q : new String[] {"welcome", "intro", "splash", "boot"}) equal("layout.intro", firstHit(q, ""), "search: " + q);
         truth(SettingsIndex.find(SettingsIndex.defs(), "startup", "shield", 6).contains(SettingsIndex.INTRO), "and next to who's watching at startup");
         truth(SettingsIndex.find(SettingsIndex.defs(), "animation", "shield", 6).contains(SettingsIndex.INTRO), "and by animation");
