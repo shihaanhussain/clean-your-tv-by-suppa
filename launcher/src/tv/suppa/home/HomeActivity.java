@@ -1315,6 +1315,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.init(this);
         EDGE = V.edge(this);
         page = U.page(this);
+        cinemaDock = prefs.getBoolean(U.P_CINEMA_DOCK, true); // before the picture is asked for: one in memory comes at once
         widePage = prefs.getBoolean(U.P_CINEMA_DOCK, true) && page != AppPage.ICONS;
         if (widePage) EDGE = WideRow.LEFT / 2f; // one left edge down the page: the clock, the title, the rows, the apps
         final Object lastApp = restyle && wideRow != null ? wideRow.openTag() : null; // another layout: still on the same app
@@ -1459,7 +1460,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         focusPark.setOnFocusChangeListener((v, has) -> { if (!has) v.setFocusable(false); });
         ui.addView(focusPark, U.flp(1, 1, Gravity.TOP | Gravity.START));
         col.setPadding(0, 0, 0, V.px(suppa() ? 30 : 22 + (EDGE - 48) / 2));
-        cinemaDock = prefs.getBoolean(U.P_CINEMA_DOCK, true);
         allShelves = cinemaDock && !prefs.getBoolean(U.P_ONE_SHELF, true);
         // Classic: the column stops below the clock, and the hero gets what the rows leave (FitHero)
         if (!cinemaDock) ((FrameLayout.LayoutParams) col.getLayoutParams()).topMargin = classicTop();

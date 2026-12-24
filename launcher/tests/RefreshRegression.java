@@ -7967,7 +7967,7 @@ public final class RefreshRegression {
                 && load.indexOf("fillRows();") > load.indexOf("appsSig = sig;"), "the owed redraw is cleared only when Home is drawn");
 
         // The park: invisible, focusable only while it holds focus
-        String park = cut(home, "focusPark = new View(this);", "cinemaDock = prefs.getBoolean(U.P_CINEMA_DOCK");
+        String park = cut(home, "focusPark = new View(this);", "allShelves = cinemaDock");
         truth(park.contains("focusPark.setFocusable(false);"), "the park isn't focusable: the D-pad never lands on it");
         truth(park.contains("if (!has) v.setFocusable(false);"), "losing focus makes the park unfocusable again");
         truth(park.contains("U.flp(1, 1,"), "1 x 1: Android 9 and later won't focus a view with no size");
@@ -12884,6 +12884,10 @@ public final class RefreshRegression {
                 "if (back == BACK_WALLPAPER) {", "showWallpaper(false);", "} else if (back == BACK_LIVE) {", "showLiveBackdrop();",
                 "} else if (back == BACK_FILM) {", "Img.load(this, lastArt,"), "wallpaper first, then Live TV's own picture, then the last film's");
         truth(stop.contains("token == heroToken"), "the last film's picture, late: dropped once the highlight has moved");
+        // SuppA: a picture still in memory is there at once, and its time is placed off the main thread by the look
+        String built = cut(home, "private void build(boolean restyle) {", "private void buildTopBar() {");
+        truth(ordered(built, "cinemaDock = prefs.getBoolean(U.P_CINEMA_DOCK, true);", "if (wallpaperMode() && !wpActive) showWallpaper(false);"),
+                "Home knows its look before it asks for the picture: otherwise the time in it goes missing");
         String live = cut(home, "private void showLiveBackdrop() {", "private void queueLivePreview() {");
         truth(ordered(live, "liveWallBitmap = bm;", "if (!liveHeroUp() || wallpaperMode()) return;", "showOnWall(bm, 0, null);"),
                 "Live TV's picture, late: kept for next time, shown only while Live TV is still the title or the one coming (Codex)");
