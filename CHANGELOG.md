@@ -48,6 +48,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **Dark tiles or logos only:** **App row style** takes the tiles away from the quiet row; the app you are on keeps its own.
 - **New logo and opening:** a play sign stands up and becomes the A of SUPPA, in the opening, the app icon, the TV banner and Settings.
 - **Opens at power-on:** Home, or an app you pick, when the TV turns on (**Settings → Look & feel**).
+- **SuppA first after a restart:** after a restart or an update in the night, Google's home screen no longer waits for you when you switch the TV on. Home also comes up faster on Android 13 and later: it no longer asks for a files permission that Android always refuses.
 - **App folders:** hold **OK** on an app and pick **Put in a folder**. A folder shows its first four apps, holds up to twelve, and moves and sorts like an app.
 - **Your phone as the remote:** arrows, OK, Back, Home, play and volume, and typing on the TV from the phone's keyboard, from a page the TV shows on your own Wi-Fi. No app to install. Off until you turn it on under **Settings → Device & remote → Phone remote** (Android 13+).
 - **Football scores:** today's Premier League and Champions League matches in one line under the date, live. Every match, or only your team's. Off until you turn it on under **Settings → Home & ambient → Football scores**.

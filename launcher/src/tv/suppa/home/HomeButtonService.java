@@ -252,6 +252,7 @@ public class HomeButtonService extends AccessibilityService {
             if (openAfterStart(SystemClock.elapsedRealtime(), boot, st.getLong(K_OPENED_BOOT, CrashGuard.UNKNOWN_BOOT))) {
                 st.edit().putLong(K_OPENED_BOOT, boot).apply();
                 android.util.Log.i(TAG, "the TV started: SuppA over its own home");
+                Cover.up(this);
                 openSuppA();
             }
         } catch (Throwable ignored) {

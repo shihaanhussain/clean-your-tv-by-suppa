@@ -406,6 +406,10 @@ final class Opening {
                         if (e.getAction() == KeyEvent.ACTION_DOWN) skip();
                         return true; // the press only skips the welcome: it doesn't go on to Home
                     }
+                    @Override public void onWindowFocusChanged(boolean has) {
+                        super.onWindowFocusChanged(has);
+                        if (has) Cover.lift();
+                    }
                 };
                 dialog.setCancelable(false);
                 Window win = dialog.getWindow();

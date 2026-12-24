@@ -7873,6 +7873,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
+        if (has) Cover.lift();
         if (has) U.MAIN.post(ambientPick);
         if (has) spotArm(true); // back from a panel over Home (Settings, the TV's own): a fresh countdown (1.9.0)
         else okHeld = false;
