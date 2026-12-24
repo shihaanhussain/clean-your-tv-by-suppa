@@ -33,6 +33,8 @@ final class ProfileOverlay {
     private FrameLayout scrim;
     private boolean open;
     private String activeName = "";
+    /** The TV started and there is a child's profile: every other way on needs the PIN (2.1.0). */
+    private boolean locked;
     // Home's views behind the picker, focus-blocked while it's open (as GlassMenu does) so the D-pad can't leave it.
     private final List<ViewGroup> blockedSiblings = new ArrayList<>();
     private final List<Integer> savedFocusability = new ArrayList<>();
@@ -44,12 +46,32 @@ final class ProfileOverlay {
 
     boolean isOpen() { return open; }
 
+    boolean locked() { return open && locked; }
+
+    /** Pure. */
+    static boolean asks(boolean locked, boolean child) { return locked && !child; }
+
+    private void guarded(final Runnable go) {
+        if (!locked) go.run();
+        else LockActivity.ask(act, () -> { locked = false; go.run(); });
+    }
+
+    /** While it's locked: the arrows, OK and Back are the picker's, the sound is the TV's, and nothing else does anything. */
+    boolean key(KeyEvent e) {
+        int may = KidsHome.allows(e.getKeyCode());
+        if (may == 0) return false;
+        return may < 0 && e.getKeyCode() != KeyEvent.KEYCODE_BACK || act.getWindow().superDispatchKeyEvent(e);
+    }
+
     void show(boolean isWakeMode) {
         dismissInternal(false);
         List<Profiles.Profile> list = Profiles.list(act);
         if (list.isEmpty()) return;
         Profiles.Profile active = Profiles.active(act);
         activeName = active == null ? list.get(0).name : active.name;
+        locked = isWakeMode && KidLock.anyChild(act);
+        KidLock.setAsking(act, locked);
+        final boolean leaving = KidLock.kidsHome(act); // out of a child's profile: only to somebody else's
 
         scrim = new FrameLayout(act) {
             @Override public boolean dispatchKeyEvent(KeyEvent event) {
@@ -91,11 +113,12 @@ final class ProfileOverlay {
         for (int i = 0; i < list.size(); i++) {
             final Profiles.Profile p = list.get(i);
             final boolean isActive = active != null && p.id.equals(active.id);
-            View card = buildProfileCard(p, isActive, () -> {
+            final Runnable go = () -> {
                 boolean changed = !isActive && Profiles.switchTo(act, p.id);
                 dismissInternal(false);
                 if (listener != null) listener.onSelected(p, changed);
-            });
+            };
+            View card = buildProfileCard(p, isActive, asks(locked, KidLock.child(act, p.id)) ? () -> guarded(go) : go);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
             if (i > 0) cp.leftMargin = cardGap;
             row.addView(card, cp);
@@ -104,11 +127,11 @@ final class ProfileOverlay {
             if (isActive) focusMe = card;
         }
 
-        if (list.size() < Profiles.MAX_PROFILES) {
-            View addCard = buildAddCard(() -> {
+        if (list.size() < Profiles.MAX_PROFILES && !leaving) {
+            View addCard = buildAddCard(() -> guarded(() -> {
                 dismissInternal(false);
                 if (listener != null) listener.onAdd();
-            });
+            }));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
             cp.leftMargin = cardGap;
             row.addView(addCard, cp);
@@ -138,15 +161,15 @@ final class ProfileOverlay {
             manageBtn.setTextColor(has ? V.INK : U.alpha(V.TEXT, 0.85f));
             manageBtn.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
         });
-        manageBtn.setOnClickListener(v -> {
+        manageBtn.setOnClickListener(v -> guarded(() -> {
             dismissInternal(false);
             if (listener != null) listener.onManage();
-        });
+        }));
         manageBtn.setId(View.generateViewId());
         manageBtn.setNextFocusLeftId(manageBtn.getId());
         manageBtn.setNextFocusRightId(manageBtn.getId());
         manageBtn.setNextFocusDownId(manageBtn.getId());
-        center.addView(manageBtn, lp(U.WRAP, U.WRAP, 0, 0, 0, 0));
+        if (!leaving) center.addView(manageBtn, lp(U.WRAP, U.WRAP, 0, 0, 0, 0));
 
         if (isWakeMode) {
             TextView hint = V.text(act, Tr.s(R.string.po_back_continue, activeName), 10.5f, 500, U.alpha(V.TEXT, 0.55f));
@@ -189,7 +212,7 @@ final class ProfileOverlay {
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setGravity(Gravity.CENTER_HORIZONTAL);
         col.addView(name, lp(U.WRAP, U.WRAP, 0, 0, 0, 0)); // wrap, so the column centres it under the avatar
-        statusSlot(col, active ? Tr.s(R.string.prof_active) : "");
+        statusSlot(col, active ? Tr.s(R.string.prof_active) : KidLock.child(act, p.id) ? Tr.s(R.string.kc_child) : "");
 
         col.setOnFocusChangeListener((v, has) -> {
             ring.setBackground(has ? focusRing : idleRing);
@@ -328,6 +351,10 @@ final class ProfileOverlay {
     }
 
     void dismiss() {
+        if (locked) {
+            LockActivity.ask(act, () -> { locked = false; dismiss(); });
+            return;
+        }
         dismissInternal(true);
     }
 
@@ -362,6 +389,10 @@ final class ProfileOverlay {
         }
         boolean wasOpen = open;
         open = false;
+        if (wasOpen) { // answered
+            locked = false;
+            KidLock.setAsking(act, false);
+        }
         if (wasOpen && notifyClosed && listener != null) listener.onClosed();
     }
 

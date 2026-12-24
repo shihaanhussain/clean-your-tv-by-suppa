@@ -559,6 +559,30 @@
     <!-- en: choose apps child kids tiles -->
     <string name="set_kids_apps_words">escolher aplicativos apps crianças</string>
 
+    <!-- en: Child\'s profile -->
+    <string name="set_kid_profile">Perfil infantil</string>
+
+    <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
+    <string name="set_kid_profile_help">Abre a tela das crianças com os apps dela. Os outros perfis passam a pedir o PIN ao ligar a TV</string>
+
+    <!-- en: child kids profile person family account pin who is watching -->
+    <string name="set_kid_profile_words">criança crianças perfil pessoa família conta pin quem está assistindo</string>
+
+    <!-- en: Kids -->
+    <string name="kc_name">Crianças</string>
+
+    <!-- en: Child -->
+    <string name="kc_child">Infantil</string>
+
+    <!-- en: Make it a child\'s profile -->
+    <string name="kc_on">Tornar perfil infantil</string>
+
+    <!-- en: Make it an ordinary profile -->
+    <string name="kc_off">Tornar perfil comum</string>
+
+    <!-- en: Ready. Choose it in the list of profiles -->
+    <string name="kc_ready">Pronto. Escolha-o na lista de perfis</string>
+
     <!-- en: What shall we watch? -->
     <string name="kh_title">O que vamos assistir?</string>
 
@@ -4447,8 +4471,8 @@
     <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
     <string name="wn_small">Mude a aparência nas Configurações e sua tela inicial de verdade aparece ao lado, pequena, na hora.</string>
 
-    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
-    <string name="wn_kids">Blocos grandes, só com os apps que você escolher. Para sair é preciso o PIN. Configurações, Bloqueio infantil.</string>
+    <!-- en: Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Só os apps que você escolher, também como perfil infantil. Para sair é preciso o PIN. Configurações, Bloqueio infantil.</string>
 
     <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
     <string name="wn_black">Para telas OLED: painéis e sombras ficam em preto puro. Nas Configurações, em Aparência.</string>

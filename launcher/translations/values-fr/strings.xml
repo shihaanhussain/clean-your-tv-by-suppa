@@ -559,6 +559,30 @@
     <!-- en: choose apps child kids tiles -->
     <string name="set_kids_apps_words">choisir applis enfants</string>
 
+    <!-- en: Child\'s profile -->
+    <string name="set_kid_profile">Profil enfant</string>
+
+    <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
+    <string name="set_kid_profile_help">Ouvre l\'accueil des enfants avec ses propres applis. Les autres profils demandent alors le code PIN à l\'allumage</string>
+
+    <!-- en: child kids profile person family account pin who is watching -->
+    <string name="set_kid_profile_words">enfant enfants profil personne famille compte pin qui regarde</string>
+
+    <!-- en: Kids -->
+    <string name="kc_name">Enfants</string>
+
+    <!-- en: Child -->
+    <string name="kc_child">Enfant</string>
+
+    <!-- en: Make it a child\'s profile -->
+    <string name="kc_on">En faire un profil enfant</string>
+
+    <!-- en: Make it an ordinary profile -->
+    <string name="kc_off">En faire un profil ordinaire</string>
+
+    <!-- en: Ready. Choose it in the list of profiles -->
+    <string name="kc_ready">C\'est prêt. Choisissez-le dans la liste des profils</string>
+
     <!-- en: What shall we watch? -->
     <string name="kh_title">On regarde quoi ?</string>
 
@@ -4447,8 +4471,8 @@
     <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
     <string name="wn_small">Changez l’apparence dans Paramètres : votre vrai accueil se voit à côté, en petit, tout de suite.</string>
 
-    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
-    <string name="wn_kids">De grandes tuiles, seulement pour les applis choisies. Le code PIN pour en sortir. Paramètres, Verrou enfant.</string>
+    <!-- en: Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Seulement les applis choisies, aussi en profil enfant. Le code PIN pour en sortir. Paramètres, Verrou enfant.</string>
 
     <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
     <string name="wn_black">Pour les écrans OLED : panneaux et ombres d’un noir pur. Dans Paramètres, Apparence.</string>

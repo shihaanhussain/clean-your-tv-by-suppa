@@ -559,6 +559,30 @@
     <!-- en: choose apps child kids tiles -->
     <string name="set_kids_apps_words">apps wählen kind kinder kacheln</string>
 
+    <!-- en: Child\'s profile -->
+    <string name="set_kid_profile">Kinderprofil</string>
+
+    <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
+    <string name="set_kid_profile_help">Öffnet das Zuhause für Kinder mit eigenen Apps. Die anderen Profile fragen dann beim Einschalten nach der PIN</string>
+
+    <!-- en: child kids profile person family account pin who is watching -->
+    <string name="set_kid_profile_words">kind kinder profil person familie konto pin wer schaut</string>
+
+    <!-- en: Kids -->
+    <string name="kc_name">Kinder</string>
+
+    <!-- en: Child -->
+    <string name="kc_child">Kind</string>
+
+    <!-- en: Make it a child\'s profile -->
+    <string name="kc_on">Zum Kinderprofil machen</string>
+
+    <!-- en: Make it an ordinary profile -->
+    <string name="kc_off">Zum normalen Profil machen</string>
+
+    <!-- en: Ready. Choose it in the list of profiles -->
+    <string name="kc_ready">Fertig. Wähle es in der Profilliste</string>
+
     <!-- en: What shall we watch? -->
     <string name="kh_title">Was schauen wir?</string>
 
@@ -4447,8 +4471,8 @@
     <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
     <string name="wn_small">Ändere das Aussehen in Einstellungen: Dein echter Startbildschirm steht klein daneben und zeigt es sofort.</string>
 
-    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
-    <string name="wn_kids">Große Kacheln, nur für die Apps deiner Wahl. Zum Verlassen braucht es die PIN. Einstellungen, Kindersicherung.</string>
+    <!-- en: Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Nur die Apps deiner Wahl, auch als Kinderprofil. Zum Verlassen braucht es die PIN. Einstellungen, Kindersicherung.</string>
 
     <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
     <string name="wn_black">Für OLED-Bildschirme: Flächen und Schatten werden rein schwarz. In Einstellungen unter Aussehen.</string>

@@ -4,10 +4,12 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -130,12 +132,56 @@ final class KidLock {
     static final int KIDS_MAX = 12;
     private static final String KIDS = "kids_apps", KIDS_ON = "kids_home";
 
-    static Set<String> kids(Context c) { return apps(prefs(c).getString(KIDS, "")); }
+    /** The apps on the kids' home as it is now: the child's own, in a child's profile. */
+    static Set<String> kids(Context c) {
+        String id = Profiles.activeId(c);
+        return kids(c, child(c, id) ? id : null);
+    }
 
-    static void setKids(Context c, Set<String> apps) { prefs(c).edit().putString(KIDS, text(apps)).apply(); }
+    /** {@code child}: that profile's; null: the kids' home without one. */
+    static Set<String> kids(Context c, String child) { return apps(prefs(c).getString(child == null ? KIDS : CHILD + child, "")); }
+
+    /** For a profile this also makes it a child's. */
+    static void setKids(Context c, String child, Set<String> apps) { prefs(c).edit().putString(child == null ? KIDS : CHILD + child, text(apps)).apply(); }
 
     /** Only with a PIN: without one nobody could be kept in, or get out. */
-    static boolean kidsHome(Context c) { return on(c) && prefs(c).getBoolean(KIDS_ON, false); }
+    static boolean kidsHome(Context c) {
+        return on(c) && (prefs(c).getBoolean(KIDS_ON, false) || prefs(c).contains(CHILD + Profiles.activeId(c)));
+    }
+
+    // ---- a child's own profile (2.1.0): choosing it opens the kids' home with its apps; at a start the others ask for the PIN
+
+    private static final String CHILD = "child_", ASKING = "asking";
+
+    static boolean child(Context c, String id) { return on(c) && prefs(c).contains(CHILD + id); }
+
+    static boolean anyChild(Context c) { return children(c, true).size() > 0; }
+
+    static List<Profiles.Profile> grownUps(Context c) { return children(c, false); }
+
+    static List<Profiles.Profile> children(Context c, boolean which) {
+        List<Profiles.Profile> out = new ArrayList<>();
+        for (Profiles.Profile p : Profiles.list(c)) if (child(c, p.id) == which) out.add(p);
+        return out;
+    }
+
+    /** No child's profile, or not any more. */
+    static void grownUp(Context c, String id) { prefs(c).edit().remove(CHILD + id).apply(); }
+
+    /** "Who's watching?" waits for an answer that needs the PIN. Written down: Android may restart SuppA meanwhile. */
+    static void setAsking(Context c, boolean on) { if (prefs(c).getBoolean(ASKING, false) != on) prefs(c).edit().putBoolean(ASKING, on).commit(); }
+
+    static boolean asking(Context c) { return prefs(c).getBoolean(ASKING, false) && anyChild(c); }
+
+    /** Only what's on the kids' home may open; while it asks who's watching, nothing. */
+    static boolean kept(Context c) { return kidsHome(c) || asking(c); }
+
+    private static Set<String> theirs(Context c) { return kidsHome(c) ? kids(c) : new LinkedHashSet<>(); }
+
+    /** Whether what's watched now is TV time: with a child's profile only what the child watches. Pure. */
+    static boolean timed(boolean anyChild, boolean kidsHome) { return !anyChild || kidsHome; }
+
+    static boolean timed(Context c) { return timed(anyChild(c), kidsHome(c)); }
 
     static void setKidsHome(Context c, boolean on) { prefs(c).edit().putBoolean(KIDS_ON, on).commit(); } // written: it must hold after the plug is pulled
 
@@ -227,7 +273,7 @@ final class KidLock {
 
     static int check(Context c, String pkg, String open) {
         if (!on(c)) return OPEN;
-        int v = verdict(pkg, apps(c), open, allowed(c), used(c));
-        return v == OPEN && !pkg.equals(open) && kidsHome(c) && outside(pkg, true, kids(c), opens(c, pkg)) ? APP : v;
+        int v = verdict(pkg, apps(c), open, timed(c) ? allowed(c) : Long.MAX_VALUE, used(c));
+        return v == OPEN && !pkg.equals(open) && kept(c) && outside(pkg, true, theirs(c), opens(c, pkg)) ? APP : v;
     }
 }

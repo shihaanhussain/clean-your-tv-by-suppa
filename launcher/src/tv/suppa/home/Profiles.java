@@ -500,6 +500,7 @@ final class Profiles {
         SharedPreferences prefs = U.prefs(c);
         if (all.size() != 1 || !hasProfiles(c)) return false;
         String id = all.get(0).id;
+        KidLock.grownUp(c, id);
         profilePrefs(c, id).edit().clear().apply();
         AvatarArt.clearPhoto(c, id);
         if (!DEFAULT_ID.equals(id)) { // the stand-in "Me" profile starts clean too
@@ -638,6 +639,16 @@ final class Profiles {
         return p;
     }
 
+    /** A new child's profile starts with the look in use: its theme, backdrop, weather and motion (2.1.0). */
+    static synchronized void sameLook(Context c, String id) {
+        SharedPreferences home = U.prefs(c);
+        SharedPreferences.Editor ed = profilePrefs(c, id).edit();
+        for (String k : new String[] {"theme", Wallpapers.P_MODE}) if (home.contains(k)) ed.putString(k, home.getString(k, ""));
+        for (String k : new String[] {U.P_ATMOSPHERE, Finish.P_KIND}) if (home.contains(k)) ed.putInt(k, home.getInt(k, 0));
+        if (home.contains(U.P_REDUCED_MOTION)) ed.putBoolean(U.P_REDUCED_MOTION, home.getBoolean(U.P_REDUCED_MOTION, false));
+        ed.apply();
+    }
+
     static synchronized boolean update(Context c, String id, String name, Integer color, String avatar) {
         List<Profile> all = list(c);
         Profile target = null;
@@ -661,6 +672,7 @@ final class Profiles {
             String curId = activeId(c);
             if (curId.equals(id)) switched = swap(c, all.get(idx == 0 ? 1 : 0).id);
             all.remove(idx);
+            KidLock.grownUp(c, id);
             profilePrefs(c, id).edit().clear().apply();
             AvatarArt.clearPhoto(c, id);
             SharedPreferences prefs = U.prefs(c);

@@ -559,6 +559,30 @@
     <!-- en: choose apps child kids tiles -->
     <string name="set_kids_apps_words">scegli app bambini</string>
 
+    <!-- en: Child\'s profile -->
+    <string name="set_kid_profile">Profilo bambini</string>
+
+    <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
+    <string name="set_kid_profile_help">Apre la home dei bambini con le sue app. Gli altri profili chiedono allora il PIN all\'accensione</string>
+
+    <!-- en: child kids profile person family account pin who is watching -->
+    <string name="set_kid_profile_words">bambino bambini profilo persona famiglia account pin chi guarda</string>
+
+    <!-- en: Kids -->
+    <string name="kc_name">Bambini</string>
+
+    <!-- en: Child -->
+    <string name="kc_child">Bambini</string>
+
+    <!-- en: Make it a child\'s profile -->
+    <string name="kc_on">Rendilo un profilo bambini</string>
+
+    <!-- en: Make it an ordinary profile -->
+    <string name="kc_off">Rendilo un profilo normale</string>
+
+    <!-- en: Ready. Choose it in the list of profiles -->
+    <string name="kc_ready">Pronto. Sceglilo nell\'elenco dei profili</string>
+
     <!-- en: What shall we watch? -->
     <string name="kh_title">Cosa guardiamo?</string>
 
@@ -4447,8 +4471,8 @@
     <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
     <string name="wn_small">Cambia l’aspetto in Impostazioni e la tua vera Home è lì accanto, in piccolo: lo vedi subito.</string>
 
-    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
-    <string name="wn_kids">Riquadri grandi, solo delle app che scegli. Per uscirne serve il PIN. In Impostazioni, Blocco bambini.</string>
+    <!-- en: Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Solo le app che scegli, anche come profilo bambini. Per uscirne serve il PIN. In Impostazioni, Blocco bambini.</string>
 
     <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
     <string name="wn_black">Per gli schermi OLED: pannelli e ombre diventano nero puro. In Impostazioni, Aspetto.</string>

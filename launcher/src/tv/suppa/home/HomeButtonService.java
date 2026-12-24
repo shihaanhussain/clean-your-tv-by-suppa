@@ -118,7 +118,7 @@ public class HomeButtonService extends AccessibilityService {
         homeHeld = true;
         homeWaitingSecond = false;
         main.removeCallbacks(pendingHome);
-        openSuppA(!KidLock.kidsHome(HomeButtonService.this)); // no list of all apps for the kids
+        openSuppA(!KidLock.kept(HomeButtonService.this)); // no list of all apps for the kids
     };
 
     /** Where Home notes whether it is on screen (its own small file, so Home's settings listener never sees it). */
@@ -423,7 +423,7 @@ public class HomeButtonService extends AccessibilityService {
      * you give one a job in Settings); see {@link Remap#decide}.
      */
     private boolean otherKey(KeyEvent e) {
-        if (KidLock.held(e.getKeyCode()) && KidLock.kidsHome(this)) return true; // 2.1.0
+        if (KidLock.held(e.getKeyCode()) && KidLock.kept(this)) return true; // 2.1.0
         final int code = e.getKeyCode();
         final boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         final KeyAsk a = ask;
@@ -540,7 +540,7 @@ public class HomeButtonService extends AccessibilityService {
                 if (!LockActivity.class.getName().equals(cls)) kidOpen = null;
                 return;
             }
-            if (KidLock.googles(pkg) && KidLock.kidsHome(this)) { // its side panel, or its home (2.1.0)
+            if (KidLock.googles(pkg) && KidLock.kept(this)) { // its side panel, or its home (2.1.0)
                 openSuppA();
                 return;
             }
@@ -588,7 +588,7 @@ public class HomeButtonService extends AccessibilityService {
         String opened = this.opened;
         this.opened = null;
         if (!screenOn() || dreaming) return;
-        int what = KidLock.missed(lastApp, lastCls, getPackageName(), opened, KidLock.kidsHome(this));
+        int what = KidLock.missed(lastApp, lastCls, getPackageName(), opened, KidLock.kept(this));
         if (what == KidLock.OPEN) return;
         android.util.Log.i(TAG, "child lock: nobody said what came up" + (opened == null ? "" : ", it's " + opened));
         if (what == KidLock.BACK) {
@@ -609,7 +609,7 @@ public class HomeButtonService extends AccessibilityService {
     private void kidCount() {
         try {
             long passed = Math.min(SystemClock.elapsedRealtime() - kidAt, 2 * KID_TICK_MS); // asleep in between: not watched
-            if (screenOn() && !dreaming && KidLock.counts(lastApp, getPackageName())) {
+            if (screenOn() && !dreaming && KidLock.timed(this) && KidLock.counts(lastApp, getPackageName())) {
                 long before = KidLock.used(this), all = KidLock.allowed(this);
                 KidLock.count(this, passed);
                 if (KidLock.warn(before, before + passed, all)) {
@@ -649,7 +649,7 @@ public class HomeButtonService extends AccessibilityService {
         } else if (homeIsSecond) {
             homeIsSecond = false;
             homeWaitingSecond = false; // a third quick press starts over
-            if (KidLock.kidsHome(this) || !performGlobalAction(GLOBAL_ACTION_RECENTS)) openSuppA(false);
+            if (KidLock.kept(this) || !performGlobalAction(GLOBAL_ACTION_RECENTS)) openSuppA(false);
         } else {
             homeWaitingSecond = true;
             main.postDelayed(pendingHome, DOUBLE_PRESS_MS);

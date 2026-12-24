@@ -323,6 +323,8 @@ final class SettingsIndex {
             R.string.set_kid_apps_help, R.string.set_kid_apps_words);
     static final Def KID_LIMIT = def("device.kid_limit", "device", R.string.set_kid_limit,
             R.string.set_kid_limit_help, R.string.set_kid_limit_words);
+    static final Def KID_PROFILE = def("device.kid_profile", "device", R.string.set_kid_profile,
+            R.string.set_kid_profile_help, R.string.set_kid_profile_words);
     static final Def KIDS_HOME = def("device.kids_home", "device", R.string.set_kids_home,
             R.string.set_kids_home_help, R.string.set_kids_home_words);
     static final Def KIDS_APPS = def("device.kids_apps", "device", R.string.set_kids_apps,

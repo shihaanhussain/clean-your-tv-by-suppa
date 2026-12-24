@@ -559,6 +559,30 @@
     <!-- en: choose apps child kids tiles -->
     <string name="set_kids_apps_words">apps kiezen kinderen tegels</string>
 
+    <!-- en: Child\'s profile -->
+    <string name="set_kid_profile">Kinderprofiel</string>
+
+    <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
+    <string name="set_kid_profile_help">Opent het kinderscherm met eigen apps. De andere profielen vragen dan om de pincode als de tv aangaat</string>
+
+    <!-- en: child kids profile person family account pin who is watching -->
+    <string name="set_kid_profile_words">kind kinderen profiel persoon gezin account pincode wie kijkt</string>
+
+    <!-- en: Kids -->
+    <string name="kc_name">Kinderen</string>
+
+    <!-- en: Child -->
+    <string name="kc_child">Kind</string>
+
+    <!-- en: Make it a child\'s profile -->
+    <string name="kc_on">Maak er een kinderprofiel van</string>
+
+    <!-- en: Make it an ordinary profile -->
+    <string name="kc_off">Maak er een gewoon profiel van</string>
+
+    <!-- en: Ready. Choose it in the list of profiles -->
+    <string name="kc_ready">Klaar. Kies het in de lijst met profielen</string>
+
     <!-- en: What shall we watch? -->
     <string name="kh_title">Wat gaan we kijken?</string>
 
@@ -4447,8 +4471,8 @@
     <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
     <string name="wn_small">Verander het uiterlijk in Instellingen en je echte startscherm staat er klein naast: je ziet het meteen.</string>
 
-    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
-    <string name="wn_kids">Grote tegels van alleen de apps die jij kiest. Eruit gaan kan alleen met de pincode. Instellingen, Kinderslot.</string>
+    <!-- en: Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Alleen de apps die jij kiest, ook als kinderprofiel. Eruit gaan kan alleen met de pincode. Instellingen, Kinderslot.</string>
 
     <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
     <string name="wn_black">Voor OLED-schermen: panelen en schaduwen worden helemaal zwart. In Instellingen, Uiterlijk.</string>

@@ -568,7 +568,7 @@ public class SettingsActivity extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
-        if (KidLock.kidsHome(this)) { finish(); return; } // the kids' home is on: only its own button leads out
+        if (KidLock.kept(this)) { finish(); return; } // the kids' home is on: only its own button leads out
         if (phoneSetup != null) phoneSetup.onTv = true;
     }
 
@@ -2143,13 +2143,18 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.KID_APPS, () -> {
             int n = KidLock.apps(this).size();
             return n == 0 ? Tr.s(R.string.none) : String.valueOf(n);
-        }, () -> withPin(() -> pickApps(false)));
+        }, () -> withPin(() -> pickApps(false, null)));
         action(SettingsIndex.KID_LIMIT, this::kidLimitLabel, () -> withPin(this::pickKidLimit));
+        action(SettingsIndex.KID_PROFILE, () -> {
+            StringBuilder names = new StringBuilder();
+            for (Profiles.Profile p : KidLock.children(this, true)) names.append(names.length() == 0 ? "" : ", ").append(p.name);
+            return names.length() == 0 ? Tr.s(R.string.none) : names;
+        }, () -> withPin(this::kidProfiles));
         action(SettingsIndex.KIDS_HOME, () -> Tr.s(R.string.off), () -> withPin(this::openKidsHome)); // 2.1.0
         action(SettingsIndex.KIDS_APPS, () -> {
-            int n = KidLock.kids(this).size();
+            int n = KidLock.kids(this, null).size();
             return n == 0 ? Tr.s(R.string.none) : String.valueOf(n);
-        }, () -> withPin(() -> pickApps(true)));
+        }, () -> withPin(() -> pickApps(true, null)));
 
         buildStorageSection();
 
@@ -2898,27 +2903,67 @@ public class SettingsActivity extends Activity {
     private void openKidsHome() {
         if (KidLock.kids(this).isEmpty()) {
             say(Tr.s(R.string.kh_choose), Toast.LENGTH_LONG);
-            pickApps(true);
+            pickApps(true, null);
             return;
         }
         KidLock.setKidsHome(this, true);
+        toHome();
+    }
+
+    /** The children's profiles, or the first one. */
+    private void kidProfiles() {
+        final List<Profiles.Profile> kids = KidLock.children(this, true);
+        if (kids.isEmpty()) {
+            addChild();
+            return;
+        }
+        final List<String> opts = new ArrayList<>();
+        for (Profiles.Profile p : kids) opts.add(p.name);
+        if (Profiles.list(this).size() < Profiles.MAX_PROFILES) opts.add(Tr.s(R.string.set_profiles_add_tag));
+        glassMenu.show(SettingsIndex.KID_PROFILE.title(), opts.toArray(new String[0]), which -> {
+            if (which == kids.size()) addChild();
+            else if (which >= 0) openProfileActions(kids.get(which));
+        });
+    }
+
+    private void addChild() {
+        promptProfileName(Tr.s(R.string.prof_new_name), Tr.s(R.string.kc_name), name -> {
+            Profiles.Profile p = Profiles.add(this, name, 0, "icon:panda");
+            if (p == null) {
+                say(Tr.s(R.string.prof_max, Profiles.MAX_PROFILES), Toast.LENGTH_SHORT);
+                return;
+            }
+            Profiles.sameLook(this, p.id);
+            childMade(p);
+        });
+    }
+
+    /** From here on the TV asks who's watching when it starts: without that it would open in your own profile. */
+    private void childMade(Profiles.Profile p) {
+        KidLock.setKids(this, p.id, KidLock.kids(this, null));
+        prefs.edit().putBoolean(U.P_PROFILE_WAKE, true).apply();
+        build(false);
+        pickApps(true, p.id);
+    }
+
+    private void toHome() {
         startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         finish();
     }
 
-    /** {@code kids}: the apps on the kids' home; else the locked ones. */
-    private void pickApps(final boolean kids) {
+    /** {@code kids}: the apps on the kids' home, or on that {@code child}'s; else the locked ones. */
+    private void pickApps(final boolean kids, final String child) {
         final android.content.Context app = getApplicationContext();
         U.IO.execute(() -> {
             final List<String[]> apps = new ArrayList<>(); // {name, package}
             for (Apps.App a : Apps.load(app)) if (!kids || KidLock.forKids(a.pkg, a.label)) apps.add(new String[] {a.label, a.pkg});
             Collections.sort(apps, (x, y) -> x[0].compareToIgnoreCase(y[0]));
-            U.MAIN.post(() -> { if (!isFinishing() && !isDestroyed()) showKidApps(apps, 0, kids); });
+            U.MAIN.post(() -> { if (!isFinishing() && !isDestroyed()) showKidApps(apps, 0, kids, child); });
         });
     }
 
-    private void showKidApps(final List<String[]> apps, int focus, final boolean kids) {
-        final java.util.Set<String> locked = kids ? KidLock.kids(this) : KidLock.apps(this);
+    private void showKidApps(final List<String[]> apps, int focus, final boolean kids, final String child) {
+        final java.util.Set<String> locked = kids ? KidLock.kids(this, child) : KidLock.apps(this);
         final java.util.Set<String> listed = new java.util.HashSet<>();
         for (String[] a : apps) listed.add(a[1]);
         if (kids) locked.retainAll(listed); // an app that's gone takes no place
@@ -2926,16 +2971,17 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < apps.size(); i++) opts[i] = (locked.contains(apps.get(i)[1]) ? "\u2713  " : "") + apps.get(i)[0];
         opts[apps.size()] = Tr.s(R.string.done);
         glassMenu.show((kids ? SettingsIndex.KIDS_APPS : SettingsIndex.KID_APPS).title(), opts, Math.min(focus, opts.length - 1), which -> {
+            if (which == apps.size() && child != null) say(locked.isEmpty() ? Tr.s(R.string.kh_choose) : Tr.s(R.string.kc_ready), Toast.LENGTH_LONG);
             if (which < 0 || which >= apps.size()) return;
             String pkg = apps.get(which)[1];
             if (!locked.remove(pkg)) {
                 if (kids && locked.size() >= KidLock.KIDS_MAX) say(Tr.s(R.string.kh_max), Toast.LENGTH_SHORT);
                 else locked.add(pkg);
             }
-            if (kids) KidLock.setKids(this, locked);
+            if (kids) KidLock.setKids(this, child, locked);
             else KidLock.setApps(this, locked);
             refreshAll();
-            showKidApps(apps, which, kids); // stays open for the next one
+            showKidApps(apps, which, kids, child); // stays open for the next one
         });
     }
 
@@ -5425,7 +5471,7 @@ public class SettingsActivity extends Activity {
             av.bind(this, p);
             av.setRing(true);
             row.addView(av, 0, U.llp(V.dp(28), V.dp(28), 0, 0, 12, 0));
-            String rightTxt = isActive ? Tr.s(R.string.prof_active) : "\u203a";
+            String rightTxt = isActive ? Tr.s(R.string.prof_active) : KidLock.child(this, p.id) ? Tr.s(R.string.kc_child) + " \u203a" : "\u203a";
             final TextView val = settingsText(this, rightTxt, 13, isActive ? accent : 0xB3FFFFFF, U.REG);
             val.setSingleLine(true);
             row.addView(val, U.llp(U.WRAP, U.WRAP, 12, 0, 0, 0));
@@ -5446,10 +5492,12 @@ public class SettingsActivity extends Activity {
         final boolean isActive = p.id.equals(Profiles.activeId(this));
         final List<String> opts = new ArrayList<>();
         final List<Runnable> acts = new ArrayList<>();
+        final boolean child = KidLock.child(this, p.id);
         if (!isActive) {
             opts.add(Tr.s(R.string.prof_switch_to, p.name));
             acts.add(() -> {
                 if (Profiles.switchTo(this, p.id)) {
+                    if (child) { toHome(); return; } // its own, and only the PIN leads back
                     V.loadTheme(this);
                     V.artAccent = null;
                     accent = V.themeAccent;
@@ -5460,6 +5508,10 @@ public class SettingsActivity extends Activity {
                     postFocus(list, () -> focusRow(p.name));
                 }
             });
+        }
+        if (child) {
+            opts.add(SettingsIndex.KIDS_APPS.title());
+            acts.add(() -> withPin(() -> pickApps(true, p.id)));
         }
         opts.add(Tr.s(R.string.prof_choose_avatar));
         acts.add(() -> showAvatarPicker(p));
@@ -5473,6 +5525,17 @@ public class SettingsActivity extends Activity {
         }));
         opts.add(Tr.s(R.string.prof_upload_photo));
         acts.add(this::showPhoneSetup);
+        if (!isActive && !child) { // never the one you're in: there is always a way back
+            opts.add(Tr.s(R.string.kc_on));
+            acts.add(() -> withPin(() -> childMade(p)));
+        } else if (child) {
+            opts.add(Tr.s(R.string.kc_off));
+            acts.add(() -> withPin(() -> {
+                KidLock.grownUp(this, p.id);
+                build(false);
+                postFocus(list, () -> focusRow(p.name));
+            }));
+        }
         if (all.size() == 1 && Profiles.hasProfiles(this)) {
             opts.add(Tr.s(R.string.prof_turn_off));
             acts.add(() -> glassMenu.confirm(Tr.s(R.string.prof_turn_off_title),

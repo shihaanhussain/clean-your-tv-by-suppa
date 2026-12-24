@@ -561,6 +561,30 @@
     <!-- en: choose apps child kids tiles -->
     <string name="set_kids_apps_words">wybierz aplikacje dzieci</string>
 
+    <!-- en: Child\'s profile -->
+    <string name="set_kid_profile">Profil dziecka</string>
+
+    <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
+    <string name="set_kid_profile_help">Otwiera ekran dla dzieci z jego aplikacjami. Pozostałe profile proszą wtedy o kod PIN po włączeniu telewizora</string>
+
+    <!-- en: child kids profile person family account pin who is watching -->
+    <string name="set_kid_profile_words">dziecko dzieci profil osoba rodzina konto pin kto ogląda</string>
+
+    <!-- en: Kids -->
+    <string name="kc_name">Dzieci</string>
+
+    <!-- en: Child -->
+    <string name="kc_child">Dziecko</string>
+
+    <!-- en: Make it a child\'s profile -->
+    <string name="kc_on">Zmień w profil dziecka</string>
+
+    <!-- en: Make it an ordinary profile -->
+    <string name="kc_off">Zmień w zwykły profil</string>
+
+    <!-- en: Ready. Choose it in the list of profiles -->
+    <string name="kc_ready">Gotowe. Wybierz go na liście profili</string>
+
     <!-- en: What shall we watch? -->
     <string name="kh_title">Co oglądamy?</string>
 
@@ -4507,8 +4531,8 @@
     <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
     <string name="wn_small">Zmieniasz wygląd w Ustawieniach, a twój prawdziwy ekran widać obok, w małym oknie, od razu.</string>
 
-    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
-    <string name="wn_kids">Duże kafelki tylko wybranych aplikacji. Wyjście wymaga kodu PIN. W Ustawieniach, Blokada rodzicielska.</string>
+    <!-- en: Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Tylko wybrane aplikacje, także jako profil dziecka. Wyjście wymaga kodu PIN. W Ustawieniach, Blokada rodzicielska.</string>
 
     <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
     <string name="wn_black">Dla ekranów OLED: panele i cienie stają się całkiem czarne. W Ustawieniach, Wygląd.</string>

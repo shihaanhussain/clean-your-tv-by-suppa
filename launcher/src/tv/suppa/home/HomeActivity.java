@@ -828,6 +828,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         super.onStop();
         CrashGuard.homeUp(this, false); // a newer copy of Home already up stays up
         if (!isFinishing()) HomeButtonService.homeLeft(); // the child lock looks at what's there now (2.1.0)
+        if (kidsUp() && profilesUp()) profileOverlay.dismiss(); // the PIN was given, then nobody chose: the child's again
         started = false;
         songWatch(); // lets go of the music while Home is away (1.9.0)
         if (wall != null) wall.pause();
@@ -983,7 +984,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         applyIntentExtras(intent);
         // Home pressed while "Who's watching?" is open closes it (keeps the profile), like the other sheets.
         // Not on the wake intent itself: that's the one asking.
-        if (!wakeAsk && profileOverlay != null && profileOverlay.isOpen()) profileOverlay.dismiss();
+        if (!wakeAsk && profilesUp() && !profileOverlay.locked()) profileOverlay.dismiss();
         if (whatsNew != null && whatsNew.isOpen()) whatsNew.dismiss();
         if (glassMenu != null && glassMenu.isOpen()) glassMenu.dismiss(false);
         if (searchSheet != null && searchSheet.isOpen()) searchSheet.dismiss();
@@ -1005,7 +1006,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     @Override public void onBackPressed() {
-        if (kidsUp()) return;
+        if (kidsUp() && !profilesUp()) return;
         if (whatsNew != null && whatsNew.handleBack()) return;
         if (profileOverlay != null && profileOverlay.handleBack()) return;
         if (glassMenu != null && glassMenu.handleBack()) return;
@@ -1031,7 +1032,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (e.getAction() == KeyEvent.ACTION_DOWN) intro.skip();
             return true;
         }
-        if (kidsUp()) return kids.key(e); // the kids' home: its tiles, and nothing of Home's
+        if (profilesUp() && profileOverlay.locked()) return profileOverlay.key(e);
+        if (kidsUp() && !profilesUp()) return kids.key(e); // the kids' home: its tiles, and nothing of Home's
         if (backdrop != null && e.getAction() == KeyEvent.ACTION_DOWN) backdrop.stir();
         okHeld = okHeldAfter(okHeld, e.getAction(), e.getKeyCode()); // past the welcome's own: the Spotlight holds a change while OK is down (1.9.0)
         // A repeat of the Up/Down that's waiting for its rows' layout: that press moves once, when they're laid out
@@ -1695,6 +1697,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 U.MAIN.postDelayed(whatsNewCheck, 600); // "What's new" waited for the picker
                 offerUpdateSoon(1400); // and so did an update notice
                 if (changed) handleProfileChange(true);
+                kidsHome();
+                if (kidsUp()) { // a child's profile: its home, and none of your apps at power-on
+                    startAt = 0;
+                    return;
+                }
                 // A new profile's Home starts on the spotlight too. After a switch, build() gave focus back to the
                 // top-bar button Android picked when the picker closed, so the first Down only reached More info.
                 focusDefault();
@@ -1717,6 +1724,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             @Override public void onClosed() {
                 startAt = 0; // Back instead of a profile: you want Home
                 updateAtmospherePause();
+                if (kidsUp()) { kidsHome(); return; } // the child's again
                 U.MAIN.postDelayed(whatsNewCheck, 600);
                 offerUpdateSoon(1400);
                 if (profileBtn != null && profileBtn.getVisibility() == View.VISIBLE) profileBtn.post(profileBtn::requestFocus);
@@ -1737,7 +1745,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadWeather();
         if (barFocus >= 0 && barFocus < topBarBtns.size()) topBarBtns.get(barFocus).requestFocus();
         if (reopenWhatsNew) openWhatsNew();
-        if (kidsUp()) { kids.close(); kidsHome(); } // built again: over the new page
+        if (kidsUp()) kids.close();
+        if (started) kidsHome(); // built again: over the new page
     }
 
     /** Where focus goes when Details closes: the tile it was opened from. If Continue watching or the Watchlist was
@@ -1767,10 +1776,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private boolean kidsUp() { return kids != null && kids.isOpen(); }
 
+    private boolean profilesUp() { return profileOverlay != null && profileOverlay.isOpen(); }
+
+    /** Behind the kids' home: your own photos, never a film's or a series' picture. */
+    private Bitmap kidsArt(Bitmap b) {
+        return wallpaperMode() ? b : null;
+    }
+
     /** The kids' home comes up when it's on, and goes when it isn't; its tiles and the time follow. */
     private void kidsHome() {
         if (kids == null) kids = new KidsHome(this, root);
-        if (!KidLock.kidsHome(this)) { kids.close(); return; }
+        if (!KidLock.kidsHome(this)) {
+            kids.close();
+            // "Who's watching?" wasn't answered before Android restarted SuppA; a start asks by itself
+            if (KidLock.asking(this) && wakeAt == 0 && !introUp() && profileOverlay != null && !profilesUp()) profileOverlay.show(true);
+            return;
+        }
         if (!kidsUp()) { // whatever is open on Home closes under it
             if (whatsNew != null && whatsNew.isOpen()) whatsNew.dismiss();
             if (profileOverlay != null && profileOverlay.isOpen()) profileOverlay.dismiss();
@@ -1780,12 +1801,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (searchSheet != null && searchSheet.isOpen()) searchSheet.dismiss();
             if (ambient) exitAmbient(false);
         }
-        kids.show(apps, wall == null ? null : wall.current());
+        kids.show(apps, wall == null ? null : kidsArt(wall.current()));
     }
 
-    /** The PIN was right. */
+    /** The PIN was right: Home again. From a child's own profile that's into a grown-up's; with more than one you choose. */
     void leaveKidsHome() {
         KidLock.setKidsHome(this, false);
+        if (KidLock.kidsHome(this)) {
+            java.util.List<Profiles.Profile> up = KidLock.grownUps(this);
+            if (up.size() > 1) {
+                profileOverlay.show(false);
+                return;
+            }
+            if (up.isEmpty()) KidLock.grownUp(this, Profiles.activeId(this)); // only children's are left: nobody is shut in
+            else if (Profiles.switchTo(this, up.get(0).id)) handleProfileChange(true);
+        }
         if (kids != null) kids.close();
         focusDefault();
     }
@@ -2290,7 +2320,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** "Who's watching?" after a TV start, if this TV asks; false when it doesn't. */
     private boolean askWhosWatching() {
         if (!Profiles.isMultiProfile(this) || !prefs.getBoolean(U.P_PROFILE_WAKE, false)) return false;
-        if (profileOverlay == null || profileOverlay.isOpen()) return false;
+        if (profileOverlay == null || profileOverlay.isOpen()) return profilesUp() && profileOverlay.locked();
         profileOverlay.show(true);
         updateAtmospherePause();
         return true;
@@ -7516,7 +7546,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** The wide page's shade takes on the picture's own dark tone, leaning to the theme's; the line under the time its ink. */
     private void toneShade(final Bitmap picture) {
-        if (kidsUp()) kids.picture(picture);
+        if (kidsUp()) kids.picture(kidsArt(picture));
         final WideShade w = wideShade;
         if (w == null) return;
         final int theme = 0xFF000000 | V.BG;

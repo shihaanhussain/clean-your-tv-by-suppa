@@ -11069,7 +11069,7 @@ public final class RefreshRegression {
         String opens = cut(home, "private boolean openStartApp() {", "\n    }\n");
         truth(ordered(opens, "startAt = 0;", "!Apps.startDue(at,", "Apps.startApp(this)", "Apps.launch(this, a)"), "once per start");
         truth(home.contains("if (!askWhosWatching()) openStartApp();") && home.contains("if (!askWhosWatching() && !openStartApp()) {"), "after the opening, and after who's watching when it asks");
-        equal(4, count(home, "startAt = 0;"), "opened, or you left the picker for something else: not again");
+        equal(5, count(home, "startAt = 0;"), "opened, or you left the picker for something else (a child's profile too): not again");
         equal("s", Backup.Policy.expectedType("start_opens"), "a backup keeps it");
         for (String q : new String[] {"power on", "autostart"}) equal("layout.start_opens", firstHit(q, ""), "search: " + q);
         for (String q : new String[] {"welcome", "intro", "splash", "boot"}) equal("layout.intro", firstHit(q, ""), "search: " + q);
@@ -11156,7 +11156,7 @@ public final class RefreshRegression {
         truth(ordered(cut(kidSvc, "@Override public void onAccessibilityEvent(", "\n    }\n"), "lastCls = cls;", "kidSeen(pkg, cls);"), "every app that comes to the front is looked at");
         truth(cut(kidSvc, "Intent.ACTION_SCREEN_OFF.equals(a)", "Intent.ACTION_SCREEN_ON.equals(a)").contains("kidOpen = null;"), "TV off: the lock is shut again");
         String kidSet = readSource("SettingsActivity.java");
-        equal(5, count(kidSet, "() -> withPin("), "every row of it asks for the PIN");
+        equal(9, count(kidSet, "() -> withPin("), "every row of it asks for the PIN, and so does making a profile a child's, its apps, and undoing it");
         truth(cut(kidSet, "@Override protected void onStop() {", "\n    }\n").contains("kidOk = false;"), "and asks again when you come back");
         truth(!readSource("Backup.java").contains("kidlock") && KidLock.FILE.equals("kidlock"), "in a file of its own: never in a backup, and a restore leaves it");
         for (String q : new String[] {"parental", "pin"}) equal("device.kid_pin", firstHit(q, ""), "search: " + q);
@@ -13381,6 +13381,31 @@ public final class RefreshRegression {
         truth(cut(depth, "private void fit(Canvas c, Drawable d) {", "\n    }\n").contains("c.scale(getWidth() / 1920f, getHeight() / 1080f);"), "at its place on the screen, not in the picture");
     }
 
+    /** A child's own profile (2.1.0): the kids' home with its own apps; the other profiles ask for the PIN when the TV starts. */
+    private static void childProfile(String home, String settings) throws Exception {
+        truth(KidLock.timed(false, false) && KidLock.timed(true, true) && !KidLock.timed(true, false), "TV time is the child's once a child has a profile, not a grown-up's evening");
+        truth(!ProfileOverlay.asks(false, false) && !ProfileOverlay.asks(true, true) && ProfileOverlay.asks(true, false), "at a start a grown-up's profile asks for the PIN, the child's own doesn't");
+        String lock = readSource("KidLock.java"), pick = readSource("ProfileOverlay.java"), svc = readSource("HomeButtonService.java"), prof = readSource("Profiles.java");
+        truth(cut(lock, "static boolean kidsHome(Context c) {", "\n    }\n").contains("prefs(c).contains(CHILD + Profiles.activeId(c))"), "a child's profile in use is the kids' home, also after the plug was pulled");
+        truth(!svc.contains("KidLock.kidsHome(") && cut(lock, "static int check(", "\n    }\n").contains("kept(c) && outside(pkg, true, theirs(c)"), "while it asks who's watching, nothing else opens either: a Netflix button on the remote");
+        truth(cut(svc, "private void kidCount() {", "\n    }\n").contains("KidLock.timed(this)"), "only the child's minutes count");
+        String show = cut(pick, "void show(boolean isWakeMode) {", "// Manage profiles pill"), all = cut(pick, "void show(boolean isWakeMode) {", "// Every card has");
+        truth(ordered(show, "locked = isWakeMode && KidLock.anyChild(act);", "KidLock.setAsking(act, locked);", "asks(locked, KidLock.child(act, p.id))"), "it stays asked, also if Android restarts SuppA meanwhile");
+        truth(all.split("guarded\\(", -1).length == 4, "a grown-up's card, Add and Manage: all three behind the PIN");
+        truth(ordered(cut(pick, "void dismiss() {", "\n    }\n"), "if (locked) {", "LockActivity.ask(act,", "return;", "dismissInternal(true);"), "nor is Back a way past it");
+        truth(cut(home, "@Override protected void onNewIntent(Intent intent) {", "\n    }\n").contains("if (!wakeAsk && profilesUp() && !profileOverlay.locked()) profileOverlay.dismiss();"), "nor Home");
+        String leave = cut(home, "void leaveKidsHome() {", "\n    }\n");
+        truth(ordered(leave, "KidLock.setKidsHome(this, false);", "KidLock.grownUps(this)", "profileOverlay.show(false);", "Profiles.switchTo(this, up.get(0).id)"), "out of a child's profile is into a grown-up's; with more than one you choose");
+        truth(leave.contains("if (up.isEmpty()) KidLock.grownUp(this, Profiles.activeId(this));"), "and nobody is shut in when only a child's profile is left");
+        truth(ordered(cut(home, "@Override public void onSelected(", "\n            }\n"), "kidsHome();", "if (kidsUp()) {", "startAt = 0;", "return;", "openStartApp();"), "the child's home, and no app of yours at power-on");
+        truth(ordered(cut(home, "private void kidsHome() {", "\n    }\n"), "if (!KidLock.kidsHome(this)) {", "KidLock.asking(this)", "profileOverlay.show(true)"), "still unanswered: asked again");
+        truth(cut(home, "private Bitmap kidsArt(", "\n    }\n").contains("wallpaperMode() ? b : null"), "your own photos behind it, never a film's picture");
+        truth(cut(prof, "static boolean delete(", "\n    }\n").contains("KidLock.grownUp(c, id)") && cut(prof, "static synchronized boolean turnOff(", "\n    }\n").contains("KidLock.grownUp(c, id)"), "a deleted child's mark goes too: its number can be somebody else's later");
+        String add = cut(settings, "private void addChild() {", "\n    }\n");
+        truth(ordered(add, "Profiles.add(this, name", "Profiles.sameLook(this, p.id)", "childMade(p)") && ordered(cut(settings, "private void childMade(", "\n    }\n"), "KidLock.setKids(this, p.id,", "putBoolean(U.P_PROFILE_WAKE, true)", "pickApps(true, p.id)"), "made in one go: name, apps, and the TV asks who's watching");
+        truth(cut(settings, "private void openProfileActions(", "\n    }\n").contains("if (!isActive && !child)"), "you can't make the profile you're in a child's: there is always a way back");
+    }
+
     private static void v210Checks() throws Exception {
         String settings = readSource("SettingsActivity.java"), home = readSource("HomeActivity.java"), details = readSource("DetailsSheet.java");
         // True black: every dark surface is off on an OLED screen, and the theme keeps its accent
@@ -13443,12 +13468,12 @@ public final class RefreshRegression {
         truth(readSource("AtmosphereView.java").contains("!held && effect != EFF_NONE"), "the weather stands still where it is, it doesn't vanish");
         // The kids' home
         truth(KidLock.forKids("a.disney", "Disney+") && !KidLock.forKids("com.sdmc.keyburn9660WW", "com.sdmc.keyburn") && KidLock.forKids("tv.shop", "Shop.app") && !KidLock.forKids("com.android.tv.settings", "Settings"), "only apps with a name, and not the TV's settings");
-        truth(cut(home, "private void toneShade(final Bitmap picture) {", "if (w == null) return;").contains("if (kidsUp()) kids.picture(picture);"), "opened before the photo was there (a start): it comes in behind");
+        truth(cut(home, "private void toneShade(final Bitmap picture) {", "if (w == null) return;").contains("if (kidsUp()) kids.picture(kidsArt(picture));"), "opened before the photo was there (a start): it comes in behind");
         truth(readSource("KidsHome.java").contains("else if (tried && name != null"), "a letter only for an app without a logo, never on the way to one");
         truth(ordered(cut(readSource("KidsHome.java"), "void show(", "\n    }\n"), "fill(all);", "if (!page.hasFocus()) focus();"), "back from an app or the PIN: a tile has the highlight");
         truth(KidLock.held(android.view.KeyEvent.KEYCODE_SETTINGS) && KidLock.held(android.view.KeyEvent.KEYCODE_APP_SWITCH) && !KidLock.held(android.view.KeyEvent.KEYCODE_VOLUME_UP) && !KidLock.held(android.view.KeyEvent.KEYCODE_DPAD_CENTER) && !KidLock.held(android.view.KeyEvent.KEYCODE_BACK), "the buttons that lead out of it do nothing; sound, OK and Back do");
-        truth(cut(readSource("HomeButtonService.java"), "private boolean otherKey(KeyEvent e) {", "\n    }\n").startsWith("private boolean otherKey(KeyEvent e) {\n        if (KidLock.held(e.getKeyCode()) && KidLock.kidsHome(this)) return true;"), "held before a job of theirs");
-        truth(ordered(cut(readSource("HomeButtonService.java"), "private void kidSeen(", "\n    }\n"), "KidLock.googles(pkg) && KidLock.kidsHome(this)", "openSuppA();", "return;"), "Google's home or side panel comes up all the same: back to the kids' home at once");
+        truth(cut(readSource("HomeButtonService.java"), "private boolean otherKey(KeyEvent e) {", "\n    }\n").startsWith("private boolean otherKey(KeyEvent e) {\n        if (KidLock.held(e.getKeyCode()) && KidLock.kept(this)) return true;"), "held before a job of theirs");
+        truth(ordered(cut(readSource("HomeButtonService.java"), "private void kidSeen(", "\n    }\n"), "KidLock.googles(pkg) && KidLock.kept(this)", "openSuppA();", "return;"), "Google's home or side panel comes up all the same: back to the kids' home at once");
         truth(KidLock.googles("com.google.android.apps.tv.launcherx") && !KidLock.googles("com.android.systemui"), "Google's home, not the TV's volume bar");
         truth(ordered(cut(readSource("KidsHome.java"), "private void build(", "\n    }\n"), "FOCUS_BLOCK_DESCENDANTS", "host.addView(page"), "Home's own tiles can't have the highlight under it: OK opened Nuvio");
         truth(readSource("KidsHome.java").contains("Apps.launch(act, a, false)") && cut(readSource("Apps.java"), "static boolean launch(Context c, App a, boolean count) {", "\n    }\n").split("if \\(count\\) noteLaunch\\(c, a.pkg\\);", -1).length == 3, "what the kids open doesn't move your own apps about");
@@ -13481,9 +13506,10 @@ public final class RefreshRegression {
         equal(45, KidLock.minutesLeft(60 * 60_000L, 15 * 60_000L), "what's left of the hour");
         equal(0, KidLock.minutesLeft(60 * 60_000L, 70 * 60_000L), "never less than nothing");
         equal(-1, KidLock.minutesLeft(Long.MAX_VALUE, 5), "no limit: nothing to say");
-        truth(ordered(cut(home, "@Override public boolean dispatchKeyEvent(KeyEvent e) {", "if (backdrop != null"), "kidsUp()", "return kids.key(e)"), "in the kids' home no key reaches Home");
+        truth(ordered(cut(home, "@Override public boolean dispatchKeyEvent(KeyEvent e) {", "if (backdrop != null"), "profileOverlay.locked()) return profileOverlay.key(e)", "if (kidsUp() && !profilesUp()) return kids.key(e)"), "in the kids' home no key reaches Home");
         truth(ordered(cut(home, "@Override public void onBackPressed() {", "\n    }\n"), "kidsUp()", "whatsNew"), "nor does Back");
-        truth(cut(settings, "@Override protected void onStart() {", "\n    }\n").contains("KidLock.kidsHome(this)"), "and Settings doesn't open over it");
+        truth(cut(settings, "@Override protected void onStart() {", "\n    }\n").contains("KidLock.kept(this)"), "and Settings doesn't open over it");
+        childProfile(home, settings);
         truth(!code(readSource("Backup.java")).contains("kidlock"), "still never in a backup");
         // The small screen beside Settings: Home itself, smaller
         truth(settings.contains("else if (U.P_BLACK.equals(key)) refreshAll();"), "True black: Settings is drawn again at once, in black");

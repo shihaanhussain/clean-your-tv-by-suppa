@@ -207,6 +207,14 @@
     <string name="set_kids_apps">Apps for the kids</string>
     <string name="set_kids_apps_help">Up to 12. SuppA can\'t see inside an app: YouTube and Netflix need their own kids\' profile</string>
     <string name="set_kids_apps_words">choose apps child kids tiles</string>
+    <string name="set_kid_profile">Child\'s profile</string>
+    <string name="set_kid_profile_help">Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts</string>
+    <string name="set_kid_profile_words">child kids profile person family account pin who is watching</string>
+    <string name="kc_name">Kids</string>
+    <string name="kc_child">Child</string>
+    <string name="kc_on">Make it a child\'s profile</string>
+    <string name="kc_off">Make it an ordinary profile</string>
+    <string name="kc_ready">Ready. Choose it in the list of profiles</string>
     <string name="kh_title">What shall we watch?</string>
     <plurals name="kh_left">
         <item quantity="one">%d minute left today</item>
@@ -1758,7 +1766,7 @@
     <string name="wn_film">Its picture now fills the screen. Press Down for the cast and similar titles. The card is still in Settings.</string>
     <string name="wn_pick">It now asks two quick things first: film or series, and your mood. OK twice picks anything.</string>
     <string name="wn_small">Change the look in Settings and your real Home stands beside the list, small, so you see it at once.</string>
-    <string name="wn_kids">Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock.</string>
+    <string name="wn_kids">Only the apps you choose, also as a child\'s own profile. Leaving needs the PIN. In Settings, under Child lock.</string>
     <string name="wn_black">For OLED screens: panels and shades turn pure black. Under Look &amp; feel in Settings.</string>
 
     <!-- All apps (AllAppsActivity), 1.7.0 -->
