@@ -4374,7 +4374,7 @@ public final class RefreshRegression {
                 && fireUninstall.indexOf("getString(R.string.uninstall_firetv_no_home),\n                    new String[] {getString(R.string.ok)}, -1, pick -> { });\n            return;\n        }")
                         > fireUninstall.indexOf("if (!enabled(AMAZON_HOME)) {"),
                 "with Amazon's home switched off it says so, with only an OK, and stops");
-        truth(fireUninstall.contains("glassMenu.confirm(getString(R.string.uninstall_firetv_title), getString(R.string.uninstall_firetv_text),\n"
+        truth(fireUninstall.contains("glassMenu.confirmDanger(getString(R.string.uninstall_firetv_title), getString(R.string.uninstall_firetv_text),\n"
                 + "                getString(R.string.uninstall_firetv_yes), this::openUninstall);")
                 && !fireUninstall.contains("restoreGoogleHome") && !fireUninstall.contains("AdbLocal"),
                 "otherwise one question, then Android's uninstall screen: no Google home to put back, no debugging needed");
@@ -8624,6 +8624,10 @@ public final class RefreshRegression {
         truth(page.contains("stayAt(playBtn, true);") && page.contains("stayAt(closeBtn, false);")
                 && page.contains("v.setNextFocusLeftId(v.getId());") && page.contains("v.setNextFocusRightId(v.getId());"), "the ends of the button row are ends");
         equal(2, cut(page, "private LinearLayout pill(", "\n    }\n").split("V.tint\\(p, idleText\\)", -1).length - 1, "a button at rest looks the same before and after");
+        // seen on the projector: "Uninstall SuppA safely?" had the highlight on "Restore & uninstall", so a second OK by mistake went ahead
+        String ask = code(readSource("SettingsActivity.java"));
+        truth(ask.contains("glassMenu.confirmDanger(Tr.s(R.string.uninst_title),") && ask.contains("glassMenu.confirmDanger(getString(R.string.uninstall_firetv_title),"),
+                "uninstalling starts on Cancel, like deleting a profile");
         // seen on the projector: "BORN NULL" (TMDB sends null for what it doesn't know, and optString reads that as the word)
         for (String f : new String[] {"Streaming.java", "ForYou.java"}) for (String key : new String[] {"birthday", "place_of_birth", "biography", "overview", "character", "job", "air_date"})
             truth(!code(readSource(f)).contains("optString(\"" + key + "\""), f + ": " + key + " can be null, so it's read with Streaming.said");
@@ -9460,6 +9464,19 @@ public final class RefreshRegression {
         truth(home.contains("private final Runnable quietAppsLoad = () -> { if (!isDestroyed()) loadApps(true); };"), "and that load redraws only on a change");
         // Why it showed: the dock holds only apps in Home's list, so a pick Home's old list didn't have stayed out of it
         equal("[a]", Apps.dockPkgs("a,b", null, Arrays.asList("a"), null).toString(), "an old list: the new app is left out");
+        // seen on the projector: a hidden app brought back said "back on Home", and wasn't in the row
+        java.util.Map<String, Integer> was = new java.util.HashMap<>();
+        was.put("c", 2); was.put("a", 0); was.put("z", 9);
+        equal("[a, b, c, d, z]", Apps.backInRow("b,d", was).toString(), "hidden apps go back where they were, or at the end");
+        equal("[b, d]", Apps.backInRow("b,d", new java.util.HashMap<>()).toString(), "one that wasn't in the row stays out of it");
+        was.clear(); was.put("b", 0);
+        equal("[b, d]", Apps.backInRow("b,d", was).toString(), "already pinned again: once, where it is now");
+        List<String> full = new ArrayList<>(); for (int i = 0; i < Apps.DOCK_MAX; i++) full.add("p" + i);
+        equal(full, Apps.backInRow(String.join(",", full), was), "a full row pushes none of your apps out");
+        equal("i", Backup.Policy.expectedType("row_at_com.example.app"), "and a backup knows what the place is");
+        for (String f : new String[] {"HomeActivity.java", "AllAppsActivity.java"})
+            truth(code(readSource(f)).contains("Apps.hide(this, a.pkg, ") && !code(readSource(f)).contains("putBoolean(\"hide_\""), f + ": hides in one way, which remembers the place");
+        truth(code(readSource("SettingsActivity.java")).contains("Apps.unhideAll(this);"), "Settings puts them back");
         equal("[a, b]", Apps.dockPkgs("a,b", null, Arrays.asList("a", "b"), null).toString(), "the list read again: it's there");
     }
 

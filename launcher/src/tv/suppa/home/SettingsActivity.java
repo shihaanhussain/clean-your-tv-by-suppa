@@ -2832,7 +2832,7 @@ public class SettingsActivity extends Activity {
     private void uninstallSuppASafely() {
         final String pkg = getPackageName();
         final String cls = pkg + ".HomeButtonService";
-        glassMenu.confirm(Tr.s(R.string.uninst_title),
+        glassMenu.confirmDanger(Tr.s(R.string.uninst_title),
                 Tr.s(R.string.uninst_text),
                 Tr.s(R.string.uninst_yes), () -> {
                     say(Tr.s(R.string.uninst_restoring), Toast.LENGTH_SHORT);
@@ -2864,7 +2864,7 @@ public class SettingsActivity extends Activity {
                     new String[] {getString(R.string.ok)}, -1, pick -> { });
             return;
         }
-        glassMenu.confirm(getString(R.string.uninstall_firetv_title), getString(R.string.uninstall_firetv_text),
+        glassMenu.confirmDanger(getString(R.string.uninstall_firetv_title), getString(R.string.uninstall_firetv_text),
                 getString(R.string.uninstall_firetv_yes), this::openUninstall);
     }
 
@@ -5028,9 +5028,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void unhideAll() {
-        SharedPreferences.Editor e = prefs.edit();
-        for (String k : new ArrayList<>(prefs.getAll().keySet())) if (k.startsWith("hide_")) e.remove(k);
-        e.apply();
+        Apps.unhideAll(this);
         say(Tr.s(R.string.unhide_apps), Toast.LENGTH_SHORT);
     }
 

@@ -6022,8 +6022,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else if (pick == R.string.hm_app_hide) {
                 // Hidden apps leave the dock too, and nothing takes their place.
                 int at = dock.indexOf(a.pkg);
-                if (dock.remove(a.pkg)) Apps.saveDock(this, dock);
-                prefs.edit().putBoolean("hide_" + a.pkg, true).apply();
+                Apps.hide(this, a.pkg, dock);
                 if (at >= 0) focusDockSlot(at);
             } else {
                 Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg)));

@@ -613,13 +613,10 @@ public class AllAppsActivity extends Activity {
                     case 3: e.putString("cat_" + a.pkg, Apps.LISTEN); break;
                     case 4: e.putString("cat_" + a.pkg, Apps.TOOLS); break;
                     case 5: {
-                        e.putBoolean("hide_" + a.pkg, true);
                         refocus = null;
-                        if (isInDock(a.pkg)) { // hidden apps leave the dock; nothing takes their place
-                            List<String> order = new ArrayList<>();
-                            for (Apps.App d : dockApps) if (!d.pkg.equals(a.pkg)) order.add(d.pkg);
-                            Apps.saveDock(this, order);
-                        }
+                        List<String> order = new ArrayList<>();
+                        for (Apps.App d : dockApps) order.add(d.pkg);
+                        Apps.hide(this, a.pkg, order);
                         break;
                     }
                     case 7: startTileMove(wrap); return;

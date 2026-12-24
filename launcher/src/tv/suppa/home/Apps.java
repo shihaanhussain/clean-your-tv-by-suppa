@@ -323,6 +323,49 @@ final class Apps {
         e.putString(U.P_DOCK_ORDER, sb.toString()).apply();
     }
 
+    /** Where an app sat in the row when it was hidden: "row_at_" + its package. */
+    static final String ROW_AT = "row_at_";
+
+    /** The row with the apps that were hidden back where they were ({@code was}: package to place), while there's room. */
+    static List<String> backInRow(String order, Map<String, Integer> was) {
+        List<String> row = new ArrayList<>();
+        for (String p : (order == null ? "" : order).split(",")) if (!p.trim().isEmpty()) row.add(p.trim());
+        List<String> back = new ArrayList<>(was.keySet());
+        Collections.sort(back, (a, b) -> was.get(a) - was.get(b)); // the first places first, so each lands where it was
+        for (String p : back) if (!row.contains(p) && row.size() < DOCK_MAX) row.add(Math.min(was.get(p), row.size()), p);
+        return row;
+    }
+
+    /** Hides an app everywhere on Home. It leaves the row too ({@code dock}), nothing takes its place, and its own is remembered. */
+    static void hide(Context c, String pkg, List<String> dock) {
+        SharedPreferences.Editor e = U.prefs(c).edit().putBoolean("hide_" + pkg, true);
+        int at = dock.indexOf(pkg);
+        if (at >= 0) {
+            e.putInt(ROW_AT + pkg, at);
+            List<String> left = new ArrayList<>(dock);
+            left.remove(pkg);
+            saveDock(c, left);
+        }
+        e.apply();
+    }
+
+    /** Every hidden app back, those from the row in their old places. */
+    static void unhideAll(Context c) {
+        SharedPreferences p = U.prefs(c);
+        SharedPreferences.Editor e = p.edit();
+        Map<String, Integer> was = new LinkedHashMap<>();
+        for (Map.Entry<String, ?> en : p.getAll().entrySet()) {
+            String k = en.getKey();
+            if (k.startsWith("hide_")) e.remove(k);
+            if (k.startsWith(ROW_AT)) {
+                e.remove(k);
+                if (en.getValue() instanceof Integer && p.getBoolean("hide_" + k.substring(ROW_AT.length()), false)) was.put(k.substring(ROW_AT.length()), (Integer) en.getValue());
+            }
+        }
+        e.apply();
+        if (!was.isEmpty()) saveDock(c, backInRow(p.getString(U.P_DOCK_ORDER, null), was));
+    }
+
     /** Apps by how you use them: your Nuvio app first, then the most opened, the most recent, the seed order, A-Z. */
     static List<App> favourites(Context c, List<App> all, int max) {
         SharedPreferences p = U.prefs(c);

@@ -141,7 +141,7 @@ final class Backup {
             if (key.startsWith("hide_") || key.startsWith("pin_") || key.startsWith("svc_hide_") || key.startsWith("svc_pin_")) return "b";
             if (key.startsWith("cat_") || key.startsWith("guide_cat_") || key.startsWith("guide_lang_")) return "s";
             if (key.startsWith("last_")) return "l";
-            if (key.startsWith("count_")) return "i";
+            if (key.startsWith("count_") || key.startsWith(Apps.ROW_AT)) return "i";
             if (U.P_PROFILES.equals(key) || U.P_PROFILE_ACTIVE.equals(key)) return "s";
             // shared settings new in 1.5.0: a TV that never set them has no value to compare a backup's with
             if (Addons.P_LIST.equals(key) || IconPacks.P_PACK.equals(key)) return "s";
