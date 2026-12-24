@@ -13890,10 +13890,10 @@ public final class RefreshRegression {
         float[] q = AppPage.place(AppPage.QUIET, 8, 2, 0);
         equal(36, q.length, "eight apps and the ring, four numbers each");
         for (int i = 0; i < 8; i++) {
-            truth(q[4 * i] == 88 + i * 178 && q[4 * i + 1] == 816 && q[4 * i + 2] == 148 && q[4 * i + 3] == 148, "tile " + i + ": all the same size, also the one you're on");
+            truth(q[4 * i] == 88 + i * 250 && q[4 * i + 1] == 836 && q[4 * i + 2] == 228 && q[4 * i + 3] == 128, "tile " + i + ": all the same size, also the one you're on");
             equal(0f, AppPage.opened(AppPage.QUIET, q[4 * i + 2], q[4 * i + 3]), "none of them opens");
         }
-        truth(q[32] == q[8] && q[33] == q[9] && q[34] == 148 && q[35] == 148, "the ring is round the one you're on");
+        truth(q[32] == q[8] && q[33] == q[9] && q[34] == 228 && q[35] == 128, "the ring is round the one you're on");
         // just names
         float[] n = AppPage.place(AppPage.NAMES, 8, 3, 0);
         for (int i = 0; i < 8; i++) {
@@ -13920,7 +13920,7 @@ public final class RefreshRegression {
                     int k = 4 * open;
                     boolean names = page == AppPage.NAMES;
                     truth(names ? at[k + 1] >= 132 && at[k + 1] + at[k + 3] <= 960 : at[k] >= 86 && at[k] + at[k + 2] <= 1834, "layout " + page + ", " + open + " of " + count + " is whole on screen, clear of the shows");
-                    if (page == AppPage.QUIET && count <= 9 || names && count <= 8 || page == AppPage.WIDE && count <= 6) equal(0, next, "layout " + page + ": " + count + " fit as they are");
+                    if (page == AppPage.QUIET && count <= 7 || names && count <= 8 || page == AppPage.WIDE && count <= 6) equal(0, next, "layout " + page + ": " + count + " fit as they are");
                     now = next;
                 }
                 equal(0, now, "layout " + page + ": back at the first of " + count + " it stands at its start again");
@@ -13990,6 +13990,57 @@ public final class RefreshRegression {
         // seen on the TV
         equal(640, AppPage.SHOWS_LEFT, "beside the names there is room for a whole line: the episode, what's left, when you'd be done");
         truth(readSource("PicturesActivity.java").contains("grid.setPadding(V.dp(20), V.dp(16), V.dp(20), V.dp(30));"), "Pictures: the room for the ring is inside what scrolls, so the rows fade at the real edge");
+
+        // every app like the streaming services: the same dark tile, only the logo on it, all logos as heavy as each other
+        for (String[] k : new String[][] {{"com.netflix.ninja", "netflix"}, {"com.apple.atve.androidtv.appletv", "appletv"}, {"com.apple.atve.sony.appletv", "appletv"},
+                {"com.amazon.amazonvideo.livingroom", "prime"}, {"com.disney.disneyplus", "disney"}, {"com.crunchyroll.crunchyroid", "crunchyroll"},
+                {"ca.bellmedia.cravetv", "crave"}, {"com.cbs.ca", "paramount"}, {"com.tubitv", "tubi"}}) equal(k[1], AppLogo.service(k[0]), "its own service's logo: " + k[0]);
+        for (String other : new String[] {"com.surfshark.vpnclient.android", "com.nuvio.app", "com.netflix.ninja.fake", null}) equal(null, AppLogo.service(other), "not a service: " + other);
+        String services = readSource("Streaming.java");
+        for (String k : AppLogo.SERVICES.values()) truth(services.contains("new Service(\"" + k + "\","), "a service SuppA knows: " + k);
+        final int no = 0, red = 0xFFE50914, black = 0xFF101010, snow = 0xFFFFFFFF;
+        equal(AppLogo.SHOW, AppLogo.reads(new int[] {no, red, red, red}), "a red logo reads on a dark tile as it is");
+        equal(AppLogo.SHOW, AppLogo.reads(new int[] {no, snow, red, red, red, red, red, red, black}), "a little black inside it doesn't matter");
+        equal(AppLogo.WHITE, AppLogo.reads(new int[] {no, no, black, black, black}), "a black logo is written in white");
+        equal(AppLogo.TURN, AppLogo.reads(new int[] {no, red, black, black, no}), "half of it black: that half turns white, its colours stay");
+        equal(0xFFEFEFEF, AppLogo.turned(black), "black turns white");
+        equal(0x80EFEFEF, AppLogo.turned(0x80101010), "as see-through as it was");
+        equal(red, AppLogo.turned(red), "red stays red");
+        equal(snow, AppLogo.turned(snow), "white stays white");
+        equal(AppLogo.TILE, AppLogo.reads(new int[] {no, 0x30FFFFFF, no}), "next to nothing there: its own icon");
+        final int blue = 0xFF0A35C0;
+        equal(AppLogo.WHITE, AppLogo.reads(new int[] {no, blue, blue, blue}), "a deep blue one is too dim on a dark tile: white");
+        // a logo on its own flat square comes off it
+        final int side = 40, plate = 0xFF10131F;
+        int[] icon = new int[side * side];
+        for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
+            boolean corner = (x < 3 || x > side - 4) && (y < 3 || y > side - 4), mark = x >= 12 && x < 28 && y >= 12 && y < 28, hole = x >= 18 && x < 22 && y >= 18 && y < 22;
+            icon[y * side + x] = corner ? 0 : mark && !hole ? red : plate;
+        }
+        int[] off = AppLogo.lift(icon, side, side);
+        equal(0, off[20] >>> 24, "the square is gone");
+        equal(0, off[5 * side + 5] >>> 24, "all of it");
+        equal(red, off[14 * side + 14], "the logo stays as it was");
+        equal(plate, off[20 * side + 20], "and so does what is inside it");
+        equal(plate, icon[20], "the icon itself is not touched");
+        equal(null, AppLogo.lift(new int[side * side], side, side), "nothing there: nothing to lift");
+        truth(AppLogo.square(icon, side, side), "a square with a logo on it");
+        int[] diamond = new int[side * side], small = new int[side * side];
+        for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
+            if (Math.abs(x - 20) + Math.abs(y - 20) < 19) diamond[y * side + x] = red;
+            if (x >= 12 && x < 28 && y >= 10 && y < 30) small[y * side + x] = black;
+        }
+        truth(!AppLogo.square(diamond, side, side), "a large diamond is the logo itself: nothing comes off it (Stremio)");
+        truth(!AppLogo.square(small, side, side), "and so is a shield with room round it (Surfshark)");
+        int[] plain = new int[side * side];
+        java.util.Arrays.fill(plain, plate);
+        equal(null, AppLogo.lift(plain, side, side), "only a square: it is the logo");
+        int[] halves = new int[side * side];
+        for (int i = 0; i < halves.length; i++) halves[i] = i % side < side / 2 ? red : snow;
+        equal(null, AppLogo.lift(halves, side, side), "a picture up to its edges stays whole");
+        String quietTile = cut(panelSource(), "private void glass(Canvas c, float w, float h) {", "\n    }\n");
+        truth(quietTile.contains("drawRoundRect") && !quietTile.contains("drawRect("), "its corners are drawn, not cut: cut ones look rough on a 1080p picture");
+        truth(panelSource().contains("if (page == AppPage.QUIET) return;"), "and nothing cuts them again");
 
         // drawn with care
         equal(148f, AppPage.icon(192, 148), "a sharp icon fills its tile");

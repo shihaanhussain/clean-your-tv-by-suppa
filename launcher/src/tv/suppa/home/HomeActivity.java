@@ -6168,6 +6168,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.IO.execute(() -> {
             final List<Apps.App> list = Apps.load(getApplicationContext());
             for (Apps.App a : Apps.dock(getApplicationContext(), list)) a.art = AppArt.of(getApplicationContext(), a, Apps.hasCustomIcon(getApplicationContext(), a.pkg));
+            if (page == AppPage.QUIET) for (Apps.App a : list) if (a.art != null) AppLogo.prepare(getApplicationContext(), a.art);
             final String sig = Apps.signature(list);
             U.MAIN.post(() -> {
                 if (gen != appsGen) return;

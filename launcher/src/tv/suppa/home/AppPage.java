@@ -2,7 +2,7 @@ package tv.suppa.home;
 
 /**
  * The ways SuppA's page can show your apps (2.0.0), and where each has them, in px of a 1920 x 1080 screen: one quiet
- * row of small icons, just their names in a list, or the wide panels ({@link WideRow}). Pure.
+ * row of logos on dark tiles, just their names in a list, or the wide panels ({@link WideRow}). Pure.
  */
 final class AppPage {
     /** Stored under U.P_PAGE. ICONS: not this page but the dock's row of icons, with the spotlight above it. */
@@ -10,8 +10,8 @@ final class AppPage {
     /** As Settings lists them. */
     static final int[] ALL = {QUIET, NAMES, WIDE, ICONS};
 
-    /** The quiet row: a tile, the gap, its top and corners. The name of the one you're on stands under it. */
-    static final int LEFT = 88, TILE = 148, GAP = 30, TOP = 816, TILE_R = 34;
+    /** The quiet row: a tile's width and height (as the streaming services' tiles), the gap, its top and corners. The name of the one you're on stands under it. */
+    static final int LEFT = 88, TILE_W = 228, TILE = 128, GAP = 22, TOP = 836, TILE_R = 24;
     /** The list: its first line, a line and the one you're on, how far down that one may stand, and its logo's tile. */
     static final int LIST_TOP = 132, LINE = 98, LINE_ON = 142, LIST_END = 960, LOGO = 116, LOGO_R = 28;
     /** The list's words: where they stand and how large they are; for the one you're on after the slash. */
@@ -35,7 +35,7 @@ final class AppPage {
         for (int i = 0; i < count; i++) {
             if (page == WIDE) put(out, i, wide[i][0] - slid, WideRow.TOP, wide[i][1], WideRow.HEIGHT);
             else if (page == NAMES) put(out, i, LEFT, LIST_TOP + i * LINE + (i > open ? LINE_ON - LINE : 0) - slid, LIST_WIDTH, i == open ? LINE_ON : LINE);
-            else put(out, i, LEFT + i * (TILE + GAP) - slid, TOP, TILE, TILE);
+            else put(out, i, LEFT + i * (TILE_W + GAP) - slid, TOP, TILE_W, TILE);
         }
         if (open < 0 || open >= count) return out;
         if (page == NAMES) put(out, count, LEFT, out[4 * open + 1] + (LINE_ON - LOGO) / 2f, LOGO, LOGO);
@@ -55,7 +55,7 @@ final class AppPage {
         if (page == WIDE) return WideRow.scroll(count, open, now);
         if (count <= 0) return 0;
         boolean list = page == NAMES;
-        int step = list ? LINE : TILE + GAP, size = list ? LINE_ON : TILE, room = list ? LIST_END - LIST_TOP : WideRow.RIGHT - LEFT;
+        int step = list ? LINE : TILE_W + GAP, size = list ? LINE_ON : TILE_W, room = list ? LIST_END - LIST_TOP : WideRow.RIGHT - LEFT;
         int to = Math.max(Math.min(now, open * step), open * step + size - room);
         return Math.max(0, Math.min(to, Math.max(0, (count - 1) * step + size - room)));
     }

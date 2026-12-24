@@ -32,6 +32,9 @@ final class AppArt {
     final float bleed;
     /** Dark words read better on it. */
     final boolean light;
+    /** The quiet row's logo, once it's made ({@link AppLogo}); and where its service's logo is, while that's still to come. */
+    volatile AppLogo.Mark mark;
+    volatile String link;
 
     AppArt(int left, int right, Drawable logo, int logoPx, float bleed) {
         this.left = left;
@@ -45,7 +48,9 @@ final class AppArt {
     static AppArt of(Context c, Apps.App a, boolean custom) {
         if (!custom && !a.packed && SETTINGS.contains(a.pkg)) return new AppArt(0xFF4B5563, 0xFF2A313B, Icon.drawable(c, Icon.GEAR, 0xFFFFFFFF, 0.5f), 0, 1f);
         try {
-            return of(custom ? a.icon : sharpest(c, a));
+            AppArt art = of(custom ? a.icon : sharpest(c, a));
+            if (!custom && !a.packed) art.link = AppLogo.link(a.pkg);
+            return art;
         } catch (Throwable t) { // a broken icon: the name on quiet grey
             return new AppArt(GREY, GREY, null, 0, 1f);
         }

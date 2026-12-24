@@ -39,8 +39,8 @@ final class WideRowView extends LinearLayout {
     WideRowView(Context c, int page) {
         super(c);
         this.page = page;
-        thick = page == AppPage.WIDE ? 7 : 6;
-        around = page == AppPage.WIDE ? 14 : 13;
+        thick = page == AppPage.WIDE ? 7 : page == AppPage.QUIET ? 5 : 6;
+        around = page == AppPage.WIDE ? 14 : page == AppPage.QUIET ? 9 : 13;
         round = (page == AppPage.WIDE ? WideRow.RADIUS : page == AppPage.NAMES ? AppPage.LOGO_R : AppPage.TILE_R) + around - (page == AppPage.WIDE ? 1 : 0);
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(thick * z);

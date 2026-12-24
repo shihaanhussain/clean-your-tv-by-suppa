@@ -16,12 +16,14 @@ import android.view.ViewOutlineProvider;
 
 /**
  * One app on the page (2.0.0): its icon's colours across the panel, its logo on them, its name once it's open; in the
- * quiet row only its icon, in the list its name, with the icon before it once you're on it. It draws itself at
+ * quiet row only its logo on a dark tile, in the list its name, with the icon before it once you're on it. It draws itself at
  * whatever size it has, so opening one asks for no layout.
  */
 final class WidePanel extends View {
     /** px on a 1920 screen: a flat icon stays clear of the name; an app whose logo is its name may be larger. */
     private static final int LOGO_NAMED = 290, LOGO_FLAT = 240;
+    /** The quiet row's dark glass, as the buttons at the top have it; and with the highlight on it. */
+    private static final int GLASS = 0xC41A1816, GLASS_ON = 0xDB2C2926;
 
     private final int page;
     private final AppArt art;
@@ -29,7 +31,7 @@ final class WidePanel extends View {
     private final boolean showName;
     private final Drawable logo;
     private final float aspect;
-    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), rim = new Paint(Paint.ANTI_ALIAS_FLAG), body = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Shader across;
     private final Paint over = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -82,17 +84,27 @@ final class WidePanel extends View {
             large.setTypeface(V.font(c, 700));
             large.setTextSize(AppPage.WORDS_ON_PX * z);
         }
+        if (page == AppPage.QUIET) logo(c.getApplicationContext());
         setId(View.generateViewId());
         setFocusable(true);
         setFocusableInTouchMode(true);
         setDefaultFocusHighlightEnabled(false);
         setContentDescription(label);
         if (page == AppPage.NAMES) return; // words on the picture: no edges, no shadow
+        if (page == AppPage.QUIET) return; // it draws its own round corners
         setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius()); }
         });
         setClipToOutline(true);
         setElevation(8 * z);
+    }
+
+    /** The quiet row's logo: the app's own at once, its service's as soon as that has come. */
+    private void logo(final Context app) {
+        if (art.mark == null) art.mark = AppLogo.own(art);
+        rim.setStrokeWidth((kind == Finish.CRYSTAL ? 2.5f : 2) * z);
+        if (kind == Finish.FROST) rim.setColor(0x1FFFFFFF);
+        if (art.link != null) U.IMG.execute(() -> { if (AppLogo.fromService(app, art)) postInvalidate(); });
     }
 
     /** An app's colour in the finish you chose: on Basalt darker and quieter, as if it were set in the stone. */
@@ -117,12 +129,12 @@ final class WidePanel extends View {
 
     @Override protected void onFocusChanged(boolean gain, int direction, android.graphics.Rect from) {
         super.onFocusChanged(gain, direction, from);
-        if (page == AppPage.NAMES) invalidate(); // its words are quieter while you're elsewhere
+        if (page != AppPage.WIDE) invalidate(); // its words are quieter while you're elsewhere, its tile darker
     }
 
     @Override protected void onDraw(Canvas c) {
         if (page == AppPage.NAMES) line(c);
-        else if (page == AppPage.QUIET) icon(c, getWidth(), getHeight());
+        else if (page == AppPage.QUIET) glass(c, getWidth(), getHeight());
         else panel(c, getWidth(), getHeight());
     }
 
@@ -147,17 +159,32 @@ final class WidePanel extends View {
         logo.draw(c);
     }
 
-    /** Only its icon, as large as the tile; one without: the first letter of its name. */
+    /** The list: only its icon, as large as the tile; one without: the first letter of its name. */
     private void icon(Canvas c, float w, float h) {
         back(c, w, h);
-        if (logo != null) logo(c, AppPage.icon(art.logoPx, page == AppPage.NAMES ? AppPage.LOGO : AppPage.TILE) * z, w / 2f, h / 2f);
-        else if (label != null && !label.isEmpty()) {
-            String first = new String(Character.toChars(label.codePointAt(0)));
-            Paint p = new Paint(text);
-            p.setTextSize(h * 0.5f);
-            c.drawText(first, (w - p.measureText(first)) / 2f, h * 0.675f, p);
-        }
+        if (logo != null) logo(c, AppPage.icon(art.logoPx, AppPage.LOGO) * z, w / 2f, h / 2f);
+        else letter(c, w, h);
         edge(c, w, h);
+    }
+
+    private void letter(Canvas c, float w, float h) {
+        if (label == null || label.isEmpty()) return;
+        String first = new String(Character.toChars(label.codePointAt(0)));
+        Paint p = new Paint(text);
+        p.setTextSize(h * 0.5f);
+        c.drawText(first, (w - p.measureText(first)) / 2f, h * 0.675f, p);
+    }
+
+    /** The quiet row: a dark tile, its logo in the middle of it, a fine line round it. */
+    private void glass(Canvas c, float w, float h) {
+        final AppLogo.Mark m = art.mark;
+        final float r = radius(), in = rim.getStrokeWidth() / 2f;
+        body.setColor(m != null && m.tile != 0 ? m.tile : isFocused() ? GLASS_ON : GLASS); // its logo brings that colour along: lighter, a box would show round it
+        c.drawRoundRect(0, 0, w, h, r, r, body);
+        if (kind != Finish.FROST) c.drawRoundRect(0, 0, w, h, r, r, over);
+        if (m == null) letter(c, w, h);
+        else c.drawBitmap(m.bitmap, Math.round((w - m.bitmap.getWidth()) / 2f), Math.round((h - m.bitmap.getHeight()) / 2f), null); // on whole pixels: sharp
+        c.drawRoundRect(in, in, w - in, h - in, r - in, r - in, rim);
     }
 
     /** A line of the list: its name; the one you're on large and white, its icon before it. */
