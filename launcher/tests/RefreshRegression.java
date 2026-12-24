@@ -13406,6 +13406,7 @@ public final class RefreshRegression {
         truth(ordered(add, "Profiles.add(this, name", "Profiles.sameLook(this, p.id)", "childMade(p)") && ordered(cut(settings, "private void childMade(", "\n    }\n"), "KidLock.setKids(this, p.id,", "putBoolean(U.P_PROFILE_WAKE, true)", "pickApps(true, p.id)"), "made in one go: name, apps, and the TV asks who's watching");
         truth(ordered(cut(home, "private final Runnable wakePicker = () -> {", "\n    };\n"), "if (asksWho()) KidLock.setAsking(this, KidLock.anyChild(this));", "Opening.due("), "asked from the moment the TV starts: not only once the welcome has lifted");
         truth(ordered(cut(settings, "private void kidsRow(", "\n    }\n"), "KidLock.children(this, true)", "if (kids.size() > 1) kidProfiles();", "else plain.run();"), "with a child's profile the two rows under it are that child's, not a second kids' home beside it");
+        truth(cut(readSource("KidsHome.java"), "private void build(", "\n    }\n").contains("page.setClickable(true);\n        page.setFocusable(false); //"), "the highlight is a tile's, never the page's own: after the profile list no button did anything");
         truth(cut(settings, "private void openProfileActions(", "\n    }\n").contains("if (!isActive && !child)"), "you can't make the profile you're in a child's: there is always a way back");
     }
 

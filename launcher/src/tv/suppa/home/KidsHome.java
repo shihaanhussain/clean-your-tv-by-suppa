@@ -77,6 +77,7 @@ final class KidsHome {
     private void build(Bitmap picture) {
         page = new FrameLayout(act);
         page.setClickable(true);
+        page.setFocusable(false); // clickable alone lets it take the highlight itself, and then no tile has it
         page.setClipChildren(false);
         page.setBackgroundColor(0xFF000000 | V.BG);
         art = V.image(act, ImageView.ScaleType.CENTER_CROP);
