@@ -435,7 +435,7 @@ public final class RefreshRegression {
             String look = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("launcher/src/tv/suppa/home/SettingsActivity.java")), "UTF-8");
             truth(look.contains("if (\"art_colours\".equals(key)) takeAccent();"), "Colours from artwork recolours all of Settings at once");
             truth(look.contains("V.artAccent = null;\n        takeAccent();"), "so does another theme");
-            truth(ordered(cut(look, "private void takeAccent() {", "\n    }\n"), "if (!prefs.getBoolean(\"art_colours\", true)) V.artAccent = null;", "accent = V.cinemaAccent();",
+            truth(ordered(cut(look, "private void takeAccent() {", "\n    }\n"), "if (!prefs.getBoolean(\"art_colours\", true)) V.artAccent = null;", "accent = V.themeAccent;",
                     "sh.setTextColor(accent)", "brandMark.setColor(accent)", "updateRailSelectionStyle();", "refreshAll();"), "switched off, the film's colour is gone even without Home; then everything follows");
             V.themeAccent = 0xFFB9BEC7;
             setForShipCheck(settings, "accent", 0xFFB9BEC7);
@@ -9187,7 +9187,7 @@ public final class RefreshRegression {
                 "Finish first on Look & feel: a heading and three pills like the themes' (as one plain row between the grids it was hard to find)");
         truth(look.contains("themeTiles[finUp[gridCol[0]] == at ? gridCol[0] : finDown[at]].requestFocus();")
                 && look.contains("else { gridCol[0] = col; finPills[finUp[col]].requestFocus(); }")
-                && look.contains("final int[] finUp = {0, 1, 1, 2};") && look.contains("final int[] finDown = {0, 1, 3};"),
+                && look.contains("final int[] finUp = {0, 1, 2};") && look.contains("final int[] finDown = {0, 1, 2};"),
                 "Down from a Finish pill to the theme below it, Up from the top row back to the pill above");
         truth(cut(settings, "private void focusRow(String title) {", "\n    }\n")
                 .contains("title = SettingsIndex.FINISH.tag() + Finish.NAMES[Finish.of(prefs.getInt(Finish.P_KIND, Finish.FROST))];"),
@@ -14057,6 +14057,22 @@ public final class RefreshRegression {
 
     /** Themes, finishes, weather and vibes on the wide page (the owner: keep them all, and make them better). */
     private static void wideLooks() throws Exception {
+        // One colour for the control panel (the owner, 23 Dec: "needs one color that matches the odyssey movie color
+        // pallete"): Bronze, measured from the stills, is SuppA's own; the panel is solid, no picture shows through it
+        equal("bronze", V.THEMES[0][0], "SuppA's own theme comes first");
+        equal(V.THEMES[0][0], V.HOUSE, "and it's the one a new TV starts with");
+        equal(9, V.THEMES.length, "nine themes: three rows of three");
+        for (String[] t : V.THEMES) {
+            int bg = 0xFF000000 | Integer.parseInt(t[2].substring(1), 16), on = 0xFF000000 | Integer.parseInt(t[3].substring(1), 16);
+            truth(contrast(V.TEXT, bg) >= 7, t[1] + ": words read on the solid panel");
+            truth(contrast(on, bg) >= 4.5, t[1] + ": and so does its colour");
+        }
+        String set = code(readSource("SettingsActivity.java"));
+        truth(cut(set, "private int panelColour() {", "\n    }\n").contains("return 0xFF000000 | V.BG;") && !set.contains("glassTint"), "the panel is one solid colour on every page, the theme's own");
+        truth(!set.contains("\"theme\", \"ember\""), "one default theme, in one place");
+        truth(!set.contains("V.cinemaAccent()") && !set.contains("V.accent()"), "the control panel keeps the theme's colour whatever picture is behind it");
+        for (String own : new String[] {"SettingsActivity.java", "GlassMenu.java"}) for (String navy : new String[] {"161B28", "111622", "0C0F18", "141925"})
+            truth(!readSource(own).contains(navy), own + ": no navy card on it (" + navy + ")");
         for (String[] t : V.THEMES) {
             int accent = 0xFF000000 | Integer.parseInt(t[3].substring(1), 16);
             int[] two = AppArt.themed(accent);

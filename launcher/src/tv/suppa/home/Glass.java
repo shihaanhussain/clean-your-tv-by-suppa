@@ -276,7 +276,7 @@ final class Glass {
                 shader.setLocalMatrix(m);
                 c.drawRoundRect(rect, radius, radius, glassPaint);
             }
-            tintPaint.setColor(bl != null ? tint : U.mix(tint, 0xE0101216, 0.6f));
+            tintPaint.setColor(bl != null || tint >>> 24 == 255 ? tint : U.mix(tint, 0xE0101216, 0.6f));
             c.drawRoundRect(rect, radius, radius, tintPaint);
             if (lastW != b.width() || lastH != b.height()) {
                 lastW = b.width();

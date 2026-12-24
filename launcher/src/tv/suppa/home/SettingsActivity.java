@@ -217,7 +217,7 @@ public class SettingsActivity extends Activity {
         prefs = U.prefs(this);
         builtSize = V.size(this);
         builtFinish = Finish.kind;
-        accent = V.cinemaAccent();
+        accent = V.themeAccent;
         registerValueGlyphs();
 
         FrameLayout root = new FrameLayout(this);
@@ -228,7 +228,7 @@ public class SettingsActivity extends Activity {
 
         // Floating two-panel Liquid Glass sheet: leaves live Home artwork & dock softly breathing around the edges.
         sheet = U.row(this);
-        drawerGlass = new Glass.Panel(sheet, 22f, glassTint(false), 235);
+        drawerGlass = new Glass.Panel(sheet, 22f, panelColour(), 0);
         sheet.setBackground(Finish.panel(sheet, U.f(22f), drawerGlass));
         sheet.setElevation(U.f(16));
         sheet.setClipChildren(false);
@@ -238,7 +238,7 @@ public class SettingsActivity extends Activity {
         // -------- Left Navigation Rail --------
         railCol = U.col(this);
         GradientDrawable railBg = new GradientDrawable();
-        railBg.setColor(0x4606090F);
+        railBg.setColor(0x33000000); // the same colour, a shade deeper
         float rPx = V.dpf(22f);
         railBg.setCornerRadii(new float[] {rPx, rPx, 0, 0, 0, 0, rPx, rPx});
         railCol.setBackground(railBg);
@@ -382,7 +382,7 @@ public class SettingsActivity extends Activity {
         sayPill.setMaxLines(2);
         sayPill.setEllipsize(TextUtils.TruncateAt.END);
         sayPill.setPadding(V.dp(12), V.dp(6), V.dp(12), V.dp(6));
-        sayPill.setBackground(V.shape(0xF0141925, 10, 0x40FFFFFF));
+        sayPill.setBackground(V.shape(V.raised(), 10, 0x40FFFFFF));
         sayPill.setAlpha(0f);
         sayPill.setVisibility(View.INVISIBLE);
         helpFrame.addView(sayPill, new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER_VERTICAL | Gravity.START));
@@ -446,8 +446,9 @@ public class SettingsActivity extends Activity {
         return v;
     }
 
-    private int glassTint(boolean peek) {
-        return U.alpha(U.mix(0xFF0B0F18, accent, 0.08f), peek ? 0.56f : 0.72f);
+    /** One solid colour on every page, the theme's: nothing of the picture behind shows through. */
+    private int panelColour() {
+        return 0xFF000000 | V.BG;
     }
 
     private View drawerButton(int type, String label, Runnable action) {
@@ -1008,7 +1009,7 @@ public class SettingsActivity extends Activity {
         List<String> tags = SettingsIndex.tags(d);
         if (tags.isEmpty()) {
             // Theme (and the Look page itself): the tile of the theme you have
-            View v = SettingsIndex.THEME.cat.equals(page) ? findFocusable(list, "Theme:" + prefs.getString("theme", "ember")) : null;
+            View v = SettingsIndex.THEME.cat.equals(page) ? findFocusable(list, "Theme:" + prefs.getString("theme", V.HOUSE)) : null;
             return v != null ? v : findFocusable(list, null);
         }
         for (String t : tags) {
@@ -1191,7 +1192,7 @@ public class SettingsActivity extends Activity {
         peekActive = wantPeek;
         peekBadge.setVisibility(wantPeek ? View.VISIBLE : View.GONE);
         // Only the glass gets lighter: moving the whole sheet made it jump sideways every time the rail passed Look.
-        drawerGlass.setGlassTint(glassTint(wantPeek));
+        drawerGlass.setGlassTint(panelColour());
         // and the blurred Home behind steps aside, or "Live preview" would show nothing live (1.7.0)
         if (behind != null) behind.preview(wantPeek, prefs.getBoolean(U.P_REDUCED_MOTION, false));
     }
@@ -1244,7 +1245,7 @@ public class SettingsActivity extends Activity {
         scroll.scrollTo(0, 0);
     }
 
-    /** Look & feel: visual 4x2 Theme swatch grid + visual 4x2 Atmosphere pill grid (100% per-profile). */
+    /** Look & feel: visual 3x3 Theme swatch grid + visual 4x2 Atmosphere pill grid (100% per-profile). */
     private void buildLook() {
         Profiles.Profile me = Profiles.active(this);
         final boolean several = Profiles.list(this).size() > 1 && me != null;
@@ -1254,15 +1255,15 @@ public class SettingsActivity extends Activity {
         final View[] atmoTiles = new View[8];
         final int[] gridCol = {0}; // the theme column Up last left for Finish; Down from that pill goes back to it
         final int[] atmoDownFrom = {-1}; // the bottom-row tile Down last left for Backdrop; Up goes back to it
-        final int cols = 4;
-        for (int i = 0; i < V.THEMES.length; i++) if (V.THEMES[i][0].equals(prefs.getString("theme", "ember"))) gridCol[0] = i % cols;
+        final int cols = 4, themeCols = 3;
+        for (int i = 0; i < V.THEMES.length; i++) if (V.THEMES[i][0].equals(prefs.getString("theme", V.HOUSE))) gridCol[0] = i % themeCols;
 
         // What the glass is made of (1.8.0): first on the page, a heading and three pills like the themes and
         // atmospheres below. As one plain row between the two grids it was easy to miss
         final int[] finVals = {Finish.FROST, Finish.CRYSTAL, Finish.BASALT};
         final View[] finPills = new View[finVals.length];
-        final int[] finUp = {0, 1, 1, 2}; // the pill above each theme column
-        final int[] finDown = {0, 1, 3};  // the theme column below each pill
+        final int[] finUp = {0, 1, 2}; // the pill above each theme column
+        final int[] finDown = {0, 1, 2};  // the theme column below each pill
         final TextView finVal = sectionWithValue(several ? dot(SettingsIndex.FINISH.title(), me.name) : SettingsIndex.FINISH.title(), "");
         LinearLayout finRow = U.row(this);
         finRow.setClipChildren(false);
@@ -1325,12 +1326,12 @@ public class SettingsActivity extends Activity {
         LinearLayout themeGrid = U.col(this);
         themeGrid.setClipChildren(false);
         themeGrid.setClipToPadding(false);
-        for (int r = 0; r < 2; r++) {
+        for (int r = 0; r < V.THEMES.length / themeCols; r++) {
             LinearLayout row = U.row(this);
             row.setClipChildren(false);
             row.setClipToPadding(false);
-            for (int c = 0; c < cols; c++) {
-                final int idx = r * cols + c;
+            for (int c = 0; c < themeCols; c++) {
+                final int idx = r * themeCols + c;
                 final String[] th = V.THEMES[idx];
                 final int col = c, rowIdx = r;
                 final LinearLayout tile = U.row(this);
@@ -1354,7 +1355,7 @@ public class SettingsActivity extends Activity {
                 tile.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1));
 
                 final Runnable styleTile = () -> {
-                    boolean sel = th[0].equals(prefs.getString("theme", "ember"));
+                    boolean sel = th[0].equals(prefs.getString("theme", V.HOUSE));
                     boolean foc = tile.hasFocus();
                     if (foc) tile.setBackground(V.cinemaSurface(true, 10));
                     else if (sel) {
@@ -1386,16 +1387,16 @@ public class SettingsActivity extends Activity {
                         return true;
                     }
                     if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                        if (col < cols - 1) themeTiles[idx + 1].requestFocus();
+                        if (col < themeCols - 1) themeTiles[idx + 1].requestFocus();
                         return true;
                     }
                     if (code == KeyEvent.KEYCODE_DPAD_UP) {
-                        if (rowIdx == 1) themeTiles[idx - cols].requestFocus();
+                        if (rowIdx > 0) themeTiles[idx - themeCols].requestFocus();
                         else { gridCol[0] = col; finPills[finUp[col]].requestFocus(); }
                         return true;
                     }
                     if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
-                        if (rowIdx == 0) themeTiles[idx + cols].requestFocus();
+                        if (idx + themeCols < themeTiles.length) themeTiles[idx + themeCols].requestFocus();
                         else atmoTiles[col].requestFocus();
                         return true;
                     }
@@ -1474,7 +1475,7 @@ public class SettingsActivity extends Activity {
                         return true;
                     }
                     if (code == KeyEvent.KEYCODE_DPAD_UP) {
-                        if (rowIdx == 0) themeTiles[cols + col].requestFocus();
+                        if (rowIdx == 0) themeTiles[themeTiles.length - themeCols + Math.min(col, themeCols - 1)].requestFocus();
                         else atmoTiles[idx - cols].requestFocus();
                         return true;
                     }
@@ -3425,8 +3426,8 @@ public class SettingsActivity extends Activity {
         LinearLayout card = U.col(this);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setPadding(V.dp(24), V.dp(20), V.dp(24), V.dp(20));
-        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xF2161B28, 0xF20C0F18});
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(V.raised());
         cardBg.setCornerRadius(V.dpf(22));
         cardBg.setStroke(Math.max(1, V.dp(1)), 0x45FFFFFF);
         card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
@@ -3496,7 +3497,7 @@ public class SettingsActivity extends Activity {
         b.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x2AFFFFFF, 0x700C1018});
+                        new int[] {0x2AFFFFFF, 0x40000000});
                 foc.setCornerRadius(V.dpf(12));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 b.setBackground(foc);
@@ -3531,8 +3532,8 @@ public class SettingsActivity extends Activity {
         if (savedSomething && !isFinishing() && !isDestroyed()) {
             V.loadTheme(this);
             V.artAccent = null;
-            accent = V.cinemaAccent();
-            drawerGlass.setGlassTint(glassTint(peekActive));
+            accent = V.themeAccent;
+            drawerGlass.setGlassTint(panelColour());
             final View rf = phoneReturnFocus;
             final boolean wasRail = isInRail(rf);
             final Object tag = rf == null ? null : rf.getTag();
@@ -4596,7 +4597,7 @@ public class SettingsActivity extends Activity {
     }
 
     private String themeName() {
-        String id = prefs.getString("theme", "ember");
+        String id = prefs.getString("theme", V.HOUSE);
         for (String[] t : V.THEMES) if (t[0].equals(id)) return t[1];
         return V.THEMES[0][1];
     }
@@ -4608,11 +4609,11 @@ public class SettingsActivity extends Activity {
         takeAccent();
     }
 
-    /** Gives all of Settings the colour of now: the artwork's, or the theme's. */
+    /** Gives all of Settings the colour of now: the theme's, whatever picture is behind it. */
     private void takeAccent() {
         if (!prefs.getBoolean("art_colours", true)) V.artAccent = null; // Home does this too, unless Android has closed it
-        accent = V.cinemaAccent();
-        drawerGlass.setGlassTint(glassTint(peekActive));
+        accent = V.themeAccent;
+        drawerGlass.setGlassTint(panelColour());
         for (TextView sh : sectionHeaders) sh.setTextColor(accent);
         if (brandMark != null) brandMark.setColor(accent);
         updateRailSelectionStyle();
@@ -5116,8 +5117,8 @@ public class SettingsActivity extends Activity {
                 if (Profiles.switchTo(this, p.id)) {
                     V.loadTheme(this);
                     V.artAccent = null;
-                    accent = V.cinemaAccent();
-                    drawerGlass.setGlassTint(glassTint(peekActive));
+                    accent = V.themeAccent;
+                    drawerGlass.setGlassTint(panelColour());
                     say(Tr.s(R.string.prof_switched, p.name), Toast.LENGTH_SHORT);
                     if (rebuilt()) return; // this profile has another finish
                     build(false);
@@ -5156,8 +5157,8 @@ public class SettingsActivity extends Activity {
                         Profiles.delete(this, p.id);
                         V.loadTheme(this);
                         V.artAccent = null;
-                        accent = V.cinemaAccent();
-                        drawerGlass.setGlassTint(glassTint(peekActive));
+                        accent = V.themeAccent;
+                        drawerGlass.setGlassTint(panelColour());
                         say(Tr.s(R.string.prof_deleted, p.name), Toast.LENGTH_SHORT);
                         if (rebuilt()) return; // the profile that's left has another finish
                         build(false);
@@ -5216,7 +5217,7 @@ public class SettingsActivity extends Activity {
 
         LinearLayout card = U.col(this);
         card.setPadding(V.dp(26), V.dp(22), V.dp(26), V.dp(22));
-        Glass.Panel cardBg = new Glass.Panel(card, 20f, 0xCC111622, 235);
+        Glass.Panel cardBg = new Glass.Panel(card, 20f, V.raised(), 0);
         card.setBackground(Finish.panel(card, U.f(20f), cardBg));
         card.setClipChildren(false);
         card.setClipToPadding(false);

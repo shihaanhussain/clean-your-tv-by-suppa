@@ -542,8 +542,8 @@ final class GlassMenu {
         card.setPadding(V.dp(22), V.dp(18), V.dp(22), V.dp(18));
         card.setClipChildren(false);
         card.setClipToPadding(false);
-        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xF8161B28, 0xF80C0F18});
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(V.raised());
         cardBg.setCornerRadius(V.dpf(20));
         cardBg.setStroke(Math.max(1, V.dp(1)), 0x45FFFFFF);
         card.setBackground(Finish.panel(card, V.dpf(20), cardBg));
@@ -562,7 +562,7 @@ final class GlassMenu {
         row.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
+                        new int[] {0x26FFFFFF, 0x40000000});
                 foc.setCornerRadius(V.dpf(12));
                 foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
                 row.setBackground(foc);

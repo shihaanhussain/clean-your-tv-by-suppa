@@ -44,8 +44,11 @@ final class V {
     /** Pictures that arrive after their card is on screen fade in over this long (cached ones show at once). */
     static final int FADE_MS = 250;
 
-    /** Themes: id, name, background, accent. "ember" is the Mars-orange house theme. */
+    /** SuppA's own theme: what a TV starts with. */
+    static final String HOUSE = "bronze";
+    /** Themes: id, name, background, accent. */
     static final String[][] THEMES = {
+            {"bronze", "Bronze", "#2B1C11", "#D9AD69"},
             {"ember", "Ember", "#1B1411", "#FFA45C"},
             {"veil", "Veil", "#15171C", "#D9FF6B"},
             {"aurora", "Aurora", "#0E1621", "#5EF0C2"},
@@ -59,6 +62,9 @@ final class V {
     static int themeAccent = 0xFFFFA45C;
     /** Accent picked from the current artwork (null = theme accent). */
     static Integer artAccent;
+
+    /** A card or menu on the control panel: the theme's one colour, a touch lighter so it stands off it. */
+    static int raised() { return U.mix(0xFF000000 | BG, 0xFFFFFFFF, 0.05f); }
 
     static int accent() { return artAccent != null ? artAccent : themeAccent; }
 
@@ -131,7 +137,7 @@ final class V {
 
     static void loadTheme(Context c) {
         Finish.load(c);
-        String id = U.prefs(c).getString("theme", "ember");
+        String id = U.prefs(c).getString("theme", HOUSE);
         for (String[] t : THEMES) if (t[0].equals(id)) { BG = Color.parseColor(t[2]); themeAccent = Color.parseColor(t[3]); return; }
     }
 
