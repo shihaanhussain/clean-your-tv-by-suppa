@@ -1,13 +1,23 @@
 # Clean your TV by SuppA
 
-A calm, open-source home screen for Android TV and Google TV. Your own pictures fill the screen, the time stands *inside* the picture, behind whoever is in it, and your apps are one quiet row, just their names, or wide panels in their own colours: whichever you feel like. No ads, no tracking, no account.
+A calm, open-source home screen for Android TV and Google TV. Your own pictures fill the screen, the time sits where the picture is calmest, and your apps are one quiet row, just their names, or wide panels in their own colours: whichever you feel like. No ads, no tracking, no account.
 
-**[Download SuppA.apk](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest)** · [Clean your TV](#clean-your-tv) · [Install](#install) · [Your own pictures](#pictures) · [Features](docs/features.md) · [Privacy](docs/help-and-privacy.md#privacy) · [Changelog](CHANGELOG.md)
+[![SuppA TV on a projector: the app row, the pictures changing, just names, themes and snow](docs/images/tour.webp)](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest/download/suppa-tour.mp4)
+
+**[Download SuppA.apk](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest)** · [Watch the tour (58 seconds, no sound)](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest/download/suppa-tour.mp4) · [Clean your TV](#clean-your-tv) · [Install](#install) · [Your own pictures](#pictures) · [Features](docs/features.md) · [Privacy](docs/help-and-privacy.md#privacy) · [Changelog](CHANGELOG.md)
 
 **SuppA TV** (SuppA for short) is built on [Vesper Home](https://github.com/KC900/vesper-home) 1.9.0 and shares most of its features. It is a separate project: the Vesper Home contributors don't make or support it.
 
+| One quiet row | Just names |
+|---|---|
+| ![One row of app logos under a starry sky, with the time at the top left](docs/images/quiet-row.webp) | ![App names in a list on the left, with the time at the top right](docs/images/just-names.webp) |
+| **Themes, finishes and weather in Settings** | **Snow that settles on your apps** |
+| ![Settings, open on Look & feel](docs/images/settings.webp) | ![Snow lying on the app tiles in front of a mountain lake](docs/images/snow.webp) |
+
+Recorded on an Epson projector. The photos aren't part of SuppA; [who took them](docs/help-and-privacy.md#credits-and-licence).
+
 ## What makes it SuppA TV
-- **Depth**: the time is drawn between the picture and a cut-out of the person or object in front of it. A picture without a cut-out shows the time in front.
+- **Depth**: set the time to **Big** and it stands *inside* the picture, behind a cut-out of whoever is in front. A picture without a cut-out shows the time in front.
 - **Apps first, your way**: **One quiet row** of clean logos (on dark tiles, or only the logos), **Just names** in a list, or **Wide panels** in the colours of each app's icon. A button at the top of Home switches between the first two.
 - **One page**: the time with the weather and the date, your apps, and the shows you haven't finished. Up goes to the buttons, Down to the shows and then the shelves.
 - **Most used apps first** (optional): the row sorts itself by what you open, and the TV's Settings stays last. Your own order comes back when you turn it off.
@@ -17,7 +27,7 @@ A calm, open-source home screen for Android TV and Google TV. Your own pictures 
 - **Child lock**: a PIN for the apps you pick, and a TV time a day.
 - **Your pictures or film artwork**: setup asks what you want behind your apps.
 - **Pick for me**: one button opens a title from your own Watchlist and For you.
-- **Pictures**: turn each one on or off, set how often they change, shuffle, add from a phone. Pictures that are too dark are marked.
+- **Pictures**: turn each one on or off, set how often they change, shuffle, add from a phone, or remove them all at once. Pictures that are too dark are marked.
 - **Volume on a BRAVIA**: the Home button service only asks for the remote's keys while a button has a job, so holding Volume isn't slowed down.
 - **12-hour clock** with AM and PM by default, small or big, wherever you want it over the picture, and a small shield while a VPN is on.
 - **You choose when to update**: SuppA looks on GitHub for a new version once a day at most, and only installs it when you say so. Turn that off under **Settings → Backup & updates → Check for updates**.
@@ -174,7 +184,7 @@ Profiles keep separate Watchlists, For you picks, Continue watching rows, Live T
 - **Themes & motion:** Pick from 9 themes in **Settings → Look & feel**, and optionally turn on **Colours from artwork** to tint the UI to the current backdrop. **Reduced motion** disables the drifting backdrop, card zoom, and gliding focus ring.
 - **Finish:** Under **Settings → Look & feel → Finish**, choose between **Frost** (dark glass), **Crystal** (clear glass; bends the backdrop along the edges on Android 10+) and **Basalt** (matte dark stone).
 - **Interface size:** Under **Settings → Home & ambient → Interface size**, choose **Compact**, **Normal** or **Large** (Large requires Cinema Dock).
-- **Custom wallpapers:** Upload up to 20 images from your phone, then pick **Settings → Look & feel → Backdrop → Your wallpapers**. Uploaded wallpapers are shared across profiles.
+- **Custom wallpapers:** Upload up to 60 images from your phone, then pick **Settings → Look & feel → Backdrop → Your wallpapers**. Uploaded wallpapers are shared across profiles.
 - **Icons:** Apply an **Icon pack** under **Settings → Look & feel**, or upload individual custom icons from your phone (including for Live TV, All apps, and Settings).
 
 [More appearance options](docs/features.md#look-and-feel)
