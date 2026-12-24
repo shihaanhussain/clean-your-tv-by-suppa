@@ -57,6 +57,7 @@ class Context {
         opened = i;
     }
 }
+class HomeButtonService { static final List<Intent> told = new ArrayList<>(); static void opening(Context c, Intent i) { told.add(i); } }
 class Apps {
 @APPS@
 }
@@ -82,6 +83,8 @@ public class Probe {
         eq(FRESH, tv.opened.flags, "other TVs: a fresh page");
         eq(false, Apps.start(bare, new Intent(Settings.ACTION_SETTINGS)), "no settings at all: says so");
         eq(2, bare.tried.size(), "no settings at all: two tries, then it stops");
+        eq(3, HomeButtonService.told.size(), "the child lock hears of each page that opened, once, and of none that didn't");
+        eq(tv.opened, HomeButtonService.told.get(2), "and which page");
 
         fire.pm.page(WIFI, null); fire.pm.page(SOUND, "amazon.only");
         eq(true, Apps.mayOpen(fire, WIFI), "a page for everyone is offered");

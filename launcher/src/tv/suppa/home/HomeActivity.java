@@ -601,6 +601,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override protected void onStart() {
         super.onStart();
         started = true;
+        HomeButtonService.homeBack();
         songWatch(); // the song at the top, with the setting on (1.9.0)
         startedCopy = new java.lang.ref.WeakReference<>(this);
         U.MAIN.removeCallbacks(awayCheck);
@@ -740,6 +741,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return true;
     }
 
+    /** While Home moves as one picture nothing on it does, or it would be painted anew for every frame. */
+    private void hold(boolean still) {
+        if (atmosphere != null) atmosphere.hold(still);
+        if (still) {
+            if (wall != null) wall.pause();
+            Glass.stop();
+            return;
+        }
+        if (started && !introUp()) {
+            if (wall != null) wall.resume();
+            Glass.start();
+        }
+    }
+
     private void shrink(final float[] at, int ms) {
         if (at == null && !small) return;
         if (reducedMotion) ms = 0;
@@ -766,6 +781,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         r.setPivotY(0);
         final float scale = at == null ? 1f : at[0], x = at == null ? 0 : at[1], y = at == null ? 0 : at[2];
         final Runnable end = () -> {
+            hold(false);
             if (at != null || small) return;
             if (settingsOver) fadeUi(false);
             r.setClipToOutline(false);
@@ -774,6 +790,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         };
         if (at == null) small = false;
         if (ms <= 0) { r.setScaleX(scale); r.setScaleY(scale); r.setTranslationX(x); r.setTranslationY(y); end.run(); return; }
+        hold(true);
         r.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(ms).withLayer()
                 .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).withEndAction(end).start();
     }
@@ -810,6 +827,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override protected void onStop() {
         super.onStop();
         CrashGuard.homeUp(this, false); // a newer copy of Home already up stays up
+        if (!isFinishing()) HomeButtonService.homeLeft(); // the child lock looks at what's there now (2.1.0)
         started = false;
         songWatch(); // lets go of the music while Home is away (1.9.0)
         if (wall != null) wall.pause();

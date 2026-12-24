@@ -513,6 +513,7 @@ final class Apps {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
             c.startActivity(i);
+            HomeButtonService.opening(a.pkg);
             if (count) noteLaunch(c, a.pkg);
             return true;
         } catch (Throwable t) {
@@ -522,6 +523,7 @@ final class Apps {
                 try {
                     li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     c.startActivity(li);
+                    HomeButtonService.opening(a.pkg);
                     if (count) noteLaunch(c, a.pkg);
                     return true;
                 } catch (Throwable ignored) {}
@@ -612,6 +614,7 @@ final class Apps {
         li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             c.startActivity(li);
+            HomeButtonService.opening(pkg);
             noteLaunch(c, pkg);
             return true;
         } catch (ActivityNotFoundException e) {
@@ -627,6 +630,7 @@ final class Apps {
         try {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (ownPage(i.getAction()) ? Intent.FLAG_ACTIVITY_CLEAR_TASK : 0));
             c.startActivity(i);
+            HomeButtonService.opening(c, i);
             return true;
         } catch (Throwable t) {
             return false;

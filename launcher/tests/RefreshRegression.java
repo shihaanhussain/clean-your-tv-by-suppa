@@ -13425,6 +13425,13 @@ public final class RefreshRegression {
         String moreCode = cut(details, "private void more(boolean on) {", "\n    }\n"), shrink = cut(home, "private void shrink(final float[] at, int ms) {", "\n    }\n");
         truth(moreCode.contains(".withLayer()") && moreCode.contains("castShade.animate().alpha(") && !moreCode.contains("bottom}) v.animate()"), "the cast comes up as one picture");
         truth(shrink.contains(".withLayer()") && !shrink.contains("fadeUi(true)"), "Home gets smaller as one picture, its own things already on it");
+        truth(ordered(shrink, "r.animate().cancel();", "final Runnable end = () -> {", "hold(false);", "hold(true);", "r.animate().scaleX(scale)"),
+                "nothing on that picture moves meanwhile, or it would be painted anew for every frame");
+        String holdCode = cut(home, "private void hold(boolean still) {", "\n    }\n");
+        truth(holdCode.contains("atmosphere.hold(still);") && holdCode.contains("wall.pause();") && holdCode.contains("Glass.stop();")
+                && holdCode.contains("if (started && !introUp()) {") && holdCode.contains("wall.resume();") && holdCode.contains("Glass.start();"),
+                "the weather, the photo's drift and the blur behind the panels; on again only while Home is up");
+        truth(readSource("AtmosphereView.java").contains("!held && effect != EFF_NONE"), "the weather stands still where it is, it doesn't vanish");
         // The kids' home
         truth(KidLock.forKids("a.disney", "Disney+") && !KidLock.forKids("com.sdmc.keyburn9660WW", "com.sdmc.keyburn") && KidLock.forKids("tv.shop", "Shop.app") && !KidLock.forKids("com.android.tv.settings", "Settings"), "only apps with a name, and not the TV's settings");
         truth(cut(home, "private void toneShade(final Bitmap picture) {", "if (w == null) return;").contains("if (kidsUp()) kids.picture(picture);"), "opened before the photo was there (a start): it comes in behind");
@@ -13444,6 +13451,24 @@ public final class RefreshRegression {
         truth(KidLock.outside("c.netflix", true, kids, true), "an app that isn't theirs");
         truth(!KidLock.outside("a.disney", true, kids, true) && !KidLock.outside("c.netflix", false, kids, true), "theirs, or the kids' home is shut");
         truth(!KidLock.outside("com.android.systemui", true, kids, false), "something without a place on Home is never locked: the TV itself goes on");
+        // an app that came to the front without a word from Android (seen on a BRAVIA: Settings, open since before an update)
+        String me = "tv.suppa.home", onHome = HomeActivity.class.getName();
+        equal(KidLock.BACK, KidLock.missed(me, onHome, me, null, true), "the kids' home left, nobody says for what: back to it");
+        equal(KidLock.BACK, KidLock.missed(null, null, me, null, true), "nor has anyone said anything yet");
+        equal(KidLock.OPEN, KidLock.missed(me, onHome, me, null, false), "without the kids' home there is nothing to go by");
+        equal(KidLock.LOOK, KidLock.missed(me, onHome, me, "a.disney", true), "SuppA opened it: that one is looked at");
+        equal(KidLock.LOOK, KidLock.missed(me, me + ".AllAppsActivity", me, "c.netflix", false), "from All apps too");
+        equal(KidLock.OPEN, KidLock.missed("a.disney", "a.disney.Main", me, null, true), "Android said it");
+        equal(KidLock.OPEN, KidLock.missed(me, LockActivity.class.getName(), me, "c.netflix", true), "the PIN is up already");
+        equal(KidLock.OPEN, KidLock.missed(me, SettingsActivity.class.getName(), me, null, true), "SuppA's own pages");
+        String missSvc = readSource("HomeButtonService.java");
+        truth(ordered(cut(missSvc, "private void kidMissed(", "\n    }\n"), "!screenOn() || dreaming", "KidLock.missed(", "openSuppA();", "kidSeen(opened, null);"), "not for a sleeping TV or its screensaver");
+        String homeSrc = readSource("HomeActivity.java");
+        truth(cut(homeSrc, "@Override protected void onStop() {", "\n    }\n").contains("HomeButtonService.homeLeft();"), "Home left: looked at a moment later");
+        truth(cut(homeSrc, "@Override protected void onStart() {", "\n    }\n").contains("HomeButtonService.homeBack();"), "Home is back: nothing to look at");
+        equal(4, count(readSource("Apps.java"), "HomeButtonService.opening("), "every way SuppA opens an app says which");
+        truth(cut(missSvc, "@Override protected void onServiceConnected() {", "\n    }\n").contains("if (Screens.shown() == 0) homeLeft();"),
+                "back after an update with an app in front: that one was never announced");
         equal(45, KidLock.minutesLeft(60 * 60_000L, 15 * 60_000L), "what's left of the hour");
         equal(0, KidLock.minutesLeft(60 * 60_000L, 70 * 60_000L), "never less than nothing");
         equal(-1, KidLock.minutesLeft(Long.MAX_VALUE, 5), "no limit: nothing to say");

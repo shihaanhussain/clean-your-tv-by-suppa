@@ -293,9 +293,18 @@ final class AtmosphereView extends View {
         }
     }
 
+    private boolean held;
+
+    /** Stands still, still to be seen: Home moves as one picture (2.1.0). */
+    void hold(boolean still) {
+        if (held == still) return;
+        held = still;
+        updateLoop();
+    }
+
     private void updateLoop() {
         // Still visible while fading out, so it keeps moving until it is gone.
-        boolean shouldRun = (!paused || getAlpha() > 0.01f) && effect != EFF_NONE && animationsAllowed && isAttachedToWindow();
+        boolean shouldRun = (!paused || getAlpha() > 0.01f) && !held && effect != EFF_NONE && animationsAllowed && isAttachedToWindow();
         if (shouldRun && !running) {
             running = true;
             lastFrameNs = 0;

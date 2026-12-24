@@ -156,6 +156,20 @@ final class KidLock {
         return kidsHome && opens && !kids.contains(pkg);
     }
 
+    static final int LOOK = 101, BACK = 102;
+
+    /**
+     * SuppA's Home isn't in front any more. Android nearly always says what is; when it doesn't (a BRAVIA didn't for its
+     * Settings, open since before SuppA was updated), {@code lastApp} is still SuppA. LOOK: at the app SuppA {@code opened}
+     * itself; BACK: to the kids' home; OPEN: nothing to do. Pure.
+     */
+    static int missed(String lastApp, String lastCls, String own, String opened, boolean kidsHome) {
+        boolean ours = own.equals(lastApp);
+        if (lastApp != null && !ours || ours && LockActivity.class.getName().equals(lastCls)) return OPEN;
+        if (opened != null) return LOOK;
+        return kidsHome && (!ours || HomeActivity.class.getName().equals(lastCls)) ? BACK : OPEN;
+    }
+
     /** Whole minutes of today's time that are left, a started one counts; -1: no limit. */
     static int minutesLeft(long allowedMs, long usedMs) {
         return allowedMs >= Long.MAX_VALUE - 1 ? -1 : (int) Math.max(0, (allowedMs - usedMs + 59_999) / 60_000);

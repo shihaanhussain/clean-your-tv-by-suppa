@@ -229,6 +229,7 @@ public class HomeButtonService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         android.util.Log.i(TAG, "connected");
         live = this;
+        if (Screens.shown() == 0) homeLeft(); // back with an app in front: that one was never announced (2.1.0)
         loadRemap();
         try {
             U.prefs(this).registerOnSharedPreferenceChangeListener(remapChanged);
@@ -549,6 +550,54 @@ public class HomeButtonService extends AccessibilityService {
         } catch (Throwable t) { // never take the remote's buttons down with it
             android.util.Log.w(TAG, "child lock: " + t);
         }
+    }
+
+    private static final long KID_MISSED_MS = 1200; // by then Android has said what is in front
+    private String opened; // the app SuppA opened just now
+    private final Runnable kidMissed = this::kidMissed;
+
+    /** SuppA opens this app: the child lock looks at it even when Android doesn't say it came up (2.1.0). */
+    static void opening(String pkg) {
+        HomeButtonService s = live;
+        if (s == null || pkg == null || !KidLock.on(s)) return;
+        s.opened = pkg;
+        homeLeft();
+    }
+
+    static void opening(Context c, Intent i) {
+        ComponentName to = live == null ? null : i.resolveActivity(c.getPackageManager());
+        if (to != null) opening(to.getPackageName());
+    }
+
+    /** Home isn't on screen any more. */
+    static void homeLeft() {
+        HomeButtonService s = live;
+        if (s == null || !KidLock.on(s)) return;
+        s.main.removeCallbacks(s.kidMissed);
+        s.main.postDelayed(s.kidMissed, KID_MISSED_MS);
+    }
+
+    static void homeBack() {
+        HomeButtonService s = live;
+        if (s == null) return;
+        s.main.removeCallbacks(s.kidMissed);
+        s.opened = null;
+    }
+
+    private void kidMissed() {
+        String opened = this.opened;
+        this.opened = null;
+        if (!screenOn() || dreaming) return;
+        int what = KidLock.missed(lastApp, lastCls, getPackageName(), opened, KidLock.kidsHome(this));
+        if (what == KidLock.OPEN) return;
+        android.util.Log.i(TAG, "child lock: nobody said what came up" + (opened == null ? "" : ", it's " + opened));
+        if (what == KidLock.BACK) {
+            openSuppA();
+            return;
+        }
+        lastApp = opened;
+        lastCls = null;
+        kidSeen(opened, null);
     }
 
     private void kidWatch() {
