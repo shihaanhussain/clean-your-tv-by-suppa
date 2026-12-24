@@ -1663,8 +1663,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void buildTopBar() {
-        final float barH = 28;
-        final float btnH = suppa() ? 84 * WideRowView.z() / V.dpf(1) : barH; // the wide page's buttons are larger
+        final float barH = suppa() ? TILE * WideRowView.z() / V.dpf(1) : 28;
+        final float btnH = suppa() ? (TILE + 2 * TILE_GAP) * WideRowView.z() / V.dpf(1) : barH; // the wide page's buttons are larger
         FrameLayout bar = new FrameLayout(this);
         bar.setClipChildren(false);
         ui.addView(bar, U.flp(U.MATCH, V.dp(btnH), Gravity.TOP, 0, 0, 0, 0));
@@ -1672,13 +1672,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int side = suppa() ? Math.round(WideRow.LEFT * WideRowView.z()) : V.px(EDGE);
         bar.setPadding(side, 0, side, 0);
 
-        // Left: compact Apple-style liquid-glass capsule (clock + weather)
+        // Left: compact Apple-style liquid-glass capsule (clock + weather); on the wide page a tile like the buttons
+        final float topR = suppa() ? TILE_R * WideRowView.z() : V.dpf(barH / 2f);
         LinearLayout cap = U.row(this);
         cap.setGravity(Gravity.CENTER_VERTICAL);
         cap.setPadding(V.dp(13), 0, V.dp(CAP_END), 0);
         Glass.Panel capGlass = new Glass.Panel(cap, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
         capGlass.setEdge(TOP_BAR_EDGE);
-        cap.setBackground(Finish.onPicture(cap, V.dpf(barH / 2f), false, capGlass));
+        cap.setBackground(Finish.onPicture(cap, topR, false, suppa() ? topTile(false) : capGlass));
         cap.setElevation(0f);
         clock = V.text(this, "", 13.5f, 600, V.TEXT);
         clock.setLetterSpacing(0.01f);
@@ -1738,10 +1739,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sleepChip.setPadding(V.dp(11), 0, V.dp(12), 0);
         final Glass.Panel sleepGlass = new Glass.Panel(sleepChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
         sleepGlass.setEdge(TOP_BAR_EDGE);
-        final Drawable sleepBg = Finish.onPicture(sleepChip, V.dpf(barH / 2f), false, sleepGlass);
+        final Drawable sleepBg = Finish.onPicture(sleepChip, topR, false, suppa() ? topTile(false) : sleepGlass);
         sleepChip.setBackground(sleepBg);
         sleepChip.setOnFocusChangeListener((v, has) -> {
-            sleepChip.setBackground(has ? focusGlass(sleepChip, V.dpf(barH / 2f)) : sleepBg);
+            sleepChip.setBackground(has ? focusGlass(sleepChip, topR) : sleepBg);
             sleepChip.animate().scaleX(cardZoom(sleepChip, has)).scaleY(cardZoom(sleepChip, has)).setDuration(focusMs()).start();
             topBarFocus(has);
         });
@@ -2443,27 +2444,43 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return false;
     }
 
-    /** Original clear navigation glass with Cinema Glass's neutral focus edge. */
-    /** A button of the wide page: a plain white line icon; under the highlight dark on a white square. */
+    /** The wide page's top tiles, px at 1920: a tile, its corners, its icon; the white outline is {@link #TILE_GAP} outside it. */
+    private static final int TILE = 72, TILE_R = 18, TILE_GAP = 6, TILE_ICON = 36;
+    /** A streaming tile's grey, dark enough to read on a white picture; lighter when you're on it. */
+    private static final int TOP_TILE = 0xA6171719, TOP_TILE_ON = 0xCC3A3A3D;
+
+    private static GradientDrawable topTile(boolean on) {
+        return V.shape(on ? TOP_TILE_ON : TOP_TILE, TILE_R * WideRowView.z() / V.dpf(1), V.HAIRLINE);
+    }
+
+    /** A button of the wide page: a white line icon on a tile like a streaming service's, with its outline when you're on it. */
     private View wideButton(final FrameLayout b, final Icon icon, View.OnClickListener onClick) {
-        final float z = WideRowView.z();
-        final int size = Math.round(62 * z), room = Math.round(8 * z); // the glyph is 46; the rest is for its shadow
-        icon.setPadding(room, room, room, room);
-        b.addView(icon, U.flp(size, size, Gravity.CENTER));
+        final float z = WideRowView.z(), r = TILE_R * z;
+        final int size = Math.round(TILE * z), glyph = Math.round(TILE_ICON * z);
+        final FrameLayout tile = new FrameLayout(this);
+        final Drawable idle = Finish.onPicture(tile, r, false, topTile(false)), on = Finish.onPicture(tile, r, false, topTile(true));
+        tile.setBackground(idle);
         icon.setColor(V.TEXT);
-        icon.setShadow(8 * z, 2 * z, 0x99000000);
-        final GradientDrawable on = new GradientDrawable();
-        on.setColor(0xFFFFFFFF);
-        on.setCornerRadius(24 * z);
+        tile.addView(icon, U.flp(glyph, glyph, Gravity.CENTER));
+        b.addView(tile, U.flp(size, size, Gravity.CENTER));
+        final GradientDrawable line = V.shape(0, 0, 0);
+        line.setCornerRadius((TILE_R + TILE_GAP) * z);
+        line.setStroke(V.dp(1.5f), V.FOCUS);
+        final View ring = new View(this);
+        ring.setBackground(line);
+        ring.setAlpha(0f);
+        final int out = Math.round((TILE + 2 * TILE_GAP) * z);
+        b.addView(ring, U.flp(out, out, Gravity.CENTER));
         b.setOnFocusChangeListener((v, has) -> {
-            b.setBackground(has ? on : null);
-            icon.setColor(has ? 0xFF10131A : V.TEXT);
-            icon.setShadow(8 * z, 2 * z, has ? 0 : 0x99000000);
-            topBarFocus(has); });
+            tile.setBackground(has ? on : idle);
+            ring.setAlpha(has ? 1f : 0f);
+            topBarFocus(has);
+        });
         b.setOnClickListener(onClick);
         return b;
     }
 
+    /** Original clear navigation glass with Cinema Glass's neutral focus edge. */
     private View glassIconButton(final Icon icon, String label, final float sizeDp, View.OnClickListener onClick) {
         final FrameLayout b = new FrameLayout(this);
         b.setFocusable(true);
@@ -3687,9 +3704,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 shelvesBox.setTranslationY(0f);
             }
             final View target = firstShelfItem();
-            arriving = animate;
+            swapping = animate;
             if (target != null) focusNow(target);
-            arriving = false;
+            swapping = false;
         } else {
             // The shared ring goes with them at once (1.6.0-beta.10): waiting for another card and then fading, it
             // stayed behind as an empty frame over the spotlight for a moment after the shelves had gone.
@@ -3719,7 +3736,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             final View target = dockStart();
             dockStill(true);
+            swapping = animate;
             if (target != null) focusNow(target);
+            swapping = false;
             dockStill(false);
         }
     }
@@ -3737,6 +3756,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             HorizontalScrollView hs = (HorizontalScrollView) row.getParent();
             hs.scrollTo(0, 0);
             hs.smoothScrollBy(0, 0); // as after a refresh: ends the slide where the row is now
+            hs.smoothScrollBy(0, 0); // and that one, empty: it would paint the row again for each frame while the shelves open
         }
     }
 
@@ -3948,12 +3968,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return reducedMotion ? 1f : Glide.ZOOM;
     }
 
-    /** The shelves are opening: the card that gets focus comes up with them, zoomed already. */
-    private boolean arriving;
+    /** The shelves and the dock change places: a card is its new size at once, so what fades is painted once. */
+    private boolean swapping;
 
     /** Focus fades and zooms: at once with Reduced motion. */
     private int focusMs() {
-        return reducedMotion || arriving ? 0 : V.FOCUS_MS;
+        return reducedMotion || swapping ? 0 : V.FOCUS_MS;
     }
 
     /**
@@ -6836,7 +6856,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /**
      * The spotlight's countdown to its next title. A refresh that leaves the same
      * title up keeps it (1.6.1, Codex's beta.3 review: a Continue watching result every 7 s kept an 8 s or 12 s
-     * spotlight from ever moving on; possibly the "starts only after one manual change" report). Focus arriving on
+     * spotlight from ever moving on; possibly the "starts only after one manual change" report). Focus swapping on
      * More info, a new speed and every new title start a fresh one.
      */
     private final Countdown trendClock = new Countdown();

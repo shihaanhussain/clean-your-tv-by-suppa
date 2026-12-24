@@ -8639,18 +8639,27 @@ public final class RefreshRegression {
         // traced on the projector: opening and closing the shelves painted three whole screens again for every frame,
         // because the shows, the apps and the card still moved inside what was fading
         String hm = code(readSource("HomeActivity.java")), swp = cut(hm, "private void setShelvesOpen(boolean open, boolean animate) {", "\n    }\n");
-        truth(ordered(swp, "if (open) {", "dockStill(true);", "if (shelvesOpen) {", "dockArea.setVisibility(View.GONE);", "dockStill(false);", "arriving = animate;", "focusNow(target);", "arriving = false;"),
+        truth(ordered(swp, "if (open) {", "dockStill(true);", "if (shelvesOpen) {", "dockArea.setVisibility(View.GONE);", "dockStill(false);", "swapping = animate;", "focusNow(target);", "swapping = false;"),
                 "opening: the dock fades as it is and settles out of sight, and the new card is there in full");
-        truth(ordered(swp.substring(swp.indexOf("focusRing.hide(0);")), "dockStill(true);", "focusNow(target);", "dockStill(false);"), "closing: the dock comes back already in place");
+        truth(ordered(swp.substring(swp.indexOf("focusRing.hide(0);")), "dockStill(true);", "swapping = animate;", "focusNow(target);", "swapping = false;", "dockStill(false);"), "closing: the dock comes back already in place, and the card you leave doesn't shrink in the shelf that's fading");
         equal(2, count(swp, ".withLayer()"), "the shelves are painted once, both ways");
+        equal(2, count(cut(hm, "private void startRowsOver() {", "\n    }\n"), "hs.smoothScrollBy(0, 0);"), "one ends the old slide by starting an empty one, which paints the row for 250 ms; the second ends that");
         truth(!java.util.regex.Pattern.compile("dockArea\\.animate\\(\\)[^;]*withLayer").matcher(swp).find() && hm.contains("dockArea.forceHasOverlappingRendering(false);") && hm.contains("wideRow.forceHasOverlappingRendering(false);"),
                 "the dock is a few tiles at the bottom: they fade themselves, not a whole extra screen");
-        truth(cut(hm, "private int focusMs() {", "}").contains("reducedMotion || arriving ? 0 :"), "a card that arrives with its shelf doesn't zoom as well");
+        truth(cut(hm, "private int focusMs() {", "}").contains("reducedMotion || swapping ? 0 :"), "a card that arrives with its shelf doesn't zoom as well");
         truth(cut(hm, "private void syncShows(boolean animate) {", "\n    }\n").contains("if (strip == null || wideRow == null || dockStill) return;"), "nothing in the dock moves while it goes");
         String st = code(readSource("ShowStrip.java"));
         truth(cut(st, "private void place(boolean animate) {", "int n = ").contains("if (held) return;") && cut(st, "void hold(boolean on) {", "\n    }").contains("if (!on) place(false);"), "nor the shows in it; they settle after");
         for (String v : new String[] {"focusRing", "topRight", "shelvesScrim", "strip"})
             truth(hm.contains(v + ".forceHasOverlappingRendering(false);"), v + ": nothing in it overlaps, so a fade needs no second screen");
+        // the owner on the streaming tiles: "this looks so clean at the bottom, can we make the top icons this clean as well"
+        String wb = cut(hm, "private View wideButton(", "\n    }\n");
+        truth(ordered(wb, "Finish.onPicture(tile, r, false, topTile(false))", "tile.setBackground(idle);", "V.shape(0, 0, 0)", "ring.setAlpha(0f);", "tile.setBackground(has ? on : idle);", "ring.setAlpha(has ? 1f : 0f);", "topBarFocus(has);"),
+                "a top icon stands on a tile like a streaming service's: a hairline edge, and lighter with the white outline when you're on it");
+        truth(!wb.contains("icon.setColor(has") && !wb.contains("setShadow"), "the icon itself stays white, with no shadow of its own");
+        truth(cut(hm, "private static GradientDrawable topTile(boolean on) {", "}").contains("V.shape(on ? TOP_TILE_ON : TOP_TILE, TILE_R * WideRowView.z() / V.dpf(1), V.HAIRLINE)"), "the same edge as those tiles");
+        String tb = cut(hm, "private void buildTopBar() {", "\n    }\n");
+        truth(count(tb, "suppa() ? topTile(false) : ") == 2 && tb.contains("final float barH = suppa() ? TILE * WideRowView.z() / V.dpf(1) : 28;"), "the small clock and the sleep timer beside them are the same tile, as high");
         // measured on the projector: 39 frames a second between two shelves, where moves painted once run at 60
         truth(cut(code(readSource("HomeActivity.java")), "private void showShelf(boolean down, boolean focus) {", "\n    }").contains(".withLayer().start();"),
                 "the next shelf is painted once and glides in, not painted again for every frame");
@@ -12549,7 +12558,7 @@ public final class RefreshRegression {
                 "the same hairline as the weather's");
         equal(1f + 10 + 9, HomeActivity.SONG_DIVIDER, "the hairline and its space, as the code makes it");
         truth(top.contains("songCover.setScaleType(ImageView.ScaleType.CENTER_CROP);"), "the cover: a rounded square, filled");
-        truth(top.contains("final float barH = 28;"), "the bar is 28 high");
+        truth(top.contains("final float barH = suppa() ? TILE * WideRowView.z() / V.dpf(1) : 28;"), "the bar is 28 high, or as high as the top tiles");
         equal(28f, HomeActivity.SONG_COVER + 2 * HomeActivity.SONG_INSET, "the cover fills the bar's height but for a rim");
         truth(Math.sqrt(2) * (HomeActivity.SONG_COVER / 2 - HomeActivity.SONG_COVER_R) + HomeActivity.SONG_COVER_R <= 28 / 2f - 1,
                 "the cover's corners stay clear of the capsule's round end (seen touching it at 22 dp)");
@@ -13023,8 +13032,8 @@ public final class RefreshRegression {
                 && place.contains("f != null && topBarBtns.contains(f), cinemaDock, shelvesOpen, movingPkg != null"), "the highlight's place, read from Home as it is");
         String barFocus = cut(home, "    private void topBarFocus(boolean has) {", "\n    }\n");
         truth(code(barFocus).contains("if (has) spotArm(true);"), "the top bar's highlight starts a fresh countdown (where the films change, else none)");
-        equal(3, count(home, "            topBarFocus(has);\n        });"), "the clock's, the profile's and every round button's focus ask it (Search, HDMI, Settings)");
-        for (String maker : new String[] {"        sleepChip.setOnFocusChangeListener((v, has) -> {", "    private FrameLayout glassProfileButton(", "    private View glassIconButton("})
+        equal(4, count(home, "            topBarFocus(has);\n        });"), "the clock's, the profile's, every round button's (Search, HDMI, Settings) and every top tile's focus ask it");
+        for (String maker : new String[] {"        sleepChip.setOnFocusChangeListener((v, has) -> {", "    private FrameLayout glassProfileButton(", "    private View glassIconButton(", "    private View wideButton("})
             truth(cut(home, maker, "\n        });").contains("topBarFocus(has);"), "its focus starts the countdown: " + maker.trim());
         String fill = cut(home, "private void fillDock() {", "/** Live TV dock icon");
         truth(ordered(fill, "dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);", "item.setTag(DOCK_TAG + a.pkg);", "item.setOnClickListener(v -> Apps.launch(this, a));"),
