@@ -3153,6 +3153,12 @@ public final class RefreshRegression {
             equal(Updater.Meta.SAY_FAILED, Updater.Meta.sessionAnswer(st), "a failed update is never silent: " + st);
         }
         String upd = readSource("Updater.java");
+        // 24 Dec: SuppA has its own releases now. The switch that kept it from looking made OK on About & updates do nothing
+        truth(!upd.contains("boolean ON") && !upd.contains("!ON"), "the update check has no switch of its own: only the one in Settings");
+        String look = cut(upd, "static boolean check(", "static void downloadAndInstall(");
+        truth(ordered(look, "if (!manual && !p.getBoolean(U.P_AUTO_UPD_CHECK, true)) return false;", "Http.get(RELEASE_API)"), "off in Settings: it only looks when asked");
+        equal("2.0.0", Updater.Meta.parseVersion("{\"tag_name\":\"latest\",\"name\":\"SuppA 2.0.0\"}"), "the release's own title is read");
+        truth(readSource("../../../../../.github/workflows/build-apk.yml").contains("-t \"SuppA $VN\""), "and the one GitHub's build would make is, too");
         String viaSession = cut(upd, "private static void installSession(", "private static BroadcastReceiver sessionReceiver(");
         truth(viaSession.contains("U.MAIN.post(() -> { if (!openApk(act)) sayFailed(app); });"), "no session: the old way, or a message");
         truth(ordered(viaSession, "app.registerReceiver(rx,", "s.commit("), "listening before Android can answer");
