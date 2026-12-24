@@ -2,7 +2,7 @@
 
 A calm, open-source home screen for Android TV and Google TV. Your own pictures fill the screen, the time stands *inside* the picture, behind whoever is in it, and your apps are one quiet row, just their names, or wide panels in their own colours: whichever you feel like. No ads, no tracking, no account.
 
-**[Download SuppA.apk](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest)** · [Install](#install) · [Your own pictures](#pictures) · [Features](docs/features.md) · [Privacy](docs/help-and-privacy.md#privacy) · [Changelog](CHANGELOG.md)
+**[Download SuppA.apk](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest)** · [Clean your TV](#clean-your-tv) · [Install](#install) · [Your own pictures](#pictures) · [Features](docs/features.md) · [Privacy](docs/help-and-privacy.md#privacy) · [Changelog](CHANGELOG.md)
 
 **SuppA TV** (SuppA for short) is built on [Vesper Home](https://github.com/KC900/vesper-home) 1.9.0 and shares most of its features. It is a separate project: the Vesper Home contributors don't make or support it.
 
@@ -26,7 +26,7 @@ A calm, open-source home screen for Android TV and Google TV. Your own pictures 
 <a id="set-up-your-tv"></a>
 ## Install & setup
 
-Tested on an Epson projector (Google TV 14), and earlier builds on a Sony BRAVIA 8 (Google TV 14). SuppA's menus follow your TV's language: English, Dutch, French, German, Italian, Spanish, Portuguese (Brazil) or Polish. Installing it doesn't remove the TV's own home screen.
+Tested on a Sony BRAVIA 8 and an Epson projector (both Google TV 14). SuppA's menus follow your TV's language: English, Dutch, French, German, Italian, Spanish, Portuguese (Brazil) or Polish. Installing it doesn't remove the TV's own home screen.
 
 1. Get `SuppA.apk` from [the latest release](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest) and install it on the TV, [from a computer](docs/help-and-privacy.md#install-from-a-computer) or with any sideloading app.
 2. Open **SuppA TV** and pick **Open setup checklist**. Add a free [TMDB API key](https://www.themoviedb.org/settings/api) for film artwork: scan the QR code with a phone on the same Wi-Fi, or type it on the TV.
@@ -36,6 +36,23 @@ Tested on an Epson projector (Google TV 14), and earlier builds on a Sony BRAVIA
 - **Android 13+** locks **SuppA button** for apps installed this way. [Unlock it with your phone](docs/help-and-privacy.md#unlock-the-home-button-with-your-phone), or over ADB run `adb shell appops set tv.suppa.home ACCESS_RESTRICTED_SETTINGS allow`.
 - **Fire TV:** Amazon locks the Home button, so open SuppA like a normal app.
 - **Uninstalling:** on a TV with Google's launcher, use **Settings → Device & remote → Uninstall SuppA**, so Google's home screen comes back cleanly.
+
+<a id="clean-your-tv"></a>
+## Clean the TV first
+Most TVs come with shop demos, ad trackers and help tiles that run in the background. `clean/clean.sh` shows what's on yours and switches off only what you say. Nothing is uninstalled, and everything can come back.
+
+**With [Claude Code](https://claude.com/claude-code):** download this repository, open the folder in Claude Code and say *clean my TV*. It connects, scans, shows you the list in plain words, backs up, asks before each group, and then installs SuppA.
+
+**By hand,** with [adb](https://developer.android.com/tools/releases/platform-tools) and your TV's address:
+
+```bash
+sh clean/clean.sh scan 192.168.1.20      # what's on it and what slows it down; changes nothing
+sh clean/clean.sh backup 192.168.1.20    # saves its app lists and settings
+sh clean/clean.sh off 192.168.1.20 com.example.demo    # 6 at most; checks Home, and turns them back on if it broke
+sh clean/clean.sh undo 192.168.1.20      # turns everything back on
+```
+
+It refuses the apps a TV needs (inputs, remote, sound, network, store, home screen). Works on Android TV, Google TV and Android projectors, and in part on Fire TV; not on Samsung, LG, Roku or Vizio. Turn debugging off on the TV when you're done.
 
 <a id="pictures"></a>
 ## Your own pictures
@@ -322,7 +339,7 @@ Backups include profiles, Watchlists, Live TV favourites, and avatar photos. API
 
 ## Thanks
 - [Vesper Home](https://github.com/KC900/vesper-home) (GPL-3.0), which SuppA is built on, and through it [Veil](https://github.com/trbrnt/Veil) and [Horizon Home Kit](https://github.com/jyotiprakash101/horizon-home-kit).
-- Ideas, no code: [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (the BRAVIA volume notes) and [cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) (a timer that puts the old home back).
+- Ideas, no code: [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (the BRAVIA volume notes) and [cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) (a timer that puts the old home back). The cleanup list was checked against cleanyourtv, [tv-detox](https://github.com/ansub/tv-detox) and dumbtv (all MIT); the wording and choices are our own.
 
 This product uses the [TMDB](https://www.themoviedb.org) API but is not endorsed or certified by TMDB. SuppA hosts no video: films and shows open in your player app, and Live TV plays from the guide or your own sources.
 
