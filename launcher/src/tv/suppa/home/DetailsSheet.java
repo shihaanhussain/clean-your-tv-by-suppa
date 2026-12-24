@@ -817,7 +817,7 @@ final class DetailsSheet {
         if (!TextUtils.isEmpty(it.logo)) {
             Img.load(act, it.logo, V.dp(340), Img.Lane.HERO, this, null, bm -> {
                 if (token == loadToken && bm != null) {
-                    logoView.setImageBitmap(bm);
+                    logoView.setImageBitmap(AppLogo.onDark(bm));
                     logoView.setVisibility(View.VISIBLE);
                     titleText.setVisibility(View.GONE);
                 }
@@ -849,7 +849,7 @@ final class DetailsSheet {
                         if (token != loadToken || !open) return;
                         Img.load(act, l, V.dp(340), Img.Lane.HERO, this, null, bm -> {
                             if (token == loadToken && bm != null) {
-                                logoView.setImageBitmap(bm);
+                                logoView.setImageBitmap(AppLogo.onDark(bm));
                                 logoView.setVisibility(View.VISIBLE);
                                 titleText.setVisibility(View.GONE);
                             }

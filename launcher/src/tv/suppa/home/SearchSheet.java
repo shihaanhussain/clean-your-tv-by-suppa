@@ -331,10 +331,9 @@ final class SearchSheet {
 
     void show() {
         showOverlay();
-        final String q = input.getText().toString().trim();
-        if (q.length() < 2) renderRecent();
-        // closed before TMDB answered (its answer was dropped), or typed just before Back: the titles are asked again
-        else if (!q.equals(shownQuery) || !tmdbShown) performSearch();
+        input.setText(""); // a new search; coming back from a title is reopen()
+        U.MAIN.removeCallbacks(runSearch);
+        performSearch();
         voiceBtn.post(voiceBtn::requestFocus);
     }
 

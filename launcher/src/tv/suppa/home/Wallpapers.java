@@ -175,11 +175,12 @@ final class Wallpapers {
             if (spec == null) spec = DepthImage.Spec.PLAIN;
             int color = spec.color;
             if (color == 0) {
-                float k = picture.getWidth() / 1920f;
+                Bitmap seen = DepthImage.onScreen(picture);
+                float k = seen.getWidth() / 1920f;
                 float right = spec.x2 < 0 ? spec.x1 + spec.size * 2.7f : spec.x2 + spec.size * 1.25f;
                 Rect r = new Rect(Math.round(spec.x1 * k), Math.round((spec.y - spec.size * 0.74f) * k), Math.round(right * k), Math.round(spec.y * k));
-                if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
-                color = DepthImage.inkFor(luma(picture, r));
+                if (!r.intersect(0, 0, seen.getWidth(), seen.getHeight())) return null;
+                color = DepthImage.inkFor(luma(seen, r));
             }
             DepthImage.Depth out = new DepthImage.Depth(spec, own ? cut : null, color);
             out.home = DepthImage.home(cut, picture, U.page(c), U.timeAt(c), U.timeSize(c));

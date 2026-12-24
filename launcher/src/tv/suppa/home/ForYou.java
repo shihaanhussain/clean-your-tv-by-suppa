@@ -117,7 +117,7 @@ final class ForYou {
                 for (Seed s : seeds) keys.add(s.key() + (s.liked ? ":L" : ":W"));
             }
             Collections.sort(keys);
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder("2|"); // 2.0.3: a list saved before erotic titles were left out is made again
             for (String k : keys) sb.append(k).append(',');
             sb.append('|').append(lang == null ? "" : lang)
               .append('|').append(dayIndex)
@@ -164,6 +164,15 @@ final class ForYou {
                 if (!cleanTitle.isEmpty()) sb.append('|').append(cleanTitle);
             }
             return sb.toString();
+        }
+
+        private static final java.util.regex.Pattern EROTIC =
+                java.util.regex.Pattern.compile("\\b(softcore|erotic\\w*|pink film|pinku eiga|sexploitation|hentai)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+        /** A title's keywords on TMDB say it's an erotic one. A film with a love scene in it isn't. */
+        static boolean erotic(List<String> keywords) {
+            for (String w : keywords) if (EROTIC.matcher(w).find()) return true;
+            return false;
         }
 
         static List<Cand> select(List<Seed> seeds, List<Cand> candidates,
@@ -478,6 +487,14 @@ final class ForYou {
 
         List<Cand> winners = Rank.select(seeds, new ArrayList<>(byKey.values()),
                 excludeKeys, excludeTitles, dayIndex, todayIso, currentYear);
+        // Nothing erotic on a family's TV: TMDB's own keywords say so. Others take their places, and are asked about too.
+        for (int round = 0; round < 5; round++) {
+            Set<String> no = erotic(c, k, winners);
+            if (no.isEmpty()) break;
+            excludeKeys.addAll(no);
+            winners = Rank.select(seeds, round == 4 ? winners : new ArrayList<>(byKey.values()),
+                    excludeKeys, excludeTitles, dayIndex, todayIso, currentYear);
+        }
 
         Result out = new Result();
         out.sig = sig;
@@ -512,6 +529,27 @@ final class ForYou {
             } else {
                 return empty;
             }
+        }
+        return out;
+    }
+
+    /** The keys of those that are erotic. One whose keywords can't be had (no connection) isn't among them. */
+    private static Set<String> erotic(Context c, String k, List<Cand> of) {
+        String[] films = new String[of.size()], series = new String[of.size()];
+        for (int i = 0; i < of.size(); i++) {
+            boolean s = "series".equals(of.get(i).type);
+            (s ? series : films)[i] = "https://api.themoviedb.org/3/" + (s ? "tv" : "movie") + "/" + of.get(i).id + "/keywords?api_key=" + k;
+        }
+        JSONArray[] a = Streaming.cachedGetAll(c, films, "keywords", 30 * CACHE_TTL_MS), b = Streaming.cachedGetAll(c, series, "results", 30 * CACHE_TTL_MS);
+        Set<String> out = new java.util.HashSet<>();
+        for (int i = 0; i < of.size(); i++) {
+            JSONArray words = a[i] != null ? a[i] : b[i];
+            List<String> names = new ArrayList<>();
+            for (int j = 0; words != null && j < words.length(); j++) {
+                JSONObject w = words.optJSONObject(j);
+                if (w != null) names.add(w.optString("name", ""));
+            }
+            if (Rank.erotic(names)) out.add(of.get(i).key);
         }
         return out;
     }

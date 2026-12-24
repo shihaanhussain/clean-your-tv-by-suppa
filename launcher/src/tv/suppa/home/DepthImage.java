@@ -97,15 +97,34 @@ final class DepthImage extends ImageView {
         return solid > 0.18 * (r - l) * (b - t);
     }
 
-    /** About as wide as the screen: anything else (a poster) is cropped, and the time's corner with it. */
+    /** About as wide as the screen: anything else (a poster) is cropped, and the time goes by the screen then. */
     static boolean wide(int w, int h) { return h > 0 && Math.abs(w * 9f / (h * 16f) - 1f) < 0.06f; }
+
+    /** The part of a picture {@code w} x {@code h} the screen shows, its middle: left, top, right, bottom. */
+    static int[] seen(int w, int h) {
+        int cw = Math.min(w, Math.round(h * 16f / 9f)), ch = Math.min(h, Math.round(w * 9f / 16f));
+        int l = (w - cw) / 2, t = (h - ch) / 2;
+        return new int[] {l, t, l + cw, t + ch};
+    }
+
+    /** That part, small: enough to tell where it's light. One as wide as the screen is itself. */
+    static Bitmap onScreen(Bitmap b) {
+        if (wide(b.getWidth(), b.getHeight())) return b;
+        int[] s = seen(b.getWidth(), b.getHeight());
+        Bitmap out = Bitmap.createBitmap(480, 270, Bitmap.Config.ARGB_8888);
+        new Canvas(out).drawBitmap(b, new android.graphics.Rect(s[0], s[1], s[2], s[3]), new RectF(0, 0, 480, 270), new Paint(Paint.FILTER_BITMAP_FLAG));
+        return out;
+    }
 
     /**
      * The time on the page: behind the picture's cut-out ({@code cut}, may be null) unless that hides too much of it.
      * Beside the names it's small, on that corner's own shade: white, in front of everything.
      */
     static Depth home(Bitmap cut, Bitmap picture, int page, int at, int how) {
-        if (!wide(picture.getWidth(), picture.getHeight())) return null;
+        if (!wide(picture.getWidth(), picture.getHeight())) {
+            cut = null;
+            picture = onScreen(picture);
+        }
         if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);
         if (page == AppPage.QUIET) return row(cut, picture, at, how);
         if (cut != null) {
@@ -239,14 +258,24 @@ final class DepthImage extends ImageView {
         super.setImageDrawable(d);
     }
 
+    /** 1920 x 1080 from here on: over the picture, or over the screen when the picture is another shape. */
+    private void fit(Canvas c, Drawable d) {
+        int w = d.getIntrinsicWidth(), h = d.getIntrinsicHeight();
+        if (!wide(w, h)) {
+            c.scale(getWidth() / 1920f, getHeight() / 1080f);
+            return;
+        }
+        c.concat(getImageMatrix());
+        c.scale(w / 1920f, h / 1080f);
+    }
+
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
         Drawable d = getDrawable();
         if (depth == null || d == null || level <= 0.01f || d.getIntrinsicWidth() <= 0) return;
         c.save();
         if (getMatrix().invert(still)) c.concat(still); // where the view would be without its drift
-        c.concat(getImageMatrix());
-        c.scale(d.getIntrinsicWidth() / 1920f, d.getIntrinsicHeight() / 1080f);
+        fit(c, d);
         Spec s = depth.spec;
         text.setTypeface(!s.row ? bold : s.line == 0 ? plain : thin);
         text.setLetterSpacing(!s.row ? -0.045f : s.line == 0 ? 0f : -0.03f);
@@ -289,8 +318,7 @@ final class DepthImage extends ImageView {
         if (!s.row) return;
         c.save();
         if (getMatrix().invert(still)) c.concat(still);
-        c.concat(getImageMatrix());
-        c.scale(d.getIntrinsicWidth() / 1920f, d.getIntrinsicHeight() / 1080f);
+        fit(c, d);
         text.setAlpha(Math.round(255 * level * THROUGH));
         time(c, s, dx);
         text.setAlpha(Math.round(255 * level));

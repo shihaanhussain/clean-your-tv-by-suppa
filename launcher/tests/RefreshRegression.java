@@ -25,6 +25,7 @@ public final class RefreshRegression {
     private static int checks;
 
     public static void main(String[] args) throws Exception {
+        v203Checks();
         Tr.use(HostText.read("launcher/res/values/strings.xml")); // the English the TV would show
         wideRow();
         appArt();
@@ -13340,6 +13341,43 @@ public final class RefreshRegression {
         return b.toString();
     }
 
+    /** 24 Dec: seven small faults found while testing on the TV and the projector. */
+    private static void v203Checks() throws Exception {
+        String settings = readSource("SettingsActivity.java"), depth = readSource("DepthImage.java");
+        // 1: nothing erotic among the suggestions, and so not from Pick for me either
+        for (String k : new String[] {"softcore", "Erotic movie", "erotica", "erotic thriller", "pink film", "sexploitation", "hentai"})
+            truth(ForYou.Rank.erotic(java.util.Arrays.asList("based on novel or book", k)), "left out: " + k);
+        truth(!ForYou.Rank.erotic(java.util.Arrays.asList("love", "romance", "nudity", "sex", "exotic island")), "a film with a love scene stays");
+        truth(!ForYou.Rank.erotic(new ArrayList<String>()), "no keywords: it stays");
+        String load = cut(readSource("ForYou.java"), "Map<String, Cand> byKey = new LinkedHashMap<>();", "Result out = new Result();");
+        truth(ordered(load, "Rank.select(", "erotic(", "excludeKeys.addAll(", "Rank.select("), "asked about every pick, and others take their places");
+        // 2: a stray OK doesn't clear every app's cache
+        truth(cut(settings, "private void clearCaches() {", "\n    }\n").contains("null, null, false, true);"), "Clear caches starts on Cancel");
+        truth(settings.contains("glassMenu.confirm(title, message, Tr.s(R.string.yes_apply), calm ? 1 : 0, () -> {"), "Cancel is the second one");
+        // 3: Search opened from Home is empty; back from a title it is as it was
+        String search = readSource("SearchSheet.java");
+        truth(cut(search, "    void show() {", "\n    }\n").contains("input.setText(\"\");"), "Search opens empty");
+        truth(!cut(search, "    void reopen() {", "\n    }\n").contains("setText"), "but not on the way back from a title");
+        // 4: a film's dark logo on the dark show page
+        int[] brown = new int[100], light = new int[100];
+        java.util.Arrays.fill(brown, 0xFF3A2417);
+        java.util.Arrays.fill(light, 0xFFE8E0D0);
+        for (int i = 0; i < 45; i++) light[i] = 0xFF000000;
+        truth(AppLogo.lost(brown) && !AppLogo.lost(light) && !AppLogo.lost(new int[100]), "dark all over: white; light letters with a black edge: as they are");
+        equal(2, count(readSource("DetailsSheet.java"), "logoView.setImageBitmap(AppLogo.onDark(bm));"), "both ways a logo gets there");
+        // 5: Compact cut the last letter of "Automatic, Toronto"
+        truth(cut(settings, "private TextView settingsText(", "\n    }\n").contains("t.getPaint().setSubpixelText(true);"), "a value is as wide as it's drawn");
+        // 6: the Home button already opens SuppA: the step is done
+        truth(SettingsActivity.homeStepDone(true, false) && SettingsActivity.homeStepDone(false, true) && !SettingsActivity.homeStepDone(false, false), "default home, or its button");
+        truth(cut(settings, "private int setupDoneCount() {", "\n    }").contains("if (homeStepDone(suppaChosenHome(), suppaA11yOn())) n++;"), "counted that way");
+        // 7: the time on a picture that isn't as wide as the screen
+        equal("[320, 0, 2240, 1080]", java.util.Arrays.toString(DepthImage.seen(2560, 1080)), "what's seen of a very wide one");
+        equal("[0, 234, 500, 515]", java.util.Arrays.toString(DepthImage.seen(500, 750)), "and of a poster");
+        String home = cut(code(depth), "static Depth home(", "\n    }\n");
+        truth(home.contains("picture = onScreen(picture);") && !home.contains("return null;\n        if (page == AppPage.NAMES)"), "it has the time too");
+        truth(cut(depth, "private void fit(Canvas c, Drawable d) {", "\n    }\n").contains("c.scale(getWidth() / 1920f, getHeight() / 1080f);"), "at its place on the screen, not in the picture");
+    }
+
     private static String readSourceQuiet(String file) {
         try { return readSource(file); } catch (Exception e) { throw new AssertionError(e); }
     }
@@ -14368,7 +14406,7 @@ public final class RefreshRegression {
         truth(cut(home, "private void revealLive() {", "\n    }\n").contains("syncSuppa(true);") && cut(home, "private void stopLivePreview() {", "\n    }\n").contains("syncSuppa(true);"), "from the moment it plays until it stops");
         // 4: a poster
         truth(DepthImage.wide(1920, 1080) && DepthImage.wide(1280, 720) && DepthImage.wide(3840, 2160) && DepthImage.wide(1280, 717), "a backdrop has the time in it");
-        truth(!DepthImage.wide(500, 750) && !DepthImage.wide(1000, 1000) && !DepthImage.wide(2560, 1080) && !DepthImage.wide(0, 0), "a poster hasn't: its top is off the screen");
+        truth(!DepthImage.wide(500, 750) && !DepthImage.wide(1000, 1000) && !DepthImage.wide(2560, 1080) && !DepthImage.wide(0, 0), "a poster isn't: its top is off the screen");
         truth(cut(code(readSource("DepthImage.java")), "static Depth home(", "\n    }\n").contains("if (!wide("), "asked before the time goes in");
         // 5: the switch off is the row of pills as it was in 1.9.1
         truth(home.contains("private boolean pills() { return cinemaDock && !widePage && wallpaperMode(); }") && home.contains("private boolean inPicture() { return widePage || pills(); }"), "your own pictures keep the time in them");

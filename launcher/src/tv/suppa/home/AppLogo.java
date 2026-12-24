@@ -123,19 +123,37 @@ final class AppLogo {
         return Math.max(Math.abs((a >> 16 & 255) - (b >> 16 & 255)), Math.max(Math.abs((a >> 8 & 255) - (b >> 8 & 255)), Math.abs((a & 255) - (b & 255))));
     }
 
-    /** How a logo ({@code px}: ARGB) reads on a dark tile. */
-    static int reads(int[] px) {
-        int ink = 0, dark = 0, dim = 0;
+    /** Dark all over: it can't be read on anything dark. */
+    static boolean lost(int[] px) {
+        int ink = 0, dim = 0;
         for (int p : px) {
             if ((p >>> 24) < 128) continue;
             ink++;
-            double l = AppArt.luminance(p);
-            if (l < 0.03) dark++;
-            if (l < 0.11) dim++;
+            if (AppArt.luminance(p) < 0.11) dim++;
+        }
+        return dim > 0.9f * ink;
+    }
+
+    /** A film's logo for the dark show page: white when it's {@link #lost} there, unless it's a whole block. */
+    static Bitmap onDark(Bitmap b) {
+        int w = 96, h = Math.max(1, Math.min(96, Math.round(96f * b.getHeight() / b.getWidth())));
+        int[] px = new int[w * h];
+        Bitmap s = Bitmap.createScaledBitmap(b, w, h, true);
+        s.getPixels(px, 0, w, 0, 0, w, h);
+        return lost(px) && !square(px, w, h) ? white(b) : b;
+    }
+
+    /** How a logo ({@code px}: ARGB) reads on a dark tile. */
+    static int reads(int[] px) {
+        int ink = 0, dark = 0;
+        for (int p : px) {
+            if ((p >>> 24) < 128) continue;
+            ink++;
+            if (AppArt.luminance(p) < 0.03) dark++;
         }
         if (ink == 0) return TILE;
         float share = dark / (float) ink;
-        return dim > 0.9f * ink ? WHITE : share < 0.35f ? SHOW : TURN;
+        return lost(px) ? WHITE : share < 0.35f ? SHOW : TURN;
     }
 
     /** Black and dark grey the other way round, any colour as it is. */

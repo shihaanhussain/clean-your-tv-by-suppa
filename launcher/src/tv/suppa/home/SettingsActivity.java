@@ -117,6 +117,9 @@ public class SettingsActivity extends Activity {
      */
     static final String P_HIDE_SETUP = "setup_hidden";
 
+    /** The checklist's home screen step: SuppA is Android's choice, or the Home button opens it whatever Android's is. */
+    static boolean homeStepDone(boolean chosen, boolean serviceOn) { return chosen || serviceOn; }
+
     /**
      * The checklist's Home button step: done once the service is on, and settled on a Fire TV, where it can't be
      * (Amazon keeps Home; its Accessibility page doesn't list SuppA). Otherwise a Fire TV opened Settings on the
@@ -2248,7 +2251,7 @@ public class SettingsActivity extends Activity {
     private int setupDoneCount() {
         int n = 0;
         if (!TextUtils.isEmpty(prefs.getString("tmdb_key", ""))) n++;
-        if (suppaChosenHome()) n++;
+        if (homeStepDone(suppaChosenHome(), suppaA11yOn())) n++;
         if (homeButtonStepDone(suppaA11yOn(), fireTv())) n++;
         // The permission itself, like the checklist row: the connection check runs in the background, so counting
         // connectionReady made Settings open on the checklist (and show it in the rail) before the check came back.
@@ -2261,7 +2264,7 @@ public class SettingsActivity extends Activity {
         action(Tr.s(R.string.check_1), Tr.s(R.string.check_1_help),
                 () -> !TextUtils.isEmpty(prefs.getString("tmdb_key", "")) ? Tr.s(R.string.check_saved) : Tr.s(R.string.check_scan_qr), this::showPhoneSetup);
         action(Tr.s(R.string.check_2), Tr.s(R.string.check_2_help),
-                () -> suppaChosenHome() ? "\u2713 SuppA" : Tr.s(R.string.check_set_default), this::requestDefaultHomeRole);
+                () -> homeStepDone(suppaChosenHome(), suppaA11yOn()) ? "\u2713 SuppA" : Tr.s(R.string.check_set_default), this::requestDefaultHomeRole);
         final boolean fireTv = fireTv();
         action(Tr.s(R.string.check_3), fireTv ? getString(R.string.homebtn_firetv_help) : Tr.s(R.string.check_3_help),
                 () -> fireTv ? getString(R.string.homebtn_firetv_value) : suppaA11yOn() ? Tr.s(R.string.check_on) : Tr.s(R.string.check_turn_on),
@@ -4486,7 +4489,13 @@ public class SettingsActivity extends Activity {
      */
     private void confirmRun(String title, String message, final Cmd cmdSupplier, final On verified, final Runnable onDone,
                             final Text whyFailed, final Runnable instead, final boolean insteadAlways) {
-        glassMenu.confirm(title, message, Tr.s(R.string.yes_apply), () -> {
+        confirmRun(title, message, cmdSupplier, verified, onDone, whyFailed, instead, insteadAlways, false);
+    }
+
+    /** {@code calm}: starts on Cancel, for what a stray OK shouldn't do. */
+    private void confirmRun(String title, String message, final Cmd cmdSupplier, final On verified, final Runnable onDone,
+                            final Text whyFailed, final Runnable instead, final boolean insteadAlways, final boolean calm) {
+        glassMenu.confirm(title, message, Tr.s(R.string.yes_apply), calm ? 1 : 0, () -> {
             say(Tr.s(R.string.working), Toast.LENGTH_SHORT);
             U.ADB.execute(() -> {
                 final String cmd = cmdSupplier.get();
@@ -4670,7 +4679,9 @@ public class SettingsActivity extends Activity {
 
     private TextView settingsText(android.content.Context context, String text, float units, int colour, Typeface face) {
         int weight = face == U.BOLD ? 700 : face == U.MED ? 500 : 400;
-        return V.text(context, text, units * .75f, weight, colour);
+        TextView t = V.text(context, text, units * .75f, weight, colour);
+        t.getPaint().setSubpixelText(true); // letters as wide as they're drawn: rounded, Compact cut into a value's last one
+        return t;
     }
 
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) {
@@ -5155,7 +5166,7 @@ public class SettingsActivity extends Activity {
                     say(freed > 1_000_000 ? Tr.s(R.string.caches_freed, Formatter.formatShortFileSize(this, freed)) : Tr.s(R.string.caches_nothing),
                         Toast.LENGTH_LONG);
                     remeasure();
-                });
+                }, null, null, false, true);
     }
 
     private void done() {

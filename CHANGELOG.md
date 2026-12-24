@@ -4,6 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.0.3](#v203) | 24 Dec 2026 | Seven small fixes, among them no erotic titles in For you |
 | [v2.0.2](#v202) | 24 Dec 2026 | The update messages lead to SuppA |
 | [v2.0.1](#v201) | 24 Dec 2026 | Updates from inside SuppA work |
 | [v2.0.0](#v200) | 23 Dec 2026 | A page of its own: your apps as one quiet row, just names or wide panels, the time and the weather in the picture, your unfinished shows, Pick for me, new lettering |
@@ -33,6 +34,18 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+## v2.0.3
+
+*24 December 2026.*
+
+- **For you and Pick for me** leave out erotic titles, going by their keywords on TMDB
+- **Clear all app caches** starts on Cancel, so a stray OK does nothing
+- **Search** opens empty. Coming back from a title, it is still as you left it
+- **Show pages:** a film's logo that is dark all over is shown in white
+- **Settings:** the last letter of a long value is no longer cut at the Compact size
+- **Setup checklist:** the home screen step is done once the Home button opens SuppA
+- **Your pictures:** one that isn't as wide as the screen has the time in it too, at its full size
 
 ## v2.0.2
 

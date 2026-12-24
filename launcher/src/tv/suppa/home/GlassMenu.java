@@ -159,7 +159,12 @@ final class GlassMenu {
     }
 
     void confirm(String title, String message, String yesLabel, final Runnable onYes) {
-        showInternal(title, message, new String[] {yesLabel, Tr.s(R.string.cancel)}, 0, -1, which -> {
+        confirm(title, message, yesLabel, 0, onYes);
+    }
+
+    /** {@code focus}: 0 starts on yes, 1 on Cancel. */
+    void confirm(String title, String message, String yesLabel, int focus, final Runnable onYes) {
+        showInternal(title, message, new String[] {yesLabel, Tr.s(R.string.cancel)}, focus, -1, which -> {
             if (which == 0 && onYes != null) onYes.run();
         });
     }
