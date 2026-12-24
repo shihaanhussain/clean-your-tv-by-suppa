@@ -11,6 +11,9 @@ A calm, open-source home screen for Android TV and Google TV. Your own pictures 
 - **Apps first, your way**: **One quiet row** of clean logos (on dark tiles, or only the logos), **Just names** in a list, or **Wide panels** in the colours of each app's icon. A button at the top of Home switches between the first two.
 - **One page**: the time with the weather and the date, your apps, and the shows you haven't finished. Up goes to the buttons, Down to the shows and then the shelves.
 - **Most used apps first** (optional): the row sorts itself by what you open, and the TV's Settings stays last. Your own order comes back when you turn it off.
+- **App folders**, and an app of your choice **at power-on**.
+- **Your phone as the remote and keyboard** (Android 13+): scan a code, no app to install.
+- **Child lock**: a PIN for the apps you pick, and a TV time a day.
 - **Your pictures or film artwork**: setup asks what you want behind your apps.
 - **Pick for me**: one button opens a title from your own Watchlist and For you.
 - **Pictures**: turn each one on or off, set how often they change, shuffle, add from a phone. Pictures that are too dark are marked.

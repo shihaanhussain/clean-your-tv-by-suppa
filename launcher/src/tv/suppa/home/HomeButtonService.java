@@ -160,6 +160,9 @@ public class HomeButtonService extends AccessibilityService {
     /** This service while Android runs it; null while it's switched off. */
     private static volatile HomeButtonService live;
 
+    /** The running service, for a window of its own ({@link Notice}); null while it is off. */
+    static Context service() { return live; }
+
     /** Whether {@link #turnOff} can work here: Android 9 and later let the service do it. */
     static boolean canTurnOff() { return live != null && Build.VERSION.SDK_INT >= 28; }
 
@@ -237,11 +240,14 @@ public class HomeButtonService extends AccessibilityService {
             // Never take the service down over this; the next Home press still brings SuppA.
         }
         kidWatch();
+        PhoneRemote.sync(this);
+        watchKeys();
         Sleep.arm(this); // after a restart of a TV where SuppA isn't the home app
     }
 
     @Override public void onDestroy() {
         if (live == this) live = null;
+        PhoneRemote.stop();
         try {
             U.prefs(this).unregisterOnSharedPreferenceChangeListener(remapChanged);
         } catch (Throwable ignored) {}
@@ -273,6 +279,7 @@ public class HomeButtonService extends AccessibilityService {
             if (i == null) return;
             int bit = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             int want = needsKeys(ask != null, Remap.current.size(), U.isShield()) ? i.flags | bit : i.flags & ~bit;
+            want = PhoneRemote.on(s) ? want | PhoneRemote.FLAG_TYPE : want & ~PhoneRemote.FLAG_TYPE; // the phone's keyboard
             if (want == i.flags) return;
             i.flags = want;
             s.setServiceInfo(i);
@@ -402,8 +409,8 @@ public class HomeButtonService extends AccessibilityService {
             if (pkg != null) {
                 if (!Apps.launchPackage(this, pkg)) {
                     // uninstalled, or turned off: say so, or the button just seems broken
-                    android.widget.Toast.makeText(this, Tr.s(R.string.remote_app_cant_open,
-                            Remap.buttonName(code, KeyEvent.keyCodeToString(code), U.isShield())), android.widget.Toast.LENGTH_LONG).show();
+                    Notice.show(this, Tr.s(R.string.remote_app_cant_open,
+                            Remap.buttonName(code, KeyEvent.keyCodeToString(code), U.isShield())));
                 }
             } else if (Remap.ALL_APPS.equals(job)) {
                 openSuppA(true);
@@ -453,6 +460,22 @@ public class HomeButtonService extends AccessibilityService {
 
     @Override public void onInterrupt() {}
 
+    // ------------------------------------------------------------------ the phone as remote (2.0.0)
+
+    /** Settings turned the phone remote on or off, or gave it another address. */
+    static void phoneChanged() {
+        HomeButtonService s = live;
+        if (s == null) return;
+        PhoneRemote.sync(s);
+        watchKeys();
+    }
+
+    /** The phone's Home button. */
+    static boolean home() {
+        HomeButtonService s = live;
+        return s != null && s.main.post(s::openSuppA);
+    }
+
     // ------------------------------------------------------------------ child lock and TV time (2.0.0)
 
     private static final long KID_TICK_MS = 30_000;
@@ -501,7 +524,7 @@ public class HomeButtonService extends AccessibilityService {
                 long before = KidLock.used(this), all = KidLock.allowed(this);
                 KidLock.count(this, passed);
                 if (KidLock.warn(before, before + passed, all)) {
-                    android.widget.Toast.makeText(this, Tr.s(R.string.kl_left), android.widget.Toast.LENGTH_LONG).show();
+                    Notice.show(this, Tr.s(R.string.kl_left));
                 }
                 if (before + passed >= all) kidSeen(lastApp, lastCls);
             }

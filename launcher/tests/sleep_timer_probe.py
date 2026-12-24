@@ -121,6 +121,8 @@ public class Toast { public static final int LENGTH_LONG = 1; public static int 
     public static Toast makeText(android.content.Context c, CharSequence s, int l) { return new Toast(); }
     public void show() { shown++; }
 }""",
+"tv/suppa/home/Notice.java": """package tv.suppa.home;
+class Notice { static void show(android.content.Context c, String s) { android.widget.Toast.makeText(c, s, 1).show(); } }""",
 "tv/suppa/home/Now.java": """package tv.suppa.home;
 /** The TV's clock, and the time since it started: putting the clock right changes only the first. */
 public class Now {

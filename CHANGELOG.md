@@ -49,6 +49,10 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **New logo and opening:** a play sign stands up and becomes the A of SUPPA, in the opening, the app icon, the TV banner and Settings.
 - **Opens at power-on:** Home, or an app you pick, when the TV turns on (**Settings → Look & feel**).
 - **App folders:** hold **OK** on an app and pick **Put in a folder**. A folder shows its first four apps, holds up to twelve, and moves and sorts like an app.
+- **Your phone as the remote:** arrows, OK, Back, Home, play and volume, and typing on the TV from the phone's keyboard, from a page the TV shows on your own Wi-Fi. No app to install. Off until you turn it on under **Settings → Device & remote → Phone remote** (Android 13+).
+- **Child lock:** a four-digit PIN for the apps you pick, and a TV time a day. When it runs out, the PIN gives 15 minutes, an hour or the rest of the day (**Settings → Device & remote**).
+- **Messages over other apps show again:** Android 13 and later dropped the sleep timer's "one minute" notice while an app was open.
+- **Search settings keeps up with you:** a letter took 0.3 seconds on a BRAVIA, now 0.05.
 - **Most used apps first:** the row can sort itself by what you open, with the TV's Settings always last. Off until you turn it on under **Settings > Home & ambient**.
 - **Clean titles:** a film's name in plain lettering with one quiet line under it, on the same left edge as the time and your apps. The buttons at the top stand on tiles like the streaming services'.
 - **Your pictures or film artwork:** setup asks what you want behind your apps.
@@ -56,6 +60,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **A hidden app comes back where it was,** and questions about uninstalling start on Cancel.
 - **OK works on every app again:** on some TVs the small icons didn't open anything.
 - **SuppA TV** is the app's name on the TV.
+- **The first app is picked after a start,** not a button at the top.
 - **New lettering:** Archivo, in every screen.
 - **The row of icons is still there:** **Icons with Spotlight**, under **App layout** too.
 

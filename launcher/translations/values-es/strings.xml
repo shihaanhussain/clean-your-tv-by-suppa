@@ -15,8 +15,8 @@
     <!-- en: SuppA button -->
     <string name="a11y_label">Botón de inicio de SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
-    <string name="a11y_desc">Permite que el botón de inicio del mando abra SuppA. Solo actúa sobre el botón de inicio, sobre un botón de volumen que mantienes pulsado (para que el volumen siga cambiando), sobre los botones a los que diste una función en los ajustes de SuppA y sobre la aplicación que está en primer plano; nunca lee la pantalla. Si lo eliges o pones un temporizador en SuppA, también abre las aplicaciones recientes o pone la TV en reposo.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone. -->
+    <string name="a11y_desc">Permite que el botón de inicio del mando abra SuppA. Solo actúa sobre el botón de inicio, sobre un botón de volumen que mantienes pulsado (para que el volumen siga cambiando), sobre los botones a los que diste una función en los ajustes de SuppA y sobre la aplicación que está en primer plano; nunca lee la pantalla. Si lo eliges o pones un temporizador en SuppA, también abre las aplicaciones recientes o pone la TV en reposo. Mientras el mando en el móvil está activado, también pulsa botones y escribe por tu móvil.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Botones del mando</string>
@@ -576,6 +576,87 @@
 
     <!-- en: Delete -->
     <string name="kl_delete">Borrar</string>
+
+    <!-- en: Phone remote -->
+    <string name="set_phone_remote">Mando en el móvil</string>
+
+    <!-- en: Your phone as the remote and keyboard, on the same Wi-Fi -->
+    <string name="set_phone_remote_help">Tu móvil como mando y teclado, en la misma red Wi-Fi</string>
+
+    <!-- en: phone remote keyboard mobile iphone type typing -->
+    <string name="set_phone_remote_words">móvil mando teclado teléfono iphone escribir controlar</string>
+
+    <!-- en: This needs Android 13 or later on the TV -->
+    <string name="pr_old_android">Necesita Android 13 o posterior en la tele</string>
+
+    <!-- en: The phone remote needs the Home button service -->
+    <string name="pr_service_title">El mando en el móvil necesita el servicio del botón de inicio</string>
+
+    <!-- en: SuppA presses the buttons for your phone through its Home button service. Turn that on first. -->
+    <string name="pr_service_text">SuppA pulsa los botones por tu móvil con su servicio del botón de inicio. Actívalo primero.</string>
+
+    <!-- en: Show the code -->
+    <string name="pr_show">Mostrar el código</string>
+
+    <!-- en: New code (old phones stop working) -->
+    <string name="pr_new_code">Código nuevo (los móviles anteriores dejan de funcionar)</string>
+
+    <!-- en: Turn the phone remote off -->
+    <string name="pr_turn_off">Desactivar el mando en el móvil</string>
+
+    <!-- en: Scan this with your phone\'s camera -->
+    <string name="pr_scan">Escanéalo con la cámara del móvil</string>
+
+    <!-- en: Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV. -->
+    <string name="pr_keep">Añade la página a la pantalla de inicio del móvil para conservarla. Cualquiera con este código puede controlar la tele.</string>
+
+    <!-- en: This code is old. Scan the new one on the TV: Settings, Device & remote, Phone remote. -->
+    <string name="pr_old_code">Este código es antiguo. Escanea el nuevo en la tele: Ajustes, Dispositivo y mando, Mando en el móvil.</string>
+
+    <!-- en: Up -->
+    <string name="pr_up">Arriba</string>
+
+    <!-- en: Down -->
+    <string name="pr_down">Abajo</string>
+
+    <!-- en: Left -->
+    <string name="pr_left">Izquierda</string>
+
+    <!-- en: Right -->
+    <string name="pr_right">Derecha</string>
+
+    <!-- en: Back -->
+    <string name="pr_back">Atrás</string>
+
+    <!-- en: Home -->
+    <string name="pr_home">Inicio</string>
+
+    <!-- en: Play or pause -->
+    <string name="pr_play">Reproducir o pausar</string>
+
+    <!-- en: Rewind -->
+    <string name="pr_rew">Rebobinar</string>
+
+    <!-- en: Fast forward -->
+    <string name="pr_fwd">Avanzar</string>
+
+    <!-- en: Volume up -->
+    <string name="pr_volup">Subir volumen</string>
+
+    <!-- en: Volume down -->
+    <string name="pr_voldown">Bajar volumen</string>
+
+    <!-- en: Mute -->
+    <string name="pr_mute">Silenciar</string>
+
+    <!-- en: Type on the TV -->
+    <string name="pr_type">Escribir en la tele</string>
+
+    <!-- en: Select a text box on the TV first -->
+    <string name="pr_no_box">Selecciona antes un cuadro de texto en la tele</string>
+
+    <!-- en: Can\'t reach the TV. Is it on, and on the same Wi-Fi? -->
+    <string name="pr_gone">No se encuentra la tele. ¿Está encendida y en la misma red Wi-Fi?</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Colores de las imágenes</string>

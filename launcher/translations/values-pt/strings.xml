@@ -15,8 +15,8 @@
     <!-- en: SuppA button -->
     <string name="a11y_label">Botão Início do SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
-    <string name="a11y_desc">Faz o botão Início do controle remoto abrir o SuppA. Ele só reage ao botão Início, a um botão de volume mantido pressionado (para o volume continuar mudando), aos botões a que você deu uma função nas configurações do SuppA e ao app que está na frente; nunca lê a tela. Quando você escolhe isso ou define um timer no SuppA, ele também abre os apps recentes ou coloca a TV em modo de espera.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone. -->
+    <string name="a11y_desc">Faz o botão Início do controle remoto abrir o SuppA. Ele só reage ao botão Início, a um botão de volume mantido pressionado (para o volume continuar mudando), aos botões a que você deu uma função nas configurações do SuppA e ao app que está na frente; nunca lê a tela. Quando você escolhe isso ou define um timer no SuppA, ele também abre os apps recentes ou coloca a TV em modo de espera. Enquanto o controle no celular está ativado, ele também aperta botões e digita pelo celular.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Botões do controle remoto</string>
@@ -527,10 +527,10 @@
     <string name="kl_turn_off">Desativar o bloqueio infantil</string>
 
     <!-- en: Child lock needs the Home button service -->
-    <string name="kl_service_title">O bloqueio infantil precisa do serviço do botão Home</string>
+    <string name="kl_service_title">O bloqueio infantil precisa do serviço do botão Início</string>
 
     <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
-    <string name="kl_service_text">O SuppA vê qual app abre pelo serviço do botão Home. Ative-o primeiro.</string>
+    <string name="kl_service_text">O SuppA vê qual app abre pelo serviço do botão Início. Ative-o primeiro.</string>
 
     <!-- en: Choose a PIN -->
     <string name="kl_new">Escolha um PIN</string>
@@ -576,6 +576,87 @@
 
     <!-- en: Delete -->
     <string name="kl_delete">Apagar</string>
+
+    <!-- en: Phone remote -->
+    <string name="set_phone_remote">Controle no celular</string>
+
+    <!-- en: Your phone as the remote and keyboard, on the same Wi-Fi -->
+    <string name="set_phone_remote_help">Seu celular como controle e teclado, na mesma rede Wi-Fi</string>
+
+    <!-- en: phone remote keyboard mobile iphone type typing -->
+    <string name="set_phone_remote_words">celular controle remoto teclado telefone iphone digitar controlar</string>
+
+    <!-- en: This needs Android 13 or later on the TV -->
+    <string name="pr_old_android">Isso precisa do Android 13 ou mais recente na TV</string>
+
+    <!-- en: The phone remote needs the Home button service -->
+    <string name="pr_service_title">O controle no celular precisa do serviço do botão Início</string>
+
+    <!-- en: SuppA presses the buttons for your phone through its Home button service. Turn that on first. -->
+    <string name="pr_service_text">O SuppA aperta os botões pelo celular com o serviço do botão Início. Ative-o primeiro.</string>
+
+    <!-- en: Show the code -->
+    <string name="pr_show">Mostrar o código</string>
+
+    <!-- en: New code (old phones stop working) -->
+    <string name="pr_new_code">Novo código (os celulares antigos param de funcionar)</string>
+
+    <!-- en: Turn the phone remote off -->
+    <string name="pr_turn_off">Desativar o controle no celular</string>
+
+    <!-- en: Scan this with your phone\'s camera -->
+    <string name="pr_scan">Escaneie com a câmera do celular</string>
+
+    <!-- en: Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV. -->
+    <string name="pr_keep">Adicione a página à tela inicial do celular para guardá-la. Quem tiver este código pode controlar a TV.</string>
+
+    <!-- en: This code is old. Scan the new one on the TV: Settings, Device & remote, Phone remote. -->
+    <string name="pr_old_code">Este código é antigo. Escaneie o novo na TV: Configurações, Dispositivo e controle, Controle no celular.</string>
+
+    <!-- en: Up -->
+    <string name="pr_up">Para cima</string>
+
+    <!-- en: Down -->
+    <string name="pr_down">Para baixo</string>
+
+    <!-- en: Left -->
+    <string name="pr_left">Esquerda</string>
+
+    <!-- en: Right -->
+    <string name="pr_right">Direita</string>
+
+    <!-- en: Back -->
+    <string name="pr_back">Voltar</string>
+
+    <!-- en: Home -->
+    <string name="pr_home">Início</string>
+
+    <!-- en: Play or pause -->
+    <string name="pr_play">Reproduzir ou pausar</string>
+
+    <!-- en: Rewind -->
+    <string name="pr_rew">Retroceder</string>
+
+    <!-- en: Fast forward -->
+    <string name="pr_fwd">Avançar</string>
+
+    <!-- en: Volume up -->
+    <string name="pr_volup">Aumentar o volume</string>
+
+    <!-- en: Volume down -->
+    <string name="pr_voldown">Diminuir o volume</string>
+
+    <!-- en: Mute -->
+    <string name="pr_mute">Silenciar</string>
+
+    <!-- en: Type on the TV -->
+    <string name="pr_type">Digitar na TV</string>
+
+    <!-- en: Select a text box on the TV first -->
+    <string name="pr_no_box">Primeiro selecione uma caixa de texto na TV</string>
+
+    <!-- en: Can\'t reach the TV. Is it on, and on the same Wi-Fi? -->
+    <string name="pr_gone">Não foi possível acessar a TV. Ela está ligada e na mesma rede Wi-Fi?</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Cores da arte</string>

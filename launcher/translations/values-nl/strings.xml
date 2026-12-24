@@ -15,8 +15,8 @@
     <!-- en: SuppA button -->
     <string name="a11y_label">Home-knop van SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
-    <string name="a11y_desc">Laat de Home-knop van de afstandsbediening SuppA openen. Deze dienst reageert alleen op de Home-knop, op een volumeknop die je ingedrukt houdt (zodat het volume blijft veranderen), op knoppen die je in de instellingen van SuppA een functie gaf, en op welke app er open is; het scherm leest hij nooit. Kies je dat in SuppA of stel je een timer in, dan opent hij ook de recente apps of zet hij de tv in stand-by.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone. -->
+    <string name="a11y_desc">Laat de Home-knop van de afstandsbediening SuppA openen. Deze dienst reageert alleen op de Home-knop, op een volumeknop die je ingedrukt houdt (zodat het volume blijft veranderen), op knoppen die je in de instellingen van SuppA een functie gaf, en op welke app er open is; het scherm leest hij nooit. Kies je dat in SuppA of stel je een timer in, dan opent hij ook de recente apps of zet hij de tv in stand-by. Zolang je telefoon als afstandsbediening aanstaat, drukt hij ook op knoppen en typt hij voor je telefoon.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Knoppen van de afstandsbediening</string>
@@ -527,10 +527,10 @@
     <string name="kl_turn_off">Kinderslot uitzetten</string>
 
     <!-- en: Child lock needs the Home button service -->
-    <string name="kl_service_title">Het kinderslot heeft de Home-knopservice nodig</string>
+    <string name="kl_service_title">Het kinderslot heeft de Home-knopdienst nodig</string>
 
     <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
-    <string name="kl_service_text">SuppA ziet via zijn Home-knopservice welke app opent. Zet die eerst aan.</string>
+    <string name="kl_service_text">SuppA ziet via zijn Home-knopdienst welke app opent. Zet die eerst aan.</string>
 
     <!-- en: Choose a PIN -->
     <string name="kl_new">Kies een pincode</string>
@@ -576,6 +576,87 @@
 
     <!-- en: Delete -->
     <string name="kl_delete">Wissen</string>
+
+    <!-- en: Phone remote -->
+    <string name="set_phone_remote">Telefoon als afstandsbediening</string>
+
+    <!-- en: Your phone as the remote and keyboard, on the same Wi-Fi -->
+    <string name="set_phone_remote_help">Je telefoon als afstandsbediening en toetsenbord, op dezelfde wifi</string>
+
+    <!-- en: phone remote keyboard mobile iphone type typing -->
+    <string name="set_phone_remote_words">telefoon afstandsbediening toetsenbord mobiel iphone typen bedienen</string>
+
+    <!-- en: This needs Android 13 or later on the TV -->
+    <string name="pr_old_android">Hiervoor heeft de tv Android 13 of nieuwer nodig</string>
+
+    <!-- en: The phone remote needs the Home button service -->
+    <string name="pr_service_title">De telefoon als afstandsbediening heeft de Home-knopdienst nodig</string>
+
+    <!-- en: SuppA presses the buttons for your phone through its Home button service. Turn that on first. -->
+    <string name="pr_service_text">SuppA drukt op de knoppen voor je telefoon via zijn Home-knopdienst. Zet die eerst aan.</string>
+
+    <!-- en: Show the code -->
+    <string name="pr_show">Code tonen</string>
+
+    <!-- en: New code (old phones stop working) -->
+    <string name="pr_new_code">Nieuwe code (oude telefoons werken niet meer)</string>
+
+    <!-- en: Turn the phone remote off -->
+    <string name="pr_turn_off">Telefoon als afstandsbediening uitzetten</string>
+
+    <!-- en: Scan this with your phone\'s camera -->
+    <string name="pr_scan">Scan dit met de camera van je telefoon</string>
+
+    <!-- en: Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV. -->
+    <string name="pr_keep">Zet de pagina op het beginscherm van je telefoon om haar te bewaren. Iedereen met deze code kan de tv bedienen.</string>
+
+    <!-- en: This code is old. Scan the new one on the TV: Settings, Device & remote, Phone remote. -->
+    <string name="pr_old_code">Deze code is oud. Scan de nieuwe op de tv: Instellingen, Apparaat en afstandsbediening, Telefoon als afstandsbediening.</string>
+
+    <!-- en: Up -->
+    <string name="pr_up">Omhoog</string>
+
+    <!-- en: Down -->
+    <string name="pr_down">Omlaag</string>
+
+    <!-- en: Left -->
+    <string name="pr_left">Links</string>
+
+    <!-- en: Right -->
+    <string name="pr_right">Rechts</string>
+
+    <!-- en: Back -->
+    <string name="pr_back">Terug</string>
+
+    <!-- en: Home -->
+    <string name="pr_home">Home</string>
+
+    <!-- en: Play or pause -->
+    <string name="pr_play">Afspelen of pauzeren</string>
+
+    <!-- en: Rewind -->
+    <string name="pr_rew">Terugspoelen</string>
+
+    <!-- en: Fast forward -->
+    <string name="pr_fwd">Vooruitspoelen</string>
+
+    <!-- en: Volume up -->
+    <string name="pr_volup">Volume omhoog</string>
+
+    <!-- en: Volume down -->
+    <string name="pr_voldown">Volume omlaag</string>
+
+    <!-- en: Mute -->
+    <string name="pr_mute">Dempen</string>
+
+    <!-- en: Type on the TV -->
+    <string name="pr_type">Typ op de tv</string>
+
+    <!-- en: Select a text box on the TV first -->
+    <string name="pr_no_box">Kies eerst een tekstvak op de tv</string>
+
+    <!-- en: Can\'t reach the TV. Is it on, and on the same Wi-Fi? -->
+    <string name="pr_gone">De tv is niet bereikbaar. Staat hij aan en op dezelfde wifi?</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Kleuren uit de afbeeldingen</string>

@@ -15,8 +15,8 @@
     <!-- en: SuppA button -->
     <string name="a11y_label">Przycisk ekranu głównego SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
-    <string name="a11y_desc">Pozwala przyciskowi ekranu głównego na pilocie otwierać SuppA. Reaguje tylko na przycisk ekranu głównego, na przytrzymany przycisk głośności (żeby głośność dalej się zmieniała), na przyciski, którym nadano funkcję w ustawieniach SuppA, oraz na to, która aplikacja jest na wierzchu; nigdy nie odczytuje ekranu. Gdy wybierzesz to lub ustawisz wyłącznik w SuppA, otwiera też ostatnie aplikacje lub usypia telewizor.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone. -->
+    <string name="a11y_desc">Pozwala przyciskowi ekranu głównego na pilocie otwierać SuppA. Reaguje tylko na przycisk ekranu głównego, na przytrzymany przycisk głośności (żeby głośność dalej się zmieniała), na przyciski, którym nadano funkcję w ustawieniach SuppA, oraz na to, która aplikacja jest na wierzchu; nigdy nie odczytuje ekranu. Gdy wybierzesz to lub ustawisz wyłącznik w SuppA, otwiera też ostatnie aplikacje lub usypia telewizor. Gdy pilot w telefonie jest włączony, naciska też przyciski i pisze za telefon.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Przyciski pilota</string>
@@ -529,10 +529,10 @@
     <string name="kl_turn_off">Wyłącz blokadę rodzicielską</string>
 
     <!-- en: Child lock needs the Home button service -->
-    <string name="kl_service_title">Blokada rodzicielska wymaga usługi przycisku Home</string>
+    <string name="kl_service_title">Blokada rodzicielska wymaga usługi przycisku ekranu głównego</string>
 
     <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
-    <string name="kl_service_text">SuppA widzi, która aplikacja się otwiera, dzięki usłudze przycisku Home. Najpierw ją włącz.</string>
+    <string name="kl_service_text">SuppA widzi, która aplikacja się otwiera, dzięki usłudze przycisku ekranu głównego. Najpierw ją włącz.</string>
 
     <!-- en: Choose a PIN -->
     <string name="kl_new">Wybierz PIN</string>
@@ -578,6 +578,87 @@
 
     <!-- en: Delete -->
     <string name="kl_delete">Usuń</string>
+
+    <!-- en: Phone remote -->
+    <string name="set_phone_remote">Pilot w telefonie</string>
+
+    <!-- en: Your phone as the remote and keyboard, on the same Wi-Fi -->
+    <string name="set_phone_remote_help">Telefon jako pilot i klawiatura, w tej samej sieci Wi-Fi</string>
+
+    <!-- en: phone remote keyboard mobile iphone type typing -->
+    <string name="set_phone_remote_words">telefon pilot klawiatura komórka iphone pisanie sterowanie</string>
+
+    <!-- en: This needs Android 13 or later on the TV -->
+    <string name="pr_old_android">Telewizor musi mieć Androida 13 lub nowszego</string>
+
+    <!-- en: The phone remote needs the Home button service -->
+    <string name="pr_service_title">Pilot w telefonie wymaga usługi przycisku ekranu głównego</string>
+
+    <!-- en: SuppA presses the buttons for your phone through its Home button service. Turn that on first. -->
+    <string name="pr_service_text">SuppA naciska przyciski za telefon przez swoją usługę przycisku ekranu głównego. Najpierw ją włącz.</string>
+
+    <!-- en: Show the code -->
+    <string name="pr_show">Pokaż kod</string>
+
+    <!-- en: New code (old phones stop working) -->
+    <string name="pr_new_code">Nowy kod (stare telefony przestaną działać)</string>
+
+    <!-- en: Turn the phone remote off -->
+    <string name="pr_turn_off">Wyłącz pilota w telefonie</string>
+
+    <!-- en: Scan this with your phone\'s camera -->
+    <string name="pr_scan">Zeskanuj aparatem telefonu</string>
+
+    <!-- en: Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV. -->
+    <string name="pr_keep">Dodaj stronę do ekranu głównego telefonu, aby ją zachować. Każdy z tym kodem może sterować telewizorem.</string>
+
+    <!-- en: This code is old. Scan the new one on the TV: Settings, Device & remote, Phone remote. -->
+    <string name="pr_old_code">Ten kod jest stary. Zeskanuj nowy na telewizorze: Ustawienia, Urządzenie i pilot, Pilot w telefonie.</string>
+
+    <!-- en: Up -->
+    <string name="pr_up">W górę</string>
+
+    <!-- en: Down -->
+    <string name="pr_down">W dół</string>
+
+    <!-- en: Left -->
+    <string name="pr_left">W lewo</string>
+
+    <!-- en: Right -->
+    <string name="pr_right">W prawo</string>
+
+    <!-- en: Back -->
+    <string name="pr_back">Wstecz</string>
+
+    <!-- en: Home -->
+    <string name="pr_home">Ekran główny</string>
+
+    <!-- en: Play or pause -->
+    <string name="pr_play">Odtwórz lub wstrzymaj</string>
+
+    <!-- en: Rewind -->
+    <string name="pr_rew">Przewiń do tyłu</string>
+
+    <!-- en: Fast forward -->
+    <string name="pr_fwd">Przewiń do przodu</string>
+
+    <!-- en: Volume up -->
+    <string name="pr_volup">Głośniej</string>
+
+    <!-- en: Volume down -->
+    <string name="pr_voldown">Ciszej</string>
+
+    <!-- en: Mute -->
+    <string name="pr_mute">Wycisz</string>
+
+    <!-- en: Type on the TV -->
+    <string name="pr_type">Pisz na telewizorze</string>
+
+    <!-- en: Select a text box on the TV first -->
+    <string name="pr_no_box">Najpierw wybierz pole tekstowe na telewizorze</string>
+
+    <!-- en: Can\'t reach the TV. Is it on, and on the same Wi-Fi? -->
+    <string name="pr_gone">Brak połączenia z telewizorem. Czy jest włączony i w tej samej sieci Wi-Fi?</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Kolory z grafiki</string>

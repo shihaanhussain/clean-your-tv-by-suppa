@@ -8,7 +8,7 @@
 
     <!-- Shown by Android itself, in its accessibility settings -->
     <string name="a11y_label">SuppA button</string>
-    <string name="a11y_desc">Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA.</string>
+    <string name="a11y_desc">Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone.</string>
 
     <!-- Settings, Device and storage: Remote buttons (1.7.0) -->
     <string name="remote_title">Remote buttons</string>
@@ -213,6 +213,33 @@
     <string name="kl_left">5 minutes of TV time left</string>
     <string name="kl_used">%1$s · %2$s used today</string>
     <string name="kl_delete">Delete</string>
+    <string name="set_phone_remote">Phone remote</string>
+    <string name="set_phone_remote_help">Your phone as the remote and keyboard, on the same Wi-Fi</string>
+    <string name="set_phone_remote_words">phone remote keyboard mobile iphone type typing</string>
+    <string name="pr_old_android">This needs Android 13 or later on the TV</string>
+    <string name="pr_service_title">The phone remote needs the Home button service</string>
+    <string name="pr_service_text">SuppA presses the buttons for your phone through its Home button service. Turn that on first.</string>
+    <string name="pr_show">Show the code</string>
+    <string name="pr_new_code">New code (old phones stop working)</string>
+    <string name="pr_turn_off">Turn the phone remote off</string>
+    <string name="pr_scan">Scan this with your phone\'s camera</string>
+    <string name="pr_keep">Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV.</string>
+    <string name="pr_old_code">This code is old. Scan the new one on the TV: Settings, Device &amp; remote, Phone remote.</string>
+    <string name="pr_up">Up</string>
+    <string name="pr_down">Down</string>
+    <string name="pr_left">Left</string>
+    <string name="pr_right">Right</string>
+    <string name="pr_back">Back</string>
+    <string name="pr_home">Home</string>
+    <string name="pr_play">Play or pause</string>
+    <string name="pr_rew">Rewind</string>
+    <string name="pr_fwd">Fast forward</string>
+    <string name="pr_volup">Volume up</string>
+    <string name="pr_voldown">Volume down</string>
+    <string name="pr_mute">Mute</string>
+    <string name="pr_type">Type on the TV</string>
+    <string name="pr_no_box">Select a text box on the TV first</string>
+    <string name="pr_gone">Can\'t reach the TV. Is it on, and on the same Wi-Fi?</string>
     <string name="set_layout_art_colours">Colours from artwork</string>
     <string name="set_layout_art_colours_help">Subtle artwork colour across the glass and section labels</string>
     <string name="set_layout_art_colours_words">color tint accent dynamic</string>

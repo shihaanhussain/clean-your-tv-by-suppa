@@ -15,8 +15,8 @@
     <!-- en: SuppA button -->
     <string name="a11y_label">Bouton Accueil de SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
-    <string name="a11y_desc">Permet au bouton Accueil de la télécommande d\'ouvrir SuppA. Il ne réagit qu\'au bouton Accueil, à un bouton de volume maintenu enfoncé (pour que le volume continue de changer), aux boutons auxquels vous avez donné un rôle dans les paramètres de SuppA et à l\'application au premier plan ; il ne lit jamais l\'écran. Si vous le choisissez ou réglez un minuteur dans SuppA, il ouvre aussi les applications récentes ou met la TV en veille.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone. -->
+    <string name="a11y_desc">Permet au bouton Accueil de la télécommande d\'ouvrir SuppA. Il ne réagit qu\'au bouton Accueil, à un bouton de volume maintenu enfoncé (pour que le volume continue de changer), aux boutons auxquels vous avez donné un rôle dans les paramètres de SuppA et à l\'application au premier plan ; il ne lit jamais l\'écran. Si vous le choisissez ou réglez un minuteur dans SuppA, il ouvre aussi les applications récentes ou met la TV en veille. Tant que la télécommande sur le téléphone est activée, il appuie aussi sur les boutons et écrit pour votre téléphone.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Boutons de la télécommande</string>
@@ -576,6 +576,87 @@
 
     <!-- en: Delete -->
     <string name="kl_delete">Effacer</string>
+
+    <!-- en: Phone remote -->
+    <string name="set_phone_remote">Télécommande sur le téléphone</string>
+
+    <!-- en: Your phone as the remote and keyboard, on the same Wi-Fi -->
+    <string name="set_phone_remote_help">Votre téléphone comme télécommande et clavier, sur le même Wi-Fi</string>
+
+    <!-- en: phone remote keyboard mobile iphone type typing -->
+    <string name="set_phone_remote_words">téléphone télécommande clavier mobile iphone taper écrire contrôler</string>
+
+    <!-- en: This needs Android 13 or later on the TV -->
+    <string name="pr_old_android">Il faut Android 13 ou plus récent sur la télé</string>
+
+    <!-- en: The phone remote needs the Home button service -->
+    <string name="pr_service_title">La télécommande sur le téléphone a besoin du service du bouton Accueil</string>
+
+    <!-- en: SuppA presses the buttons for your phone through its Home button service. Turn that on first. -->
+    <string name="pr_service_text">SuppA appuie sur les boutons pour votre téléphone avec son service du bouton Accueil. Activez-le d\'abord.</string>
+
+    <!-- en: Show the code -->
+    <string name="pr_show">Afficher le code</string>
+
+    <!-- en: New code (old phones stop working) -->
+    <string name="pr_new_code">Nouveau code (les anciens téléphones ne marchent plus)</string>
+
+    <!-- en: Turn the phone remote off -->
+    <string name="pr_turn_off">Désactiver la télécommande sur le téléphone</string>
+
+    <!-- en: Scan this with your phone\'s camera -->
+    <string name="pr_scan">Scannez-le avec l\'appareil photo du téléphone</string>
+
+    <!-- en: Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV. -->
+    <string name="pr_keep">Ajoutez la page à l\'écran d\'accueil du téléphone pour la garder. Toute personne ayant ce code peut contrôler la télé.</string>
+
+    <!-- en: This code is old. Scan the new one on the TV: Settings, Device & remote, Phone remote. -->
+    <string name="pr_old_code">Ce code est ancien. Scannez le nouveau sur la télé : Réglages, Appareil et télécommande, Télécommande sur le téléphone.</string>
+
+    <!-- en: Up -->
+    <string name="pr_up">Haut</string>
+
+    <!-- en: Down -->
+    <string name="pr_down">Bas</string>
+
+    <!-- en: Left -->
+    <string name="pr_left">Gauche</string>
+
+    <!-- en: Right -->
+    <string name="pr_right">Droite</string>
+
+    <!-- en: Back -->
+    <string name="pr_back">Retour</string>
+
+    <!-- en: Home -->
+    <string name="pr_home">Accueil</string>
+
+    <!-- en: Play or pause -->
+    <string name="pr_play">Lecture ou pause</string>
+
+    <!-- en: Rewind -->
+    <string name="pr_rew">Retour rapide</string>
+
+    <!-- en: Fast forward -->
+    <string name="pr_fwd">Avance rapide</string>
+
+    <!-- en: Volume up -->
+    <string name="pr_volup">Augmenter le volume</string>
+
+    <!-- en: Volume down -->
+    <string name="pr_voldown">Baisser le volume</string>
+
+    <!-- en: Mute -->
+    <string name="pr_mute">Couper le son</string>
+
+    <!-- en: Type on the TV -->
+    <string name="pr_type">Écrire sur la télé</string>
+
+    <!-- en: Select a text box on the TV first -->
+    <string name="pr_no_box">Sélectionnez d\'abord un champ de texte sur la télé</string>
+
+    <!-- en: Can\'t reach the TV. Is it on, and on the same Wi-Fi? -->
+    <string name="pr_gone">Télé introuvable. Est-elle allumée et sur le même Wi-Fi ?</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Couleurs des visuels</string>

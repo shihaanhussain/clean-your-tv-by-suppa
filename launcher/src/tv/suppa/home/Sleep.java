@@ -10,7 +10,6 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.util.Log;
-import android.widget.Toast;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -243,7 +242,7 @@ final class Sleep {
                 if (AdbLocal.exec(c, "input keyevent KEYCODE_SLEEP", !HomeButtonService.canTurnOff()) != null) return;
                 Log.i("SuppASleep", "no local debugging (" + AdbLocal.state + ")");
                 if (HomeButtonService.turnOff()) return;
-                U.MAIN.post(() -> Toast.makeText(c, Tr.s(R.string.sl_cant), Toast.LENGTH_LONG).show());
+                Notice.show(c, Tr.s(R.string.sl_cant));
             } finally {
                 if (done != null) done.run();
             }

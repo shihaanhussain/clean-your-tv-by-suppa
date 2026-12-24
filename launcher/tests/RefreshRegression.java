@@ -6510,6 +6510,8 @@ public final class RefreshRegression {
         equal("device.remote", firstHit("afstandsbediening", ""), "Search finds it by a Dutch word of its title");
         equal("device.remote", firstHit("hoe wijzig ik de knoppen", ""), "Dutch small words are left out of a question");
         equal("device.remote", firstHit("sneltoets", ""), "and by a Dutch search word");
+        truth(remote.forms() == remote.forms(), "its words are made ready once, not at every letter (0.28 s a letter on a BRAVIA, 2.0.0)");
+        equal(SettingsIndex.norm(nl.strings.get("remote_title")), remote.forms().get(0).titleNorm, "in the language the TV has now");
         equal("device.remote", firstHit("remote buttons", ""), "the English still finds it on a Dutch TV");
         equal("layout.weather", firstHit("weather", ""), "a row that hasn't moved yet: as before");
         String value = Tr.n(R.plurals.remote_count, 3);
@@ -7569,7 +7571,7 @@ public final class RefreshRegression {
         truth(job.contains("Apps.launchPackage(this, pkg)") && job.contains("openSuppA(true);") && job.contains("GuideActivity.class")
                 && job.contains("SettingsActivity.class") && job.contains("} catch (Throwable ignored) {"), "each job, and none can take the service down");
         truth(job.contains("if (!Apps.launchPackage(this, pkg)) {") && job.contains("Tr.s(R.string.remote_app_cant_open,")
-                && job.contains("Toast.LENGTH_LONG).show();"), "an app that's gone or turned off says so, so the button doesn't just seem broken");
+                && job.contains("Notice.show(this, "), "an app that's gone or turned off says so, so the button doesn't just seem broken");
         truth(job.contains("new Intent(this, SettingsActivity.class)\n                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)"),
                 "'SuppA settings' pressed again brings back the open Settings, never a second one (F8)");
         truth(svc.contains("loadRemap();\n        try {\n            U.prefs(this).registerOnSharedPreferenceChangeListener(remapChanged);")
@@ -7591,7 +7593,7 @@ public final class RefreshRegression {
                 "without the Home button service it says so instead of pretending (and keeps Shield's Netflix toggle reachable)");
         // 1.8.0, seen as a Shield in the emulator: "Turn it on" under "Disable Netflix button" read as turning Netflix on
         truth(ordered(settings, "rows.add(getString(R.string.remote_add));", "if (a11yOn) askForButton();", "else remoteNeedsService();")
-                && count(settings, "R.string.remote_needs_service_action") == 2 /* here, and the child lock */, "a Shield without the service gets Add a button, which says what it needs");
+                && count(settings, "R.string.remote_needs_service_action") == 3 /* here, the child lock and the phone remote */, "a Shield without the service gets Add a button, which says what it needs");
         truth(settings.contains("@Override protected void onDestroy() {\n        cancelPendingFocus();\n        stopAskingForButton();"),
                 "a closed Settings never keeps taking a press");
         truth(settings.contains("U.MAIN.postDelayed(askTimeout, 15000);") && settings.contains("HomeButtonService.ask = null;\n        U.MAIN.removeCallbacks(askTimeout);"),
@@ -8802,7 +8804,7 @@ public final class RefreshRegression {
         truth(settings.contains("Sleep.start(this, next);") && home.contains("Sleep.start(this, minutes[which]);")
                 && home.contains("final int[] minutes = {30, 60, 90};") && settings.contains("int[] order = {0, 30, 60, 90, -1};"),
                 "Settings and Home set the same timers");
-        truth(Tr.en(R.string.a11y_desc).endsWith("it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA."),
+        truth(Tr.en(R.string.a11y_desc).endsWith("it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone."),
                 "Accessibility says what the service does, this too");
     }
 
@@ -11074,6 +11076,43 @@ public final class RefreshRegression {
         truth(!readSource("Backup.java").contains("kidlock") && KidLock.FILE.equals("kidlock"), "in a file of its own: never in a backup, and a restore leaves it");
         for (String q : new String[] {"kids", "parental", "pin"}) equal("device.kid_pin", firstHit(q, ""), "search: " + q);
         equal("device.kid_limit", firstHit("screen time", ""), "search: screen time");
+        for (String from : new String[] {"HomeButtonService.java", "Sleep.java", "SleepReceiver.java"}) {
+            truth(!readSource(from).contains("Toast.makeText(") && readSource(from).contains("Notice.show("), "Android drops a Toast from an app that isn't in front: " + from);
+        }
+        truth(readSource("Notice.java").contains("FLAG_NOT_FOCUSABLE") && readSource("Notice.java").contains("if (s == null || !banner(s, text)) Toast.makeText("), "its window never takes a key, and without the service it's a Toast as before");
+        // the phone as the remote and keyboard (2.0.0)
+        String tok = PhoneRemote.newToken();
+        truth(tok.matches("[0-9a-f]{32}") && !tok.equals(PhoneRemote.newToken()), "a long random address, another one each time");
+        equal("/", PhoneRemote.route("/" + tok, tok), "its page");
+        equal("/k/up", PhoneRemote.route("/" + tok + "/k/up?x=1", tok), "a button");
+        for (String bad : new String[] {"/", "/k/up", "/" + tok.substring(1), "/" + tok + "x/k/up", "/x" + tok, null}) equal(null, PhoneRemote.route(bad, tok), "not without the address: " + bad);
+        equal(null, PhoneRemote.route("//k/up", ""), "nor when there is none yet");
+        equal(16, PhoneRemote.global("up"), "Android's own D-pad actions");
+        equal(20, PhoneRemote.global("ok"), "OK");
+        equal(1, PhoneRemote.global("back"), "Back");
+        equal(0, PhoneRemote.global("lock"), "nothing else of Android's");
+        equal(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, PhoneRemote.media("play"), "play or pause");
+        equal(0, PhoneRemote.media("power"), "no other key");
+        equal(3, PhoneRemote.cut("3\nabc"), "typing: how many letters to take back");
+        equal("abc\nd", PhoneRemote.add("3\nabc\nd"), "and what to add, new lines and all");
+        equal(0, PhoneRemote.cut("-3\nabc"), "never a negative number");
+        equal(PhoneRemote.MOST, PhoneRemote.cut("99999999999\n"), "nor an endless one");
+        equal("", PhoneRemote.add("junk"), "nothing to add without a count");
+        truth(!PhoneRemote.can(32) && PhoneRemote.can(33), "Android 13 and later: before it there are no D-pad actions");
+        String pr = readSource("PhoneRemote.java"), prSvc = readSource("HomeButtonService.java"), prSet = readSource("SettingsActivity.java");
+        truth(ordered(cut(pr, "private void handle(Socket", "\n    }\n"), "route(head.target, token)", "if (to == null)", "\"GET\".equals(head.method)", "\"POST\".equals(head.method)"), "the address first, and a plain link never presses a button");
+        truth(ordered(cut(pr, "private boolean type(int cut, String add)", "\n    }\n"), "commit.invoke(to, \"\", 1, null);", "\"deleteSurroundingText\"", "commit.invoke(to, add, 1, null);"), "the TV's keyboard lets go of the word before letters are taken back");
+        truth(!readSource("Backup.java").contains(PhoneRemote.FILE), "its address is never in a backup");
+        truth(cut(prSvc, "@Override protected void onServiceConnected() {", "\n    }\n").contains("PhoneRemote.sync(this);") && cut(prSvc, "@Override public void onDestroy() {", "\n    }\n").contains("PhoneRemote.stop();"), "open only while the service runs");
+        truth(cut(prSvc, "static void watchKeys() {", "\n    }\n").contains("PhoneRemote.on(s)"), "Android lets it type only while the remote is on");
+        truth(prSet.contains("action(SettingsIndex.PHONE_REMOTE,"), "in Device & remote");
+        String prPage = PhoneRemote.page();
+        for (String k : new String[] {"up", "down", "left", "right", "ok", "back", "home", "play", "volup", "voldown", "mute", "rew", "fwd"}) {
+            truth(prPage.contains("data-k=" + k + " "), "on the page: " + k);
+            truth(PhoneRemote.global(k) != 0 || PhoneRemote.media(k) != 0 || "home".equals(k), "and does something: " + k);
+        }
+        truth(!prPage.contains("http://") && !prPage.contains("https://"), "the page asks nothing of the internet");
+        for (String q : new String[] {"phone remote", "keyboard"}) equal("device.phone_remote", firstHit(q, ""), "search: " + q);
         truth(SettingsIndex.find(SettingsIndex.defs(), "startup", "shield", 6).contains(SettingsIndex.INTRO), "and next to who's watching at startup");
         truth(SettingsIndex.find(SettingsIndex.defs(), "animation", "shield", 6).contains(SettingsIndex.INTRO), "and by animation");
 

@@ -922,6 +922,7 @@ public class SettingsActivity extends Activity {
         if (glassMenu == null) return;
         final List<SettingsIndex.Def> all = searchable();
         final String device = device();
+        U.IO.execute(() -> SettingsIndex.find(all, "a", device, 1)); // makes the words ready before the first letter
         searchHits = new ArrayList<>();
         glassMenu.search(Tr.s(R.string.search_settings), Tr.s(R.string.search_hint),
                 Tr.s(R.string.search_explain), voice,
@@ -2050,6 +2051,8 @@ public class SettingsActivity extends Activity {
                 () -> homeScreenLabel(suppaIsHome(), suppaA11yOn(), fireTv) + " \u203a", this::homeScreenMenu);
         action(SettingsIndex.REMOTE.title(), rowHelp(SettingsIndex.REMOTE), this::remoteButtonsValue, this::remoteButtons);
 
+        action(SettingsIndex.PHONE_REMOTE, () -> PhoneRemote.on(this) ? Tr.s(R.string.on) : Tr.s(R.string.off), this::phoneRemote);
+
         section(Tr.s(R.string.sec_child_lock)); // 2.0.0
         action(SettingsIndex.KID_PIN, () -> KidLock.on(this) ? Tr.s(R.string.on) : Tr.s(R.string.off), () -> withPin(KidLock.on(this)
                 ? this::kidMenu : () -> say(Tr.s(R.string.kl_is_on), Toast.LENGTH_LONG)));
@@ -2744,6 +2747,49 @@ public class SettingsActivity extends Activity {
                 r.run();
             });
         }
+    }
+
+    /** The phone as remote (2.0.0): off, a press turns it on and shows the code; on, a press asks what to do. */
+    private void phoneRemote() {
+        if (!PhoneRemote.can(Build.VERSION.SDK_INT)) {
+            say(Tr.s(R.string.pr_old_android), Toast.LENGTH_LONG);
+        } else if (!suppaA11yOn()) {
+            glassMenu.confirm(getString(R.string.pr_service_title), getString(R.string.pr_service_text),
+                    getString(R.string.remote_needs_service_action), this::openGuidedAccessibility);
+        } else if (!PhoneRemote.on(this)) {
+            PhoneRemote.set(this, true);
+            refreshAll();
+            showPhoneRemote();
+        } else {
+            glassMenu.show(SettingsIndex.PHONE_REMOTE.title(), SettingsIndex.PHONE_REMOTE.help(),
+                    new String[] {Tr.s(R.string.pr_show), Tr.s(R.string.pr_new_code), Tr.s(R.string.pr_turn_off)}, -1, which -> {
+                if (which == 2) {
+                    PhoneRemote.set(this, false);
+                    refreshAll();
+                    return;
+                }
+                if (which == 1) PhoneRemote.newCode(this);
+                showPhoneRemote();
+            });
+        }
+    }
+
+    private void showPhoneRemote() {
+        U.IO.execute(() -> { // reads the network
+            final String url = PhoneRemote.url();
+            final Bitmap qr = url == null ? null : QrCode.toBitmap(url, V.dp(176));
+            U.MAIN.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (qr == null) {
+                    say(Tr.s(R.string.phone_needs_network), Toast.LENGTH_LONG);
+                    return;
+                }
+                closePhoneSetup();
+                TextView done = modalButton(Tr.s(R.string.done), this::closePhoneSetup);
+                showQrCard(SettingsIndex.PHONE_REMOTE.title(), Tr.s(R.string.pr_scan), url, qr, Tr.s(R.string.pr_keep), done);
+                done.post(done::requestFocus);
+            });
+        });
     }
 
     private void kidMenu() {
@@ -3546,6 +3592,20 @@ public class SettingsActivity extends Activity {
             return;
         }
 
+        TextView doneBtn = modalButton(Tr.s(R.string.done), this::closePhoneSetup);
+        TextView tvBtn = modalButton(Tr.s(R.string.phone_type_key), () -> { closePhoneSetup(); editTmdbOnTv(); });
+        showQrCard(SettingsIndex.BACKUP_CARD.title(), what, url, qr, Tr.s(R.string.phone_waiting), doneBtn, tvBtn);
+        phoneHintTick = () -> {
+            if (!isFinishing() && !isDestroyed() && phoneStatusText != null && !phoneHadConnect) {
+                phoneStatusText.setText(Tr.s(R.string.phone_no_phone));
+            }
+        };
+        U.MAIN.postDelayed(phoneHintTick, 45_000L);
+        doneBtn.post(doneBtn::requestFocus);
+    }
+
+    /** A card over Settings with a code for the phone. {@link #closePhoneSetup} takes it away. */
+    private void showQrCard(String heading, String what, String url, Bitmap qr, String status, TextView... buttons) {
         phoneReturnFocus = getCurrentFocus();
         for (int i = 0; i < rootView.getChildCount(); i++) {
             View ch = rootView.getChildAt(i);
@@ -3565,7 +3625,7 @@ public class SettingsActivity extends Activity {
         cardBg.setStroke(Math.max(1, V.dp(1)), 0x45FFFFFF);
         card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
 
-        TextView title = V.text(this, SettingsIndex.BACKUP_CARD.title(), 15f, 700, V.TEXT);
+        TextView title = V.text(this, heading, 15f, 700, V.TEXT);
         card.addView(title, U.llp(U.WRAP, U.WRAP, 0, 0, 0, 4));
         TextView sub = V.text(this, what,
                 10.5f, 400, U.alpha(V.TEXT, 0.75f));
@@ -3585,17 +3645,16 @@ public class SettingsActivity extends Activity {
         urlView.setSingleLine(true);
         card.addView(urlView, U.llp(U.WRAP, U.WRAP, 0, 0, 0, 6));
 
-        phoneStatusText = V.text(this, Tr.s(R.string.phone_waiting),
+        phoneStatusText = V.text(this, status,
                 9.5f, 400, U.alpha(V.TEXT, 0.68f));
         phoneStatusText.setGravity(Gravity.CENTER);
         card.addView(phoneStatusText, U.llp(U.MATCH, U.WRAP, 0, 0, 0, 14));
 
         LinearLayout btns = U.row(this);
         btns.setGravity(Gravity.CENTER);
-        TextView doneBtn = modalButton(Tr.s(R.string.done), this::closePhoneSetup);
-        TextView tvBtn = modalButton(Tr.s(R.string.phone_type_key), () -> { closePhoneSetup(); editTmdbOnTv(); });
-        btns.addView(doneBtn, U.llp(U.WRAP, U.WRAP, 0, 0, 10, 0));
-        btns.addView(tvBtn, U.llp(U.WRAP, U.WRAP, 0, 0, 0, 0));
+        for (int i = 0; i < buttons.length; i++) {
+            btns.addView(buttons[i], U.llp(U.WRAP, U.WRAP, 0, 0, i < buttons.length - 1 ? 10 : 0, 0));
+        }
         card.addView(btns, U.llp(U.WRAP, U.WRAP, 0, 0, 0, 0));
 
         ov.addView(card, new FrameLayout.LayoutParams(V.dp(460), U.WRAP, Gravity.CENTER));
@@ -3606,13 +3665,6 @@ public class SettingsActivity extends Activity {
         rootView.addView(ov, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         ov.bringToFront();
         phoneOverlay = ov;
-        phoneHintTick = () -> {
-            if (!isFinishing() && !isDestroyed() && phoneStatusText != null && !phoneHadConnect) {
-                phoneStatusText.setText(Tr.s(R.string.phone_no_phone));
-            }
-        };
-        U.MAIN.postDelayed(phoneHintTick, 45_000L);
-        doneBtn.post(doneBtn::requestFocus);
     }
 
     private TextView phoneStatusText;

@@ -15,8 +15,8 @@
     <!-- en: SuppA button -->
     <string name="a11y_label">Home-Taste von SuppA</string>
 
-    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. -->
-    <string name="a11y_desc">Lässt die Home-Taste der Fernbedienung SuppA öffnen. Der Dienst reagiert nur auf die Home-Taste, auf eine gedrückt gehaltene Lautstärketaste (damit sich die Lautstärke weiter ändert), auf Tasten, denen du in den SuppA-Einstellungen eine Aufgabe gegeben hast, und darauf, welche App im Vordergrund ist; den Bildschirm liest er nie. Wenn du es in SuppA auswählst oder einen Timer stellst, öffnet er auch die letzten Apps oder schaltet den Fernseher in den Standby.</string>
+    <!-- en: Lets the remote\'s Home button open SuppA. It only acts on the Home key, on a volume button you hold (so the volume keeps moving), on buttons you gave a job in SuppA\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in SuppA. While the phone remote is on, it also presses buttons and types for your phone. -->
+    <string name="a11y_desc">Lässt die Home-Taste der Fernbedienung SuppA öffnen. Der Dienst reagiert nur auf die Home-Taste, auf eine gedrückt gehaltene Lautstärketaste (damit sich die Lautstärke weiter ändert), auf Tasten, denen du in den SuppA-Einstellungen eine Aufgabe gegeben hast, und darauf, welche App im Vordergrund ist; den Bildschirm liest er nie. Wenn du es in SuppA auswählst oder einen Timer stellst, öffnet er auch die letzten Apps oder schaltet den Fernseher in den Standby. Solange die Handy-Fernbedienung an ist, drückt er auch Tasten und tippt für dein Handy.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Tasten der Fernbedienung</string>
@@ -576,6 +576,87 @@
 
     <!-- en: Delete -->
     <string name="kl_delete">Löschen</string>
+
+    <!-- en: Phone remote -->
+    <string name="set_phone_remote">Handy-Fernbedienung</string>
+
+    <!-- en: Your phone as the remote and keyboard, on the same Wi-Fi -->
+    <string name="set_phone_remote_help">Dein Handy als Fernbedienung und Tastatur, im selben WLAN</string>
+
+    <!-- en: phone remote keyboard mobile iphone type typing -->
+    <string name="set_phone_remote_words">handy fernbedienung tastatur smartphone iphone tippen steuern</string>
+
+    <!-- en: This needs Android 13 or later on the TV -->
+    <string name="pr_old_android">Dafür braucht der Fernseher Android 13 oder neuer</string>
+
+    <!-- en: The phone remote needs the Home button service -->
+    <string name="pr_service_title">Die Handy-Fernbedienung braucht den Home-Tasten-Dienst</string>
+
+    <!-- en: SuppA presses the buttons for your phone through its Home button service. Turn that on first. -->
+    <string name="pr_service_text">SuppA drückt die Tasten für dein Handy über seinen Home-Tasten-Dienst. Schalte ihn zuerst ein.</string>
+
+    <!-- en: Show the code -->
+    <string name="pr_show">Code anzeigen</string>
+
+    <!-- en: New code (old phones stop working) -->
+    <string name="pr_new_code">Neuer Code (alte Handys gehen nicht mehr)</string>
+
+    <!-- en: Turn the phone remote off -->
+    <string name="pr_turn_off">Handy-Fernbedienung ausschalten</string>
+
+    <!-- en: Scan this with your phone\'s camera -->
+    <string name="pr_scan">Scanne das mit der Kamera deines Handys</string>
+
+    <!-- en: Add the page to your phone\'s Home Screen to keep it. Anyone with this code can control the TV. -->
+    <string name="pr_keep">Lege die Seite auf den Startbildschirm deines Handys, um sie zu behalten. Jeder mit diesem Code kann den Fernseher steuern.</string>
+
+    <!-- en: This code is old. Scan the new one on the TV: Settings, Device & remote, Phone remote. -->
+    <string name="pr_old_code">Dieser Code ist alt. Scanne den neuen am Fernseher: Einstellungen, Gerät &amp; Fernbedienung, Handy-Fernbedienung.</string>
+
+    <!-- en: Up -->
+    <string name="pr_up">Hoch</string>
+
+    <!-- en: Down -->
+    <string name="pr_down">Runter</string>
+
+    <!-- en: Left -->
+    <string name="pr_left">Links</string>
+
+    <!-- en: Right -->
+    <string name="pr_right">Rechts</string>
+
+    <!-- en: Back -->
+    <string name="pr_back">Zurück</string>
+
+    <!-- en: Home -->
+    <string name="pr_home">Startseite</string>
+
+    <!-- en: Play or pause -->
+    <string name="pr_play">Wiedergabe oder Pause</string>
+
+    <!-- en: Rewind -->
+    <string name="pr_rew">Zurückspulen</string>
+
+    <!-- en: Fast forward -->
+    <string name="pr_fwd">Vorspulen</string>
+
+    <!-- en: Volume up -->
+    <string name="pr_volup">Lauter</string>
+
+    <!-- en: Volume down -->
+    <string name="pr_voldown">Leiser</string>
+
+    <!-- en: Mute -->
+    <string name="pr_mute">Stumm</string>
+
+    <!-- en: Type on the TV -->
+    <string name="pr_type">Am Fernseher tippen</string>
+
+    <!-- en: Select a text box on the TV first -->
+    <string name="pr_no_box">Wähle zuerst ein Textfeld am Fernseher</string>
+
+    <!-- en: Can\'t reach the TV. Is it on, and on the same Wi-Fi? -->
+    <string name="pr_gone">Der Fernseher ist nicht erreichbar. Ist er an und im selben WLAN?</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Farben aus dem Artwork</string>

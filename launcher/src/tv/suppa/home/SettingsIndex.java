@@ -114,6 +114,26 @@ final class SettingsIndex {
 
         /** What Search compares a query with: the TV's language, and English when that's another. */
         List<Forms> forms() {
+            Object src = Tr.source();
+            String name = title();
+            Made had = made;
+            if (had != null && had.from == src && had.title.equals(name)) return had.forms;
+            List<Forms> now = makeForms();
+            made = new Made(src, name, now);
+            return now;
+        }
+
+        /** The last {@link #forms()}, kept until the TV's language changes: making them takes longer than typing a letter. */
+        private volatile Made made;
+
+        private static final class Made {
+            final Object from;
+            final String title;
+            final List<Forms> forms;
+            Made(Object from, String title, List<Forms> forms) { this.from = from; this.title = title; this.forms = forms; }
+        }
+
+        private List<Forms> makeForms() {
             Forms local = new Forms(title(), words(), help());
             if (!moved()) return Collections.singletonList(local);
             Forms en = new Forms(Tr.en(titleId), wordsId == 0 ? "" : Tr.en(wordsId), helpId == 0 ? null : Tr.en(helpId));
@@ -287,6 +307,8 @@ final class SettingsIndex {
             R.string.set_device_home_screen_help, R.string.set_device_home_screen_words);
     static final Def REMOTE = def("device.remote", "device", R.string.remote_title,
             R.string.set_device_remote_help, R.string.set_device_remote_words);
+    static final Def PHONE_REMOTE = def("device.phone_remote", "device", R.string.set_phone_remote,
+            R.string.set_phone_remote_help, R.string.set_phone_remote_words);
     static final Def KID_PIN = def("device.kid_pin", "device", R.string.set_kid_pin,
             R.string.set_kid_pin_help, R.string.set_kid_pin_words);
     static final Def KID_APPS = def("device.kid_apps", "device", R.string.set_kid_apps,
@@ -366,13 +388,16 @@ final class SettingsIndex {
      * NFD doesn't take apart become their plain look-alikes first (Polish "wyłącz" -> "wylacz", German "Größe" ->
      * "grosse"), or they would vanish with the punctuation.
      */
+    private static final java.util.regex.Pattern MARKS = java.util.regex.Pattern.compile("\\p{M}+"), OTHERS = java.util.regex.Pattern.compile("[^a-z0-9]+");
+
     static String norm(String s) {
         if (s == null) return "";
         String t = s.replace("\u0142", "l").replace("\u0141", "L").replace("\u00df", "ss").replace("\u1e9e", "SS")
                 .replace("\u00f8", "o").replace("\u00d8", "O").replace("\u00e6", "ae").replace("\u00c6", "AE")
                 .replace("\u0153", "oe").replace("\u0152", "OE").replace("\u0111", "d").replace("\u0110", "D");
-        t = Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-        t = t.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+        t = Normalizer.normalize(t, Normalizer.Form.NFD);
+        t = MARKS.matcher(t).replaceAll("");
+        t = OTHERS.matcher(t.toLowerCase(Locale.ROOT)).replaceAll(" ").trim();
         return t;
     }
 
@@ -422,11 +447,10 @@ final class SettingsIndex {
 
     /** How well the whole query fits {@code d}, 0 when one of its words doesn't fit; the TV's settings row is also found by the name this device shows. */
     static int score(Def d, String query, String device) {
-        return score(forms(d, device), query);
+        return score(forms(d, device), tokens(query), norm(query));
     }
 
-    private static int score(List<Forms> langs, String query) {
-        List<String> tokens = tokens(query);
+    private static int score(List<Forms> langs, List<String> tokens, String q) {
         if (tokens.isEmpty()) return 0;
         int total = 0;
         for (String t : tokens) {
@@ -434,7 +458,6 @@ final class SettingsIndex {
             if (s == 0) return 0;
             total += s;
         }
-        String q = norm(query);
         int title = 0;
         for (Forms f : langs) {
             if (f.titleNorm.equals(q)) title = Math.max(title, 7);
@@ -451,10 +474,12 @@ final class SettingsIndex {
      */
     static List<Def> find(List<Def> all, String query, String device, int max) {
         List<int[]> scored = new ArrayList<>(); // {score, index}
+        List<String> tokens = tokens(query); // once, not for every setting
+        String q = norm(query);
         for (int i = 0; i < all.size(); i++) {
             Def d = all.get(i);
             if (d.only != null && !(" " + device + " ").contains(" " + d.only + " ")) continue;
-            int s = score(d, query, device);
+            int s = score(forms(d, device), tokens, q);
             if (s > 0) scored.add(new int[] {s, i});
         }
         Collections.sort(scored, (a, b) -> a[0] != b[0] ? Integer.compare(b[0], a[0]) : Integer.compare(a[1], b[1]));

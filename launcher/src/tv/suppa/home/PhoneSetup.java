@@ -451,7 +451,7 @@ final class PhoneSetup {
         return (q >= 0 ? target.substring(0, q) : target).endsWith("/restore");
     }
 
-    private static void closeQuietly(Socket s) {
+    static void closeQuietly(Socket s) {
         if (s != null) try { s.close(); } catch (Throwable ignored) {}
     }
 
@@ -1343,7 +1343,7 @@ final class PhoneSetup {
     }
 
     /** Picks the TV's real LAN IPv4 address (preferring eth/wlan and skipping VPN tunnel interfaces). */
-    private static String localIpv4() {
+    static String localIpv4() {
         String preferred = null, otherLan = null, fallback = null;
         try {
             Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
@@ -1379,7 +1379,7 @@ final class PhoneSetup {
         return (b == -1 && buf.size() == 0) ? null : buf.toString("UTF-8");
     }
 
-    private static byte[] readBody(InputStream in, int len) throws Exception {
+    static byte[] readBody(InputStream in, int len) throws Exception {
         byte[] out = new byte[len];
         int off = 0;
         while (off < len) {
@@ -1393,11 +1393,11 @@ final class PhoneSetup {
         return trim;
     }
 
-    private static void sendText(OutputStream out, int code, String type, String body) throws Exception {
+    static void sendText(OutputStream out, int code, String type, String body) throws Exception {
         sendBytes(out, code, type, body.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void sendJson(OutputStream out, int code, String json) throws Exception {
+    static void sendJson(OutputStream out, int code, String json) throws Exception {
         sendBytes(out, code, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
     }
 

@@ -33,6 +33,9 @@ final class Tr {
 
     private static volatile Source source;
 
+    /** The texts in use: another object after the language changed. */
+    static Object source() { return source; }
+
     static void use(Source s) {
         source = s;
     }
