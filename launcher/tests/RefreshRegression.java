@@ -13425,6 +13425,11 @@ public final class RefreshRegression {
         String moreCode = cut(details, "private void more(boolean on) {", "\n    }\n"), shrink = cut(home, "private void shrink(final float[] at, int ms) {", "\n    }\n");
         truth(moreCode.contains("V.asPicture(titlePage, titlePage.animate()") && moreCode.contains("castShade.animate().alpha(") && !moreCode.contains("bottom}) v.animate()"), "the cast comes up as one picture");
         truth(shrink.contains("V.asPicture(r, r.animate()") && !shrink.contains("fadeUi(true)"), "Home gets smaller as one picture, its own things already on it");
+        String opens = cut(details, "private void openWith(NavNode node) {", "\n    }\n"), shuts = cut(details, "void dismiss() {", "\n    }\n");
+        truth(ordered(opens, "beneath.add(ch);", "overlay.animate().alpha(1f)", "if (open && big) paintBeneath(false);"), "Home isn't painted under a page that covers it, once that page is there");
+        truth(ordered(shuts, "paintBeneath(true);", "overlay.animate().alpha(0f)"), "and is there again before the page fades");
+        truth(details.contains("bigShade.setLayerType(View.LAYER_TYPE_HARDWARE, null)") && details.contains("castShade.setLayerType(View.LAYER_TYPE_HARDWARE, null)"), "the two shades are painted once, not worked out anew for every frame");
+        truth(cut(details, "private void paintBeneath(boolean on) {", "\n    }\n").contains("setTransitionAlpha(on ? 1f : 0f)"), "Home's own fades and what can take the highlight stay as they are");
         String asPicture = cut(readSource("V.java"), "static void asPicture(View v, ViewPropertyAnimator a, Runnable end) {", "\n    }\n");
         truth(ordered(asPicture, "LAYER_TYPE_HARDWARE", "setStartDelay(moves ? PICTURE_MS : 0)", "v.setLayerType(View.LAYER_TYPE_NONE, null);", "end.run();") && !code(asPicture).contains("withLayer()") && !asPicture.contains("buildLayer"),
                 "painted first, moved after, and nothing waits for the chip: it stumbled at the start");

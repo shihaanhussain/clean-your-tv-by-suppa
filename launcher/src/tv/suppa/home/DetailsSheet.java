@@ -92,6 +92,7 @@ final class DetailsSheet {
 
     // Focus-trapping state for siblings behind modal
     private final List<ViewGroup> blockedSiblings = new ArrayList<>();
+    private final List<View> beneath = new ArrayList<>(); // everything of Home under this page
     private final List<Integer> savedFocusability = new ArrayList<>();
 
     // Title view widgets
@@ -174,10 +175,12 @@ final class DetailsSheet {
         if (!big) card.addView(veil, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         bigShade = big ? new BigShade(a) : null;
         if (big) card.addView(bigShade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        if (big) bigShade.setLayerType(View.LAYER_TYPE_HARDWARE, null); // painted once: a slow chip worked it out anew for every frame
         castShade = big ? new View(a) { @Override public boolean hasOverlappingRendering() { return false; } } : null;
         if (big) {
             castShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[] {V.under(0xF4), V.under(0xD8), V.under(0x50)}));
             castShade.setAlpha(0f);
+            castShade.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             card.addView(castShade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         }
 
@@ -751,6 +754,7 @@ final class DetailsSheet {
             savedFocusability.clear();
             for (int i = 0; i < host.getChildCount(); i++) {
                 View ch = host.getChildAt(i);
+                if (ch != overlay) beneath.add(ch);
                 if (ch != overlay && ch instanceof ViewGroup) {
                     ViewGroup vg = (ViewGroup) ch;
                     blockedSiblings.add(vg);
@@ -766,7 +770,7 @@ final class DetailsSheet {
             overlay.setAlpha(0f);
             card.setScaleX(big ? 1.03f : 0.95f);
             card.setScaleY(big ? 1.03f : 0.95f);
-            overlay.animate().alpha(1f).setDuration(220).start();
+            overlay.animate().alpha(1f).setDuration(220).withEndAction(() -> { if (open && big) paintBeneath(false); }).start();
             card.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         }
         bindNode(node);
@@ -833,9 +837,16 @@ final class DetailsSheet {
         return true;
     }
 
+    /** The big page covers all of Home, which was painted under it for every frame all the same. */
+    private void paintBeneath(boolean on) {
+        if (android.os.Build.VERSION.SDK_INT >= 29) for (View v : beneath) v.setTransitionAlpha(on ? 1f : 0f);
+        if (on) beneath.clear();
+    }
+
     void dismiss() {
         if (!open) return;
         open = false;
+        paintBeneath(true);
         loadToken++;
         Img.cancel(this); // pictures still on their way for this title
         if (playerMenu != null) playerMenu.dismiss(false);
