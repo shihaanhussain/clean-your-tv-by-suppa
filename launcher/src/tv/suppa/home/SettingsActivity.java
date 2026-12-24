@@ -1689,6 +1689,10 @@ public class SettingsActivity extends Activity {
         final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true); // 1.8.2: only with the dock, kept while it's off
         final View look = choice(SettingsIndex.PAGE, U.P_PAGE, AppPage.QUIET, AppPage.ALL,
                 new String[] {Tr.s(R.string.page_quiet), Tr.s(R.string.page_names), Tr.s(R.string.page_wide), Tr.s(R.string.page_icons)});
+        switchRow(SettingsIndex.BY_USE.title(), SettingsIndex.BY_USE.help(), () -> prefs.getBoolean(U.P_BY_USE, false), () -> {
+            Apps.setByUse(this, !prefs.getBoolean(U.P_BY_USE, false), Apps.load(this));
+            for (Runnable r : refreshers) r.run();
+        }, false);
         final View appsFirst = toggle(SettingsIndex.APPS_FIRST, U.P_APPS_FIRST, true);
         choice(SettingsIndex.UI_SIZE, V.P_SIZE, V.NORMAL, V.sizes(dock), dock
                 ? new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal), Tr.s(R.string.size_large)}

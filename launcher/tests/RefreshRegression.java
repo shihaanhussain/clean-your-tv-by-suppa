@@ -8672,6 +8672,25 @@ public final class RefreshRegression {
         truth(ordered(cut(hm, "private void build(boolean restyle) {", "stopLivePreview();"), "widePage = ", "if (widePage) EDGE = WideRow.LEFT / 2f;"), "one left edge down the page: the clock, the title, the rows and the apps");
         truth(hm.contains("U.posterLabels(this, suppa())") && readSource("SettingsActivity.java").contains("U.posterLabels(this, ") && cut(readSource("U.java"), "static int posterLabels(", "}").contains("getInt(P_POSTER_LABELS, wide ? 0 : 1)"),
                 "the name isn't written on the card again right under the title, unless you ask for it");
+        // the owner: "put Settings at the end, it's not always used. Can the apps re-arrange themselves, most used first?"
+        java.util.List<String> row = java.util.Arrays.asList("nuvio", "youtube", "settings", "netflix", "crave");
+        java.util.Map<String, Double> uses = new java.util.HashMap<>();
+        java.util.function.ToDoubleFunction<String> of = k -> uses.getOrDefault(k, 0.0);
+        equal("[nuvio, youtube, netflix, crave, settings]", "" + Apps.byUse(row, of, "settings"::equals), "nothing opened yet: your own order, Settings last");
+        uses.put("crave", 3.0); uses.put("netflix", 1.0); uses.put("settings", 50.0);
+        equal("[crave, netflix, nuvio, youtube, settings]", "" + Apps.byUse(row, of, "settings"::equals), "the most opened first, the rest as they were, Settings last however often it's opened");
+        uses.clear(); uses.put("nuvio", 1.9); uses.put("youtube", 2.0);
+        equal("[nuvio, youtube, netflix, crave, settings]", "" + Apps.byUse(row, of, "settings"::equals), "two apps used about as much don't keep changing places");
+        equal("" + 5.0, "" + Apps.used(5f, 1000L, 1000L), "just opened: counted in full");
+        equal("" + 2.5, "" + Apps.used(5f, 1000L, 1000L + 14L * 24 * 3600 * 1000), "two weeks later: half, so last month's habit makes way");
+        equal("" + 5.0, "" + Apps.used(5f, 9000L, 1000L), "a clock set back doesn't blow it up");
+        equal("[c, a, new]", "" + Apps.ownAgain("c,gone,a", java.util.Arrays.asList("a", "new", "c")), "off again: your own order back, without apps you took out, with the ones you added");
+        String os = cut(hm, "@Override protected void onStart() {", "\n    }\n");
+        truth(os.contains("if (movingPkg == null) Apps.sortByUse(this, apps);"), "the row is sorted when Home comes up, never under your hand");
+        truth(cut(hm, "private void startDockMove(String pkg) {", "\n    }\n").contains("Apps.byHand(this);") && cut(readSource("AllAppsActivity.java"), "private void saveDockOrder() {", "\n    }\n").contains("Apps.byHand(this);"),
+                "moving an app yourself ends the sorting");
+        truth(hm.contains("key.startsWith(Apps.USE) || key.startsWith(\"pin_\")) return;"), "counting an opening doesn't build Home again");
+        truth(Backup.Policy.isTransientKey(Apps.USE + "a.b") && !Backup.Policy.isTransientKey(U.P_DOCK_OWN), "what you open stays on the TV, the order you made goes in the backup");
         // measured on the projector: 39 frames a second between two shelves, where moves painted once run at 60
         truth(cut(code(readSource("HomeActivity.java")), "private void showShelf(boolean down, boolean focus) {", "\n    }").contains(".withLayer().start();"),
                 "the next shelf is painted once and glides in, not painted again for every frame");

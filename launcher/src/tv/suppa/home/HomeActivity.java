@@ -554,6 +554,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             U.MAIN.removeCallbacks(quietAppsLoad);
             U.MAIN.postDelayed(quietAppsLoad, APPS_SETTLE_MS);
         }
+        if (movingPkg == null) Apps.sortByUse(this, apps); // while Home comes up, never under your hand
         updateClock();
         updateEvening(false);
         Sleep.arm(this);
@@ -1120,7 +1121,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         // pin_ flags only mirror the saved dock order (U.P_DOCK_ORDER redraws the dock once).
-        if (key == null || key.startsWith("last_") || key.startsWith("count_") || key.startsWith("pin_")) return;
+        if (key == null || key.startsWith("last_") || key.startsWith("count_") || key.startsWith(Apps.USE) || key.startsWith("pin_")) return;
         if (U.P_PROFILE_REV.equals(key)) {
             handleProfileChange(true);
             return;
@@ -3182,7 +3183,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // a Stremio add-on list's name can be long: one line, so the shelf keeps its height. setSingleLine swaps out
         // the all-caps the other shelf titles have, so that's put back after it.
         wlTitle.setSingleLine(true);
-        wlTitle.setAllCaps(true);
+        if (!suppa()) wlTitle.setAllCaps(true);
         wlTitle.setEllipsize(TextUtils.TruncateAt.END);
         wlTitle.setMaxWidth(V.dp(380));
         wlRow = row(wlBlock, SHELF_GAP, CARD_PAD);
@@ -6098,6 +6099,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String movingPkg;
 
     private void startDockMove(String pkg) {
+        Apps.byHand(this);
         movingPkg = pkg;
         fillDock();
         View t = dockRow == null ? null : dockRow.findViewWithTag(DOCK_TAG + pkg);

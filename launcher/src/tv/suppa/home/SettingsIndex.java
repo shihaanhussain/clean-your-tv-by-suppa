@@ -186,6 +186,8 @@ final class SettingsIndex {
     /** Only with the Cinema Dock (2.0.0): one quiet row, just names, wide panels, or the row of icons with the spotlight above it. */
     static final Def PAGE = add(new Def("layout.page", "layout", R.string.set_layout_page, new int[] {R.string.set_layout_page},
             R.string.set_layout_page_help, R.string.set_layout_page_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def BY_USE = def("layout.apps_by_use", "layout", R.string.set_layout_apps_by_use,
+            R.string.set_layout_apps_by_use_help, R.string.set_layout_apps_by_use_words);
     static final Def APPS_FIRST = add(new Def("layout.apps_first", "layout", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
             R.string.set_layout_apps_first_help, R.string.set_layout_apps_first_words, "layout.dock", R.string.set_needs_layout_dock, null));
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,

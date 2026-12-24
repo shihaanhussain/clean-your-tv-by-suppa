@@ -66,7 +66,7 @@ final class Backup {
         static boolean isTransientKey(String key) {
             if (key == null || key.isEmpty()) return true;
             if (TRANSIENT_KEYS.contains(key)) return true;
-            return key.startsWith("last_") || key.startsWith("count_") || key.startsWith("sleep_");
+            return key.startsWith("last_") || key.startsWith("count_") || key.startsWith(Apps.USE) || key.startsWith("sleep_");
         }
 
         static boolean shouldExportSharedKey(String key, boolean includeSecrets) {
@@ -110,7 +110,7 @@ final class Backup {
             // their type then; accepting a different backup type would make the next typed getter crash.
             if (key == null) return null;
             switch (key) {
-                case "ambient_art": case "ambient_clock": case "apps_first": case "art_colours":
+                case "ambient_art": case "ambient_clock": case "apps_by_use": case "apps_first": case "art_colours":
                 case "auto_upd_check": case "bright_svc": case "cinema_dock": case "clock_24h":
                 case "evening": case "fy_on": case "guide_home_v1": case "hero_fill":
                 case "hdmi_button": case "home_in_front": case "intro_on": case "live_home": case "one_shelf": case "profile_wake": case "quiet_netflix":
@@ -126,7 +126,7 @@ final class Backup {
                 case "sleep_at": case "sleep_boot": case "sleep_end": case "sleep_skip": case "sleep_up": case "upd_checked_at":
                 case "wx_lat": case "wx_loc_at": case "wx_lon": return "l";
                 case "addon_shelf_side": case "addon_shelf_v1": case "addons_v1": case "cw_hidden_v1":
-                case "cw_owners_v1": case "apps_order": case "dock_order": case "fy_cache_v1": case "fy_hidden_v1":
+                case "cw_owners_v1": case "apps_order": case "dock_order": case "dock_own": case "fy_cache_v1": case "fy_hidden_v1":
                 case "guide_cc": case "guide_last": case "guide_src": case "guide_srcf":
                 case "fill_off": case "icon_pack": case "last_seen_ver": case "live_opens": case "name": case "nextdns_id":
                 case "nextdns_key": case "nuvio_pkg": case "pl_err": case "pl_fp":
@@ -141,6 +141,7 @@ final class Backup {
             if (key.startsWith("hide_") || key.startsWith("pin_") || key.startsWith("svc_hide_") || key.startsWith("svc_pin_")) return "b";
             if (key.startsWith("cat_") || key.startsWith("guide_cat_") || key.startsWith("guide_lang_")) return "s";
             if (key.startsWith("last_")) return "l";
+            if (key.startsWith(Apps.USE)) return "f";
             if (key.startsWith("count_") || key.startsWith(Apps.ROW_AT)) return "i";
             if (U.P_PROFILES.equals(key) || U.P_PROFILE_ACTIVE.equals(key)) return "s";
             // shared settings new in 1.5.0: a TV that never set them has no value to compare a backup's with

@@ -346,6 +346,15 @@
     <!-- en: Turn on Cinema Dock layout first -->
     <string name="set_needs_layout_dock_on">Ative o layout Cinema Dock antes</string>
 
+    <!-- en: Most used apps first -->
+    <string name="set_layout_apps_by_use">Apps mais usados primeiro</string>
+
+    <!-- en: The apps you open most move to the front and Settings stays last. Moving an app yourself turns this off -->
+    <string name="set_layout_apps_by_use_help">Os apps que você mais abre vão para o começo e as Configurações ficam no fim. Mover um app por conta própria desativa isso</string>
+
+    <!-- en: sort order rearrange automatic often used favourites -->
+    <string name="set_layout_apps_by_use_words">ordenar ordem automático mais usados favoritos</string>
+
     <!-- en: Apps row first -->
     <string name="set_layout_apps_first">Fileira de apps primeiro</string>
 

@@ -428,9 +428,73 @@ final class Apps {
         return out;
     }
 
+    // ------------------------------------------------------------------ most used first
+
+    /** How much an app is used: "use_" + its package, as it stood when it was last opened ("last_"). */
+    static final String USE = "use_";
+    private static final double HALF_MS = 14d * 24 * 3600 * 1000;
+    /** An app passes the one before it only when it's opened about once more, so two you use alike don't keep swapping. */
+    private static final double PASSES = 0.9;
+
+    /** Openings, where one from two weeks ago counts half. */
+    static double used(float then, long at, long now) {
+        return now <= at ? then : then * Math.pow(0.5, (now - at) / HALF_MS);
+    }
+
+    /** The row with the most used apps first, the rest as they stand, and the TV's Settings last. */
+    static List<String> byUse(List<String> row, java.util.function.ToDoubleFunction<String> used, java.util.function.Predicate<String> settings) {
+        List<String> out = new ArrayList<>(), last = new ArrayList<>();
+        for (String p : row) (settings.test(p) ? last : out).add(p);
+        for (int i = 1; i < out.size(); i++) {
+            for (int j = i; j > 0 && used.applyAsDouble(out.get(j)) - used.applyAsDouble(out.get(j - 1)) >= PASSES; j--) Collections.swap(out, j, j - 1);
+        }
+        out.addAll(last);
+        return out;
+    }
+
+    /** Your own order again ({@code own}, as saved): only apps still in the row, then those added since. */
+    static List<String> ownAgain(String own, List<String> row) {
+        List<String> out = new ArrayList<>();
+        for (String p : own.split(",")) if (row.contains(p) && !out.contains(p)) out.add(p);
+        for (String p : row) if (!out.contains(p)) out.add(p);
+        return out;
+    }
+
+    /** With "Most used apps first" on: puts the row in that order. */
+    static void sortByUse(Context c, List<App> all) {
+        SharedPreferences p = U.prefs(c);
+        if (!p.getBoolean(U.P_BY_USE, false) || all == null || all.isEmpty()) return;
+        List<String> row = dockPkgs(c, all);
+        long now = System.currentTimeMillis();
+        ResolveInfo tv = c.getPackageManager().resolveActivity(new Intent(android.provider.Settings.ACTION_SETTINGS), 0);
+        String settings = tv == null || tv.activityInfo == null ? "" : tv.activityInfo.packageName;
+        List<String> sorted = byUse(row, k -> used(p.getFloat(USE + k, 0f), p.getLong("last_" + k, 0), now), settings::equals);
+        if (!sorted.equals(row)) saveDock(c, sorted);
+    }
+
+    /** Turns "Most used apps first" on, keeping your own order, or off, bringing it back. */
+    static void setByUse(Context c, boolean on, List<App> all) {
+        SharedPreferences p = U.prefs(c);
+        List<String> row = dockPkgs(c, all);
+        String own = p.getString(U.P_DOCK_OWN, null);
+        SharedPreferences.Editor e = p.edit().putBoolean(U.P_BY_USE, on);
+        if (on) e.putString(U.P_DOCK_OWN, android.text.TextUtils.join(",", row)).apply();
+        else e.remove(U.P_DOCK_OWN).apply();
+        if (on) sortByUse(c, all);
+        else if (own != null) saveDock(c, ownAgain(own, row));
+    }
+
+    /** You moved an app yourself: the row stays as you make it. */
+    static void byHand(Context c) {
+        SharedPreferences p = U.prefs(c);
+        if (p.getBoolean(U.P_BY_USE, false)) p.edit().putBoolean(U.P_BY_USE, false).remove(U.P_DOCK_OWN).apply();
+    }
+
     static void noteLaunch(Context c, String pkg) {
         SharedPreferences p = U.prefs(c);
-        p.edit().putLong("last_" + pkg, System.currentTimeMillis())
+        long now = System.currentTimeMillis();
+        p.edit().putFloat(USE + pkg, (float) used(p.getFloat(USE + pkg, 0f), p.getLong("last_" + pkg, 0), now) + 1f)
+                .putLong("last_" + pkg, now)
                 .putInt("count_" + pkg, p.getInt("count_" + pkg, 0) + 1).apply();
     }
 

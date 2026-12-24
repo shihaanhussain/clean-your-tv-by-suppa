@@ -109,6 +109,8 @@ final class U {
     static final String P_TEMP_F = "temp_f";
     static final String P_WX_REV = "wx_rev";
     static final String P_DOCK_ORDER = "dock_order";
+    static final String P_BY_USE = "apps_by_use"; // the row sorts itself, most used first
+    static final String P_DOCK_OWN = "dock_own";  // your own order, while it does
     /** Your own order in All apps (1.8.0, {@link Apps#order}): packages, for the groups you changed. Shared by every profile, like the groups. */
     static final String P_APPS_ORDER = "apps_order";
     /** Live TV has a tile on Home (the dock, or the services row in Classic layout). Shared by every profile. */

@@ -404,6 +404,7 @@ public class AllAppsActivity extends Activity {
     }
 
     private void saveDockOrder() {
+        Apps.byHand(this);
         List<String> pkgs = new ArrayList<>();
         for (Apps.App d : dockApps) pkgs.add(d.pkg);
         Apps.saveDock(this, pkgs);
