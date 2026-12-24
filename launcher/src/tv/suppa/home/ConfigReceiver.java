@@ -47,6 +47,16 @@ public class ConfigReceiver extends BroadcastReceiver {
             if (show.matches("\\d{1,2}")) HomeActivity.showPicture(Integer.parseInt(show));
             return;
         }
+        if ("clear".equals(intent.getStringExtra("kid_pin"))) { // SuppA: the child lock's PIN was forgotten
+            KidLock.clear(context);
+            Log.i(TAG, "child lock off");
+            return;
+        }
+        String watched = intent.getStringExtra("kid_used"); // SuppA: test TV time: so many minutes watched today
+        if (watched != null) {
+            if (watched.matches("\\d{1,4}")) KidLock.setUsed(context, Integer.parseInt(watched) * 60_000L);
+            return;
+        }
         SharedPreferences.Editor ed = U.prefs(context).edit();
         boolean changed = false;
 

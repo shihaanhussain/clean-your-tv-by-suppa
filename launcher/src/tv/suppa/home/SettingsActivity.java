@@ -551,6 +551,7 @@ public class SettingsActivity extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
+        kidOk = false; // child lock: back here, it asks for the PIN again
         if (phoneSetup != null) phoneSetup.onTv = false;
     }
 
@@ -2049,6 +2050,15 @@ public class SettingsActivity extends Activity {
                 () -> homeScreenLabel(suppaIsHome(), suppaA11yOn(), fireTv) + " \u203a", this::homeScreenMenu);
         action(SettingsIndex.REMOTE.title(), rowHelp(SettingsIndex.REMOTE), this::remoteButtonsValue, this::remoteButtons);
 
+        section(Tr.s(R.string.sec_child_lock)); // 2.0.0
+        action(SettingsIndex.KID_PIN, () -> KidLock.on(this) ? Tr.s(R.string.on) : Tr.s(R.string.off), () -> withPin(KidLock.on(this)
+                ? this::kidMenu : () -> say(Tr.s(R.string.kl_is_on), Toast.LENGTH_LONG)));
+        action(SettingsIndex.KID_APPS, () -> {
+            int n = KidLock.apps(this).size();
+            return n == 0 ? Tr.s(R.string.none) : String.valueOf(n);
+        }, () -> withPin(this::pickKidApps));
+        action(SettingsIndex.KID_LIMIT, this::kidLimitLabel, () -> withPin(this::pickKidLimit));
+
         buildStorageSection();
 
         section(U.isXgimi() ? Tr.s(R.string.sec_projector_changes) : Tr.s(R.string.sec_tv_tweaks));
@@ -2712,6 +2722,88 @@ public class SettingsActivity extends Activity {
             prefs.edit().putString(U.P_FILL_OFF, Apps.fillOffText(now)).apply(); // Home reads Continue watching again
             for (Runnable r : refreshers) r.run();
             showFillApps(apps, which); // stays open for the next tick
+        });
+    }
+
+    // ------------------------------------------------------------------ Child lock (2.0.0)
+
+    private boolean kidOk; // the PIN was right, until you leave Settings
+
+    /** The child lock's own rows: the PIN first, or a new one. It can't watch over apps without the Home button service. */
+    private void withPin(Runnable r) {
+        boolean on = KidLock.on(this);
+        if (!on && !suppaA11yOn()) {
+            glassMenu.confirm(getString(R.string.kl_service_title), getString(R.string.kl_service_text),
+                    getString(R.string.remote_needs_service_action), this::openGuidedAccessibility);
+        } else if (on && kidOk) {
+            r.run();
+        } else {
+            LockActivity.ask(this, () -> {
+                kidOk = true;
+                refreshAll();
+                r.run();
+            });
+        }
+    }
+
+    private void kidMenu() {
+        glassMenu.show(SettingsIndex.KID_PIN.title(), SettingsIndex.KID_PIN.help(),
+                new String[] {Tr.s(R.string.done), Tr.s(R.string.kl_change), Tr.s(R.string.kl_turn_off)}, 2, which -> {
+            if (which == 1) {
+                LockActivity.change(this, () -> kidOk = true);
+            } else if (which == 2) {
+                KidLock.clear(this);
+                kidOk = false;
+                refreshAll();
+            }
+        });
+    }
+
+    private void pickKidApps() {
+        final android.content.Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final List<String[]> apps = new ArrayList<>(); // {name, package}
+            for (Apps.App a : Apps.load(app)) apps.add(new String[] {a.label, a.pkg});
+            Collections.sort(apps, (x, y) -> x[0].compareToIgnoreCase(y[0]));
+            U.MAIN.post(() -> { if (!isFinishing() && !isDestroyed()) showKidApps(apps, 0); });
+        });
+    }
+
+    private void showKidApps(final List<String[]> apps, int focus) {
+        final java.util.Set<String> locked = KidLock.apps(this);
+        String[] opts = new String[apps.size() + 1];
+        for (int i = 0; i < apps.size(); i++) opts[i] = (locked.contains(apps.get(i)[1]) ? "\u2713  " : "") + apps.get(i)[0];
+        opts[apps.size()] = Tr.s(R.string.done);
+        glassMenu.show(SettingsIndex.KID_APPS.title(), opts, Math.min(focus, opts.length - 1), which -> {
+            if (which < 0 || which >= apps.size()) return;
+            String pkg = apps.get(which)[1];
+            if (!locked.remove(pkg)) locked.add(pkg);
+            KidLock.setApps(this, locked);
+            refreshAll();
+            showKidApps(apps, which); // stays open for the next one
+        });
+    }
+
+    private CharSequence kidLimitLabel() {
+        int min = KidLock.limit(this);
+        return min == 0 ? Tr.s(R.string.off) : Tr.s(R.string.kl_used, kidSpan(min), Nuvio.duration(KidLock.used(this)));
+    }
+
+    private static String kidSpan(int min) {
+        return min % 60 == 0 ? Tr.n(R.plurals.hours, min / 60) : Nuvio.duration(min * 60_000L);
+    }
+
+    private void pickKidLimit() {
+        final int[] at = KidLock.LIMITS;
+        String[] opts = new String[at.length];
+        int now = KidLock.limit(this), cur = 0;
+        for (int i = 0; i < at.length; i++) {
+            if (at[i] == now) cur = i;
+            opts[i] = (at[i] == now ? "\u2713  " : "") + (at[i] == 0 ? Tr.s(R.string.off) : kidSpan(at[i]));
+        }
+        glassMenu.show(SettingsIndex.KID_LIMIT.title(), opts, cur, which -> {
+            KidLock.setLimit(this, at[which]);
+            refreshAll();
         });
     }
 

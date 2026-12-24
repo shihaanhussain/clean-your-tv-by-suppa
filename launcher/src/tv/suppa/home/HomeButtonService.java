@@ -69,10 +69,14 @@ public class HomeButtonService extends AccessibilityService {
             if (Intent.ACTION_SCREEN_OFF.equals(a)) {
                 main.removeCallbacks(wakeAsk);
                 appAtSleep = lastApp;
+                kidOpen = null; // child lock: on again, it asks again
                 if (volumeHold != null) volumeHold.stop(); // no volume steps in the dark (1.9.0)
             } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
                 main.removeCallbacks(wakeAsk);
                 if (askOnWake()) main.postDelayed(wakeAsk, Profiles.Wake.WAKE_SETTLE_MS);
+                kidSeen(lastApp, lastCls); // the app you left it in is in front again, without an event
+            } else if (Intent.ACTION_DREAMING_STARTED.equals(a) || Intent.ACTION_DREAMING_STOPPED.equals(a)) {
+                dreaming = Intent.ACTION_DREAMING_STARTED.equals(a);
             } else if (ACTION_HDMI_PLUGGED.equals(a) && !isInitialStickyBroadcast()) {
                 long now = SystemClock.elapsedRealtime();
                 if (!i.getBooleanExtra("state", true)) {
@@ -196,6 +200,8 @@ public class HomeButtonService extends AccessibilityService {
             try {
                 IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
                 f.addAction(Intent.ACTION_SCREEN_OFF);
+                f.addAction(Intent.ACTION_DREAMING_STARTED);
+                f.addAction(Intent.ACTION_DREAMING_STOPPED);
                 registerReceiver(screenRx, f);
                 screenRxOn = true;
             } catch (Throwable ignored) {}
@@ -230,6 +236,7 @@ public class HomeButtonService extends AccessibilityService {
         } catch (Throwable ignored) {
             // Never take the service down over this; the next Home press still brings SuppA.
         }
+        kidWatch();
         Sleep.arm(this); // after a restart of a TV where SuppA isn't the home app
     }
 
@@ -242,6 +249,7 @@ public class HomeButtonService extends AccessibilityService {
         main.removeCallbacks(onHomeHeld);
         main.removeCallbacks(pendingHome);
         main.removeCallbacks(wakeAsk);
+        main.removeCallbacks(kidTick);
         if (volumeHold != null) volumeHold.stop();
         if (screenRxOn || hdmiRxOn) {
             // One receiver for both registrations: unregistering it removes both.
@@ -438,11 +446,70 @@ public class HomeButtonService extends AccessibilityService {
         if (isActivity(pkg, cls)) {
             lastApp = pkg;
             lastCls = cls;
+            kidSeen(pkg, cls);
         }
         if (isStockHomeScreen(pkg, cls)) openSuppA();
     }
 
     @Override public void onInterrupt() {}
+
+    // ------------------------------------------------------------------ child lock and TV time (2.0.0)
+
+    private static final long KID_TICK_MS = 30_000;
+    private String kidOpen;   // the app the PIN was given for, while it stays in front
+    private boolean dreaming; // the screensaver is on: nobody is watching
+    private long kidAt;       // elapsedRealtime of the last count
+    private final Runnable kidTick = this::kidCount;
+
+    static void kidOpened(String pkg) {
+        HomeButtonService s = live;
+        if (s != null) s.kidOpen = pkg;
+    }
+
+    /** Settings changed the PIN or the limit. */
+    static void kidChanged() {
+        HomeButtonService s = live;
+        if (s != null) s.main.post(s::kidWatch);
+    }
+
+    /** An app came to the front: the PIN over it when it's locked or the day's time is up. */
+    private void kidSeen(String pkg, String cls) {
+        try {
+            if (pkg == null || !KidLock.on(this)) return;
+            if (pkg.equals(getPackageName())) {
+                if (!LockActivity.class.getName().equals(cls)) kidOpen = null;
+                return;
+            }
+            int v = KidLock.check(this, pkg, kidOpen);
+            if (v != KidLock.OPEN) LockActivity.show(this, v, pkg);
+            else if (!KidLock.system(pkg) && !pkg.equals(kidOpen)) kidOpen = null; // you went on to another app
+        } catch (Throwable t) { // never take the remote's buttons down with it
+            android.util.Log.w(TAG, "child lock: " + t);
+        }
+    }
+
+    private void kidWatch() {
+        main.removeCallbacks(kidTick);
+        kidAt = SystemClock.elapsedRealtime();
+        if (KidLock.on(this) && KidLock.limit(this) > 0) main.postDelayed(kidTick, KID_TICK_MS);
+    }
+
+    private void kidCount() {
+        try {
+            long passed = Math.min(SystemClock.elapsedRealtime() - kidAt, 2 * KID_TICK_MS); // asleep in between: not watched
+            if (screenOn() && !dreaming && KidLock.counts(lastApp, getPackageName())) {
+                long before = KidLock.used(this), all = KidLock.allowed(this);
+                KidLock.count(this, passed);
+                if (KidLock.warn(before, before + passed, all)) {
+                    android.widget.Toast.makeText(this, Tr.s(R.string.kl_left), android.widget.Toast.LENGTH_LONG).show();
+                }
+                if (before + passed >= all) kidSeen(lastApp, lastCls);
+            }
+        } catch (Throwable t) {
+            android.util.Log.w(TAG, "tv time: " + t);
+        }
+        kidWatch();
+    }
 
     /**
      * One press: SuppA. Two quick presses: recent apps (without flashing SuppA first). Hold: All apps.

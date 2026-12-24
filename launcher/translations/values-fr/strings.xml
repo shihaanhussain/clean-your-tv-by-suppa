@@ -487,6 +487,96 @@
     <!-- en: SuppA Home -->
     <string name="set_start_opens_home">Accueil SuppA</string>
 
+    <!-- en: Child lock -->
+    <string name="sec_child_lock">Verrou enfant</string>
+
+    <!-- en: Child lock PIN -->
+    <string name="set_kid_pin">Code du verrou enfant</string>
+
+    <!-- en: Four digits for the apps you lock and for TV time -->
+    <string name="set_kid_pin_help">Quatre chiffres pour les apps verrouillées et le temps de télé</string>
+
+    <!-- en: child kids parental control pin password lock children family -->
+    <string name="set_kid_pin_words">enfants contrôle parental code pin mot de passe verrou famille</string>
+
+    <!-- en: Locked apps -->
+    <string name="set_kid_apps">Apps verrouillées</string>
+
+    <!-- en: These ask for the PIN every time they open -->
+    <string name="set_kid_apps_help">Elles demandent le code à chaque ouverture</string>
+
+    <!-- en: lock app kids block parental restrict -->
+    <string name="set_kid_apps_words">verrouiller app enfants contrôle parental bloquer</string>
+
+    <!-- en: TV time a day -->
+    <string name="set_kid_limit">Temps de télé par jour</string>
+
+    <!-- en: When it runs out, apps ask for the PIN. Home stays open -->
+    <string name="set_kid_limit_help">Une fois écoulé, les apps demandent le code. L\'accueil reste ouvert</string>
+
+    <!-- en: screen time limit kids daily hours parental -->
+    <string name="set_kid_limit_words">temps d\'écran limite enfants quotidien heures</string>
+
+    <!-- en: Child lock is on. Now choose the apps to lock, or a TV time -->
+    <string name="kl_is_on">Le verrou enfant est activé. Choisissez maintenant les apps à verrouiller ou un temps de télé</string>
+
+    <!-- en: Change the PIN -->
+    <string name="kl_change">Changer le code</string>
+
+    <!-- en: Turn child lock off -->
+    <string name="kl_turn_off">Désactiver le verrou enfant</string>
+
+    <!-- en: Child lock needs the Home button service -->
+    <string name="kl_service_title">Le verrou enfant a besoin du service du bouton Accueil</string>
+
+    <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
+    <string name="kl_service_text">SuppA voit quelle app s\'ouvre grâce à son service du bouton Accueil. Activez-le d\'abord.</string>
+
+    <!-- en: Choose a PIN -->
+    <string name="kl_new">Choisissez un code</string>
+
+    <!-- en: Type it once more -->
+    <string name="kl_again">Saisissez-le encore une fois</string>
+
+    <!-- en: Those weren\'t the same. Choose a PIN -->
+    <string name="kl_differ">Les codes sont différents. Choisissez un code</string>
+
+    <!-- en: Enter the PIN -->
+    <string name="kl_enter">Saisissez le code</string>
+
+    <!-- en: %s is locked -->
+    <string name="kl_app">%s est verrouillée</string>
+
+    <!-- en: TV time is up for today -->
+    <string name="kl_time">Le temps de télé est écoulé pour aujourd\'hui</string>
+
+    <!-- en: Wrong PIN -->
+    <string name="kl_wrong">Code incorrect</string>
+
+    <!-- en: Too many tries. Wait a minute -->
+    <string name="kl_wait">Trop d\'essais. Attendez une minute</string>
+
+    <!-- en: How much more? -->
+    <string name="kl_more">Combien de temps en plus ?</string>
+
+    <!-- en: 15 more minutes -->
+    <string name="kl_15">15 minutes de plus</string>
+
+    <!-- en: 1 more hour -->
+    <string name="kl_60">1 heure de plus</string>
+
+    <!-- en: The rest of today -->
+    <string name="kl_day">Le reste de la journée</string>
+
+    <!-- en: 5 minutes of TV time left -->
+    <string name="kl_left">Il reste 5 minutes de télé</string>
+
+    <!-- en: %1$s · %2$s used today -->
+    <string name="kl_used">%1$s · %2$s utilisées aujourd\'hui</string>
+
+    <!-- en: Delete -->
+    <string name="kl_delete">Effacer</string>
+
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Couleurs des visuels</string>
 

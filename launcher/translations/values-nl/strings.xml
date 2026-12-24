@@ -487,6 +487,96 @@
     <!-- en: SuppA Home -->
     <string name="set_start_opens_home">SuppA-startscherm</string>
 
+    <!-- en: Child lock -->
+    <string name="sec_child_lock">Kinderslot</string>
+
+    <!-- en: Child lock PIN -->
+    <string name="set_kid_pin">Pincode van het kinderslot</string>
+
+    <!-- en: Four digits for the apps you lock and for TV time -->
+    <string name="set_kid_pin_help">Vier cijfers voor de apps die je vergrendelt en voor de tv-tijd</string>
+
+    <!-- en: child kids parental control pin password lock children family -->
+    <string name="set_kid_pin_words">kinderen ouderlijk toezicht pincode wachtwoord slot gezin</string>
+
+    <!-- en: Locked apps -->
+    <string name="set_kid_apps">Vergrendelde apps</string>
+
+    <!-- en: These ask for the PIN every time they open -->
+    <string name="set_kid_apps_help">Deze vragen elke keer om de pincode</string>
+
+    <!-- en: lock app kids block parental restrict -->
+    <string name="set_kid_apps_words">app vergrendelen kinderen ouderlijk toezicht blokkeren</string>
+
+    <!-- en: TV time a day -->
+    <string name="set_kid_limit">Tv-tijd per dag</string>
+
+    <!-- en: When it runs out, apps ask for the PIN. Home stays open -->
+    <string name="set_kid_limit_help">Als die op is, vragen apps om de pincode. Het beginscherm blijft open</string>
+
+    <!-- en: screen time limit kids daily hours parental -->
+    <string name="set_kid_limit_words">schermtijd limiet kinderen dagelijks uren</string>
+
+    <!-- en: Child lock is on. Now choose the apps to lock, or a TV time -->
+    <string name="kl_is_on">Het kinderslot staat aan. Kies nu apps om te vergrendelen, of een tv-tijd</string>
+
+    <!-- en: Change the PIN -->
+    <string name="kl_change">Pincode wijzigen</string>
+
+    <!-- en: Turn child lock off -->
+    <string name="kl_turn_off">Kinderslot uitzetten</string>
+
+    <!-- en: Child lock needs the Home button service -->
+    <string name="kl_service_title">Het kinderslot heeft de Home-knopservice nodig</string>
+
+    <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
+    <string name="kl_service_text">SuppA ziet via zijn Home-knopservice welke app opent. Zet die eerst aan.</string>
+
+    <!-- en: Choose a PIN -->
+    <string name="kl_new">Kies een pincode</string>
+
+    <!-- en: Type it once more -->
+    <string name="kl_again">Typ hem nog een keer</string>
+
+    <!-- en: Those weren\'t the same. Choose a PIN -->
+    <string name="kl_differ">Die waren niet gelijk. Kies een pincode</string>
+
+    <!-- en: Enter the PIN -->
+    <string name="kl_enter">Voer de pincode in</string>
+
+    <!-- en: %s is locked -->
+    <string name="kl_app">%s is vergrendeld</string>
+
+    <!-- en: TV time is up for today -->
+    <string name="kl_time">De tv-tijd voor vandaag is op</string>
+
+    <!-- en: Wrong PIN -->
+    <string name="kl_wrong">Verkeerde pincode</string>
+
+    <!-- en: Too many tries. Wait a minute -->
+    <string name="kl_wait">Te veel pogingen. Wacht een minuut</string>
+
+    <!-- en: How much more? -->
+    <string name="kl_more">Hoeveel langer?</string>
+
+    <!-- en: 15 more minutes -->
+    <string name="kl_15">15 minuten langer</string>
+
+    <!-- en: 1 more hour -->
+    <string name="kl_60">1 uur langer</string>
+
+    <!-- en: The rest of today -->
+    <string name="kl_day">De rest van vandaag</string>
+
+    <!-- en: 5 minutes of TV time left -->
+    <string name="kl_left">Nog 5 minuten tv-tijd</string>
+
+    <!-- en: %1$s · %2$s used today -->
+    <string name="kl_used">%1$s · %2$s gebruikt vandaag</string>
+
+    <!-- en: Delete -->
+    <string name="kl_delete">Wissen</string>
+
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Kleuren uit de afbeeldingen</string>
 

@@ -1,0 +1,173 @@
+package tv.suppa.home;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/**
+ * Child lock (2.0.0): apps that open only with a PIN, and how long the TV may be watched a day. The rules and what's
+ * kept; {@link HomeButtonService} sees which app is in front, {@link LockActivity} asks for the PIN.
+ *
+ * It keeps children out of apps. It isn't proof against someone who turns SuppA's Home button service off in Android's
+ * settings, so Android's settings can be locked too. All of it lives in a file of its own: never in a backup, and a
+ * restore leaves it as it is.
+ */
+final class KidLock {
+    static final String FILE = "kidlock";
+    private static final String PIN = "pin", APPS = "apps", LIMIT = "limit", DAY = "day", USED = "used", MORE = "more",
+            TRIES = "tries", TRIED_AT = "tried_at";
+
+    /** What an app in front gets: nothing, the PIN because it's locked, the PIN because the day's time is up. */
+    static final int OPEN = 0, APP = 1, TIME = 2;
+    static final int[] LIMITS = {0, 30, 60, 90, 120, 180, 240};
+    static final int DIGITS = 4;
+    private static final int TRIES_MAX = 5;
+    private static final long WAIT_MS = 60_000, WARN_MS = 5 * 60_000L;
+
+    /** Android's own screens: they can be locked, but they aren't TV time. */
+    private static final Set<String> SYSTEM = new HashSet<>(Arrays.asList("com.android.tv.settings", "com.android.settings",
+            "com.android.systemui", "com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher",
+            "com.google.android.tungsten.setupwraith", "com.google.android.permissioncontroller",
+            "com.android.permissioncontroller", "com.google.android.packageinstaller", "com.android.packageinstaller"));
+
+    private KidLock() {}
+
+    // ------------------------------------------------------------------ the rules
+
+    /** The PIN as it's kept: a salt, and what the two make together. */
+    static String sealed(String pin, String salt) {
+        try {
+            byte[] h = MessageDigest.getInstance("SHA-256").digest((salt + ":" + pin).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder(salt).append(':');
+            for (byte x : h) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
+            return b.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException(e); // every Android has both
+        }
+    }
+
+    static boolean opens(String kept, String pin) {
+        int at = kept == null ? -1 : kept.indexOf(':');
+        return at > 0 && pin != null && kept.equals(sealed(pin, kept.substring(0, at)));
+    }
+
+    static Set<String> apps(String text) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String p : (text == null ? "" : text).split(",")) if (!p.trim().isEmpty()) out.add(p.trim());
+        return out;
+    }
+
+    static String text(Set<String> apps) { return String.join(",", apps); }
+
+    /** How long today: no limit, the day's, or up to where time was added. */
+    static long allowed(int limitMin, long moreMs) { return limitMin <= 0 ? Long.MAX_VALUE : Math.max(limitMin * 60_000L, moreMs); }
+
+    static boolean system(String pkg) { return SYSTEM.contains(pkg); }
+
+    /** Whether an app in front is TV time. */
+    static boolean counts(String pkg, String own) { return pkg != null && !pkg.equals(own) && !system(pkg); }
+
+    /** {@code open}: the app the PIN was given for, while it stays in front. */
+    static int verdict(String pkg, Set<String> locked, String open, long allowedMs, long usedMs) {
+        if (!system(pkg) && usedMs >= allowedMs) return TIME;
+        return locked.contains(pkg) && !pkg.equals(open) ? APP : OPEN;
+    }
+
+    /** A TV that just started may still think it's 1970: that isn't another day. */
+    static boolean newDay(int stored, int today) { return today != stored && today > 20250101; }
+
+    static boolean warn(long before, long after, long allowedMs) {
+        return allowedMs != Long.MAX_VALUE && allowedMs - before > WARN_MS && allowedMs - after <= WARN_MS;
+    }
+
+    static long waitMs(int tries, long lastAt, long now) {
+        return tries < TRIES_MAX ? 0 : Math.max(0, Math.min(WAIT_MS, lastAt + WAIT_MS - now));
+    }
+
+    // ------------------------------------------------------------------ this TV's
+
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
+
+    static boolean on(Context c) { return !prefs(c).getString(PIN, "").isEmpty(); }
+
+    static void setPin(Context c, String pin) {
+        String salt = Long.toHexString(new java.security.SecureRandom().nextLong());
+        prefs(c).edit().putString(PIN, sealed(pin, salt)).remove(TRIES).apply();
+        HomeButtonService.kidChanged();
+    }
+
+    /** Off: the PIN, the locked apps and the limit are gone. */
+    static void clear(Context c) {
+        prefs(c).edit().clear().apply();
+        HomeButtonService.kidChanged();
+    }
+
+    static long waitMs(Context c) {
+        SharedPreferences p = prefs(c);
+        return waitMs(p.getInt(TRIES, 0), p.getLong(TRIED_AT, 0), System.currentTimeMillis());
+    }
+
+    static boolean tryPin(Context c, String pin) {
+        SharedPreferences p = prefs(c);
+        if (waitMs(c) > 0) return false;
+        if (opens(p.getString(PIN, ""), pin)) {
+            p.edit().remove(TRIES).apply();
+            return true;
+        }
+        int n = p.getInt(TRIES, 0);
+        p.edit().putInt(TRIES, n >= TRIES_MAX ? 1 : n + 1).putLong(TRIED_AT, System.currentTimeMillis()).apply();
+        return false;
+    }
+
+    static Set<String> apps(Context c) { return apps(prefs(c).getString(APPS, "")); }
+
+    static void setApps(Context c, Set<String> apps) { prefs(c).edit().putString(APPS, text(apps)).apply(); }
+
+    static int limit(Context c) { return prefs(c).getInt(LIMIT, 0); }
+
+    static void setLimit(Context c, int min) {
+        prefs(c).edit().putInt(LIMIT, min).remove(MORE).apply(); // a new limit is the limit
+        HomeButtonService.kidChanged();
+    }
+
+    private static int today() {
+        Calendar d = Calendar.getInstance();
+        return d.get(Calendar.YEAR) * 10_000 + (d.get(Calendar.MONTH) + 1) * 100 + d.get(Calendar.DAY_OF_MONTH);
+    }
+
+    private static void turnDay(SharedPreferences p) {
+        int t = today();
+        if (newDay(p.getInt(DAY, 0), t)) p.edit().putInt(DAY, t).remove(USED).remove(MORE).apply();
+    }
+
+    static long used(Context c) {
+        turnDay(prefs(c));
+        return prefs(c).getLong(USED, 0);
+    }
+
+    static long allowed(Context c) {
+        SharedPreferences p = prefs(c);
+        turnDay(p);
+        return allowed(p.getInt(LIMIT, 0), p.getLong(MORE, 0));
+    }
+
+    static void count(Context c, long ms) { setUsed(c, used(c) + ms); }
+
+    static void setUsed(Context c, long ms) {
+        turnDay(prefs(c));
+        prefs(c).edit().putLong(USED, ms).apply();
+    }
+
+    /** More time, counted from now; {@code min} 0 = the rest of today. */
+    static void give(Context c, int min) { prefs(c).edit().putLong(MORE, min == 0 ? Long.MAX_VALUE - 1 : used(c) + min * 60_000L).apply(); }
+
+    static int check(Context c, String pkg, String open) {
+        return on(c) ? verdict(pkg, apps(c), open, allowed(c), used(c)) : OPEN;
+    }
+}

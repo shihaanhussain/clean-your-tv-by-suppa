@@ -287,6 +287,12 @@ final class SettingsIndex {
             R.string.set_device_home_screen_help, R.string.set_device_home_screen_words);
     static final Def REMOTE = def("device.remote", "device", R.string.remote_title,
             R.string.set_device_remote_help, R.string.set_device_remote_words);
+    static final Def KID_PIN = def("device.kid_pin", "device", R.string.set_kid_pin,
+            R.string.set_kid_pin_help, R.string.set_kid_pin_words);
+    static final Def KID_APPS = def("device.kid_apps", "device", R.string.set_kid_apps,
+            R.string.set_kid_apps_help, R.string.set_kid_apps_words);
+    static final Def KID_LIMIT = def("device.kid_limit", "device", R.string.set_kid_limit,
+            R.string.set_kid_limit_help, R.string.set_kid_limit_words);
     static final Def CACHES = def("device.caches", "device", R.string.set_device_caches,
             R.string.set_device_caches_help, R.string.set_device_caches_words);
     static final Def BIGGEST = def("device.biggest", "device", R.string.set_device_biggest,

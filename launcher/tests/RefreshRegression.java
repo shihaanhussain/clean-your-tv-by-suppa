@@ -7591,7 +7591,7 @@ public final class RefreshRegression {
                 "without the Home button service it says so instead of pretending (and keeps Shield's Netflix toggle reachable)");
         // 1.8.0, seen as a Shield in the emulator: "Turn it on" under "Disable Netflix button" read as turning Netflix on
         truth(ordered(settings, "rows.add(getString(R.string.remote_add));", "if (a11yOn) askForButton();", "else remoteNeedsService();")
-                && count(settings, "R.string.remote_needs_service_action") == 1, "a Shield without the service gets Add a button, which says what it needs");
+                && count(settings, "R.string.remote_needs_service_action") == 2 /* here, and the child lock */, "a Shield without the service gets Add a button, which says what it needs");
         truth(settings.contains("@Override protected void onDestroy() {\n        cancelPendingFocus();\n        stopAskingForButton();"),
                 "a closed Settings never keeps taking a press");
         truth(settings.contains("U.MAIN.postDelayed(askTimeout, 15000);") && settings.contains("HomeButtonService.ask = null;\n        U.MAIN.removeCallbacks(askTimeout);"),
@@ -11038,6 +11038,42 @@ public final class RefreshRegression {
         equal("s", Backup.Policy.expectedType("start_opens"), "a backup keeps it");
         for (String q : new String[] {"power on", "autostart"}) equal("layout.start_opens", firstHit(q, ""), "search: " + q);
         for (String q : new String[] {"welcome", "intro", "splash", "boot"}) equal("layout.intro", firstHit(q, ""), "search: " + q);
+        // child lock and TV time (2.0.0)
+        String kept = KidLock.sealed("1234", "ab12");
+        truth(!kept.contains("1234") && KidLock.opens(kept, "1234") && !KidLock.opens(kept, "1235") && !KidLock.opens("", "") && !KidLock.opens(null, "1234") && !KidLock.opens("junk", "1234"),
+                "the PIN itself is never kept, and nothing opens without one");
+        truth(!kept.equals(KidLock.sealed("1234", "cd34")), "the same PIN looks different on another TV");
+        java.util.Set<String> shut = KidLock.apps("com.a,,com.b, com.a");
+        equal("com.a,com.b", KidLock.text(shut), "locked apps, each once");
+        long min = 60_000L, none = KidLock.allowed(0, 0);
+        equal(KidLock.APP, KidLock.verdict("com.a", shut, null, none, 0), "a locked app asks");
+        equal(KidLock.OPEN, KidLock.verdict("com.a", shut, "com.a", none, 0), "not again while it's the one you opened");
+        equal(KidLock.APP, KidLock.verdict("com.b", shut, "com.a", none, 0), "another locked one does");
+        equal(KidLock.OPEN, KidLock.verdict("com.c", shut, null, none, 99 * 60 * min), "no limit: never up");
+        long hour = KidLock.allowed(60, 0);
+        equal(KidLock.OPEN, KidLock.verdict("com.c", shut, null, hour, hour - 1), "time left");
+        equal(KidLock.TIME, KidLock.verdict("com.c", shut, null, hour, hour), "time's up, for any app");
+        equal(KidLock.TIME, KidLock.verdict("com.a", shut, "com.a", hour, hour), "also the one opened with the PIN");
+        equal(KidLock.OPEN, KidLock.verdict("com.android.tv.settings", shut, null, hour, hour), "Android's settings aren't TV time");
+        equal(KidLock.APP, KidLock.verdict("com.android.tv.settings", KidLock.apps("com.android.tv.settings"), null, hour, hour), "but can be locked");
+        equal(75 * min, KidLock.allowed(60, 75 * min), "time added counts from what was used");
+        equal(60 * min, KidLock.allowed(60, 20 * min), "and never makes the day shorter");
+        truth(!KidLock.counts("tv.suppa.home", "tv.suppa.home") && !KidLock.counts(null, "tv.suppa.home") && KidLock.counts("com.a", "tv.suppa.home"), "Home isn't TV time");
+        truth(KidLock.newDay(20261223, 20261224) && !KidLock.newDay(20261223, 20261223) && !KidLock.newDay(20261223, 19700101), "a day's time starts again the next day, not when the clock isn't set yet");
+        truth(KidLock.warn(hour - 6 * min, hour - 5 * min, hour) && !KidLock.warn(hour - 5 * min, hour - 4 * min, hour) && !KidLock.warn(0, min, none), "one warning, five minutes before");
+        equal(0L, KidLock.waitMs(4, 1_000, 2_000), "four wrong tries: go on");
+        equal(59_000L, KidLock.waitMs(5, 1_000, 2_000), "the fifth: a minute's wait");
+        equal(0L, KidLock.waitMs(5, 1_000, 61_000), "over");
+        equal(60_000L, KidLock.waitMs(5, 90_000, 1_000), "the clock set back doesn't shorten it, nor make it endless");
+        String kidSvc = readSource("HomeButtonService.java");
+        truth(ordered(cut(kidSvc, "@Override public void onAccessibilityEvent(", "\n    }\n"), "lastCls = cls;", "kidSeen(pkg, cls);"), "every app that comes to the front is looked at");
+        truth(cut(kidSvc, "Intent.ACTION_SCREEN_OFF.equals(a)", "Intent.ACTION_SCREEN_ON.equals(a)").contains("kidOpen = null;"), "TV off: the lock is shut again");
+        String kidSet = readSource("SettingsActivity.java");
+        equal(3, count(kidSet, "() -> withPin("), "every row of it asks for the PIN");
+        truth(cut(kidSet, "@Override protected void onStop() {", "\n    }\n").contains("kidOk = false;"), "and asks again when you come back");
+        truth(!readSource("Backup.java").contains("kidlock") && KidLock.FILE.equals("kidlock"), "in a file of its own: never in a backup, and a restore leaves it");
+        for (String q : new String[] {"kids", "parental", "pin"}) equal("device.kid_pin", firstHit(q, ""), "search: " + q);
+        equal("device.kid_limit", firstHit("screen time", ""), "search: screen time");
         truth(SettingsIndex.find(SettingsIndex.defs(), "startup", "shield", 6).contains(SettingsIndex.INTRO), "and next to who's watching at startup");
         truth(SettingsIndex.find(SettingsIndex.defs(), "animation", "shield", 6).contains(SettingsIndex.INTRO), "and by animation");
 

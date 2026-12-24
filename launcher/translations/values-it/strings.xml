@@ -487,6 +487,96 @@
     <!-- en: SuppA Home -->
     <string name="set_start_opens_home">Home di SuppA</string>
 
+    <!-- en: Child lock -->
+    <string name="sec_child_lock">Blocco bambini</string>
+
+    <!-- en: Child lock PIN -->
+    <string name="set_kid_pin">PIN del blocco bambini</string>
+
+    <!-- en: Four digits for the apps you lock and for TV time -->
+    <string name="set_kid_pin_help">Quattro cifre per le app bloccate e il tempo TV</string>
+
+    <!-- en: child kids parental control pin password lock children family -->
+    <string name="set_kid_pin_words">bambini controllo parentale pin password blocco famiglia</string>
+
+    <!-- en: Locked apps -->
+    <string name="set_kid_apps">App bloccate</string>
+
+    <!-- en: These ask for the PIN every time they open -->
+    <string name="set_kid_apps_help">Chiedono il PIN ogni volta che si aprono</string>
+
+    <!-- en: lock app kids block parental restrict -->
+    <string name="set_kid_apps_words">bloccare app bambini controllo parentale limitare</string>
+
+    <!-- en: TV time a day -->
+    <string name="set_kid_limit">Tempo TV al giorno</string>
+
+    <!-- en: When it runs out, apps ask for the PIN. Home stays open -->
+    <string name="set_kid_limit_help">Quando finisce, le app chiedono il PIN. La Home resta aperta</string>
+
+    <!-- en: screen time limit kids daily hours parental -->
+    <string name="set_kid_limit_words">tempo di utilizzo schermo limite bambini giornaliero ore</string>
+
+    <!-- en: Child lock is on. Now choose the apps to lock, or a TV time -->
+    <string name="kl_is_on">Il blocco bambini è attivo. Ora scegli le app da bloccare o un tempo TV</string>
+
+    <!-- en: Change the PIN -->
+    <string name="kl_change">Cambia il PIN</string>
+
+    <!-- en: Turn child lock off -->
+    <string name="kl_turn_off">Disattiva il blocco bambini</string>
+
+    <!-- en: Child lock needs the Home button service -->
+    <string name="kl_service_title">Il blocco bambini ha bisogno del servizio del tasto Home</string>
+
+    <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
+    <string name="kl_service_text">SuppA vede quale app si apre tramite il suo servizio del tasto Home. Attivalo prima.</string>
+
+    <!-- en: Choose a PIN -->
+    <string name="kl_new">Scegli un PIN</string>
+
+    <!-- en: Type it once more -->
+    <string name="kl_again">Inseriscilo di nuovo</string>
+
+    <!-- en: Those weren\'t the same. Choose a PIN -->
+    <string name="kl_differ">Non coincidono. Scegli un PIN</string>
+
+    <!-- en: Enter the PIN -->
+    <string name="kl_enter">Inserisci il PIN</string>
+
+    <!-- en: %s is locked -->
+    <string name="kl_app">%s è bloccata</string>
+
+    <!-- en: TV time is up for today -->
+    <string name="kl_time">Il tempo TV di oggi è finito</string>
+
+    <!-- en: Wrong PIN -->
+    <string name="kl_wrong">PIN errato</string>
+
+    <!-- en: Too many tries. Wait a minute -->
+    <string name="kl_wait">Troppi tentativi. Aspetta un minuto</string>
+
+    <!-- en: How much more? -->
+    <string name="kl_more">Quanto tempo in più?</string>
+
+    <!-- en: 15 more minutes -->
+    <string name="kl_15">Altri 15 minuti</string>
+
+    <!-- en: 1 more hour -->
+    <string name="kl_60">Un\'altra ora</string>
+
+    <!-- en: The rest of today -->
+    <string name="kl_day">Il resto della giornata</string>
+
+    <!-- en: 5 minutes of TV time left -->
+    <string name="kl_left">Restano 5 minuti di TV</string>
+
+    <!-- en: %1$s · %2$s used today -->
+    <string name="kl_used">%1$s · %2$s usati oggi</string>
+
+    <!-- en: Delete -->
+    <string name="kl_delete">Elimina</string>
+
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Colori dalle immagini</string>
 
