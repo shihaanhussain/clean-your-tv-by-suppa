@@ -469,11 +469,11 @@
     <!-- en: Welcome animation -->
     <string name="set_layout_intro">Animazione di benvenuto</string>
 
-    <!-- en: A short starry SuppA welcome when the TV turns on, then Home by itself. Any button skips it -->
-    <string name="set_layout_intro_help">Un breve benvenuto di SuppA tra le stelle all\'accensione della TV, poi la schermata Home da sola. Qualsiasi tasto lo salta</string>
+    <!-- en: A short SuppA opening when the TV turns on, then Home by itself. Any button skips it -->
+    <string name="set_layout_intro_help">Breve animazione di SuppA all\'accensione, poi la Home da sola. Qualsiasi tasto la salta</string>
 
-    <!-- en: intro startup start splash boot logo stars sky welcome turn on -->
-    <string name="set_layout_intro_words">intro avvio splash logo stelle cielo benvenuto accensione accendere</string>
+    <!-- en: intro startup start splash boot logo opening welcome turn on -->
+    <string name="set_layout_intro_words">intro avvio logo benvenuto accensione splash</string>
 
     <!-- en: Colours from artwork -->
     <string name="set_layout_art_colours">Colori dalle immagini</string>

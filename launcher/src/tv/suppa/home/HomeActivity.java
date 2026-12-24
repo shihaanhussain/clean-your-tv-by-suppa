@@ -500,7 +500,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // (killed in the background, an update, an adb install) and shouldn't ask who's watching.
             long now = SystemClock.elapsedRealtime();
             if (Profiles.Wake.isBootStart(now)) wakeAt = Math.max(1L, now);
-            if (IntroSky.bootStart(now)) introAt = Math.max(1L, now); // the welcome: only right after the box started
+            if (Opening.bootStart(now)) introAt = Math.max(1L, now); // the welcome: only right after the box started
         }
         try {
             registerReceiver(screenOnRx, new IntentFilter(Intent.ACTION_SCREEN_ON));
@@ -2037,18 +2037,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         }
     };
-    /** The welcome when the TV starts (IntroSky), while it's up. */
-    private IntroSky.Intro intro;
+    /** The welcome when the TV starts (Opening), while it's up. */
+    private Opening.Intro intro;
     /**
      * When the TV started in a way that gets the welcome (elapsedRealtime, 0 = none): the screen came on, the
-     * helper's wake intent, or SuppA's first Home right after the box started ({@link IntroSky#bootStart}).
+     * helper's wake intent, or SuppA's first Home right after the box started ({@link Opening#bootStart}).
      */
     private long introAt;
     /** The start the welcome is up for: who's watching is asked for it when Home is back, if it lifted while Home was away. */
     private long introWake;
     /** The button that skipped the welcome, while it's held: Home drops its repeats and its release. */
-    private final IntroSky.KeyGate introKeys = new IntroSky.KeyGate();
-    /** The welcome's note of when it last showed ({@link IntroSky#lastShown}): this TV's own file, kept when Android restarts SuppA. */
+    private final Opening.KeyGate introKeys = new Opening.KeyGate();
+    /** The welcome's note of when it last showed ({@link Opening#lastShown}): this TV's own file, kept when Android restarts SuppA. */
     static final String INTRO_PREFS = "intro", K_INTRO_SHOWN = "shown";
 
     /**
@@ -2063,7 +2063,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         introAt = 0;
         if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts
         if (!fresh) return;
-        if (IntroSky.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;
+        if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;
         askWhosWatching();
     };
 
@@ -2082,12 +2082,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** The welcome over Home, in its own window, for the start at {@code wake}; false when it couldn't open (Home goes on without it). */
     private boolean showIntro(long wake) {
-        IntroSky.Intro in = new IntroSky.Intro(this, reducedMotion, U.lowRam(this), introKeys, this::introGone);
+        Opening.Intro in = new Opening.Intro(this, reducedMotion, introKeys, this::introGone);
         if (!in.show()) return false;
         intro = in;
         introWake = wake;
         getSharedPreferences(INTRO_PREFS, MODE_PRIVATE).edit()
-                .putString(K_INTRO_SHOWN, IntroSky.shownNote(CrashGuard.bootId(this), SystemClock.elapsedRealtime())).apply();
+                .putString(K_INTRO_SHOWN, Opening.shownNote(CrashGuard.bootId(this), SystemClock.elapsedRealtime())).apply();
         restUnderIntro(true);
         updateAtmospherePause();
         return true;
@@ -2109,7 +2109,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** When the welcome last showed this start of the box (elapsedRealtime, 0 = not since it started). */
     private long introLastShown(long now) {
-        return IntroSky.lastShown(getSharedPreferences(INTRO_PREFS, MODE_PRIVATE).getString(K_INTRO_SHOWN, null),
+        return Opening.lastShown(getSharedPreferences(INTRO_PREFS, MODE_PRIVATE).getString(K_INTRO_SHOWN, null),
                 CrashGuard.bootId(this), now);
     }
 

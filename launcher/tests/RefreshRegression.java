@@ -9554,7 +9554,7 @@ public final class RefreshRegression {
 
     /** 1.6.1-beta.5: Codex's beta.4 recheck (the column jump, F5's order, four test gaps) and the RC5-RC6 review P3s. */
     private static void v161Beta5Checks(String home) throws Exception {
-        String settings = readSource("SettingsActivity.java"), gm = readSource("GlassMenu.java"), intro = readSource("IntroSky.java");
+        String settings = readSource("SettingsActivity.java"), gm = readSource("GlassMenu.java"), intro = readSource("Opening.java");
 
         // P3: Up/Down from a just-refilled row waits for the layout on both sides (Codex's beta.4 recheck). Its grid:
         // the side switch, A, B, C; B removed while focused, C takes its place (the third column) as a new card.
@@ -9636,7 +9636,7 @@ public final class RefreshRegression {
         truth(gm.contains("final FrameLayout ov = new Overlay(act);") && count(gm, "whenShown = this") == 1, "every menu's layer; only an offer parks a check");
 
         // P3-5: a key that reaches Home before the welcome's window has the focus is the welcome's
-        IntroSky.KeyGate g = new IntroSky.KeyGate();
+        Opening.KeyGate g = new Opening.KeyGate();
         int dn = KeyEvent.ACTION_DOWN, up = KeyEvent.ACTION_UP;
         truth(!g.take(dn, KeyEvent.KEYCODE_VOLUME_UP, 3, 10) && !g.take(dn, KeyEvent.KEYCODE_VOLUME_MUTE, 3, 11) && !g.holding(),
                 "volume and mute aren't the welcome's, and aren't noted");
@@ -9651,7 +9651,7 @@ public final class RefreshRegression {
                 "Home hands it to the welcome before anything of its own hears it: no move, no navigation, no new input");
 
         // P3-4: unknown start counts stay the same start, on purpose (written down)
-        equal(5_000L, IntroSky.lastShown(IntroSky.shownNote(-1, 5_000), -1, 9_000), "unknown both times: the same start (a missed welcome beats two)");
+        equal(5_000L, Opening.lastShown(Opening.shownNote(-1, 5_000), -1, 9_000), "unknown both times: the same start (a missed welcome beats two)");
         truth(intro.contains("Unknown on both sides counts as the same start, on purpose"), "the trade-off is written where it's decided");
     }
 
@@ -10794,189 +10794,140 @@ public final class RefreshRegression {
     }
 
     private static void v160Rc3Checks() throws Exception {
-        // ---- 1. The welcome when the TV starts (IntroSky): when it shows
+        // ---- 1. The welcome when the TV starts (Opening): when it shows
         long w0 = 50_000;
-        truth(IntroSky.due(true, w0, w0 + 300, 0), "Home in front right after the TV starts: the welcome");
-        truth(IntroSky.due(true, w0, w0 + IntroSky.START_WINDOW_MS, 0), "up to the end of the start window");
-        truth(!IntroSky.due(true, w0, w0 + IntroSky.START_WINDOW_MS + 1, 0), "later (back from an app the TV woke into): not the start any more");
-        truth(!IntroSky.due(false, w0, w0 + 300, 0), "switched off: never");
-        truth(!IntroSky.due(true, 0, w0, 0) && !IntroSky.due(true, w0, w0 - 1, 0), "no start, or a start still to come: no");
-        truth(!IntroSky.due(true, w0, w0 + 300, w0 - 1000), "shown a moment ago (the same start told twice): not again");
-        truth(IntroSky.due(true, w0, w0 + 300, w0 - IntroSky.AGAIN_AFTER_MS - 1), "a new start after a while: again");
-        truth(IntroSky.START_WINDOW_MS <= Profiles.Wake.WAKE_WINDOW_MS, "never later than who's watching would ask");
+        truth(Opening.due(true, w0, w0 + 300, 0), "Home in front right after the TV starts: the welcome");
+        truth(Opening.due(true, w0, w0 + Opening.START_WINDOW_MS, 0), "up to the end of the start window");
+        truth(!Opening.due(true, w0, w0 + Opening.START_WINDOW_MS + 1, 0), "later (back from an app the TV woke into): not the start any more");
+        truth(!Opening.due(false, w0, w0 + 300, 0), "switched off: never");
+        truth(!Opening.due(true, 0, w0, 0) && !Opening.due(true, w0, w0 - 1, 0), "no start, or a start still to come: no");
+        truth(!Opening.due(true, w0, w0 + 300, w0 - 1000), "shown a moment ago (the same start told twice): not again");
+        truth(Opening.due(true, w0, w0 + 300, w0 - Opening.AGAIN_AFTER_MS - 1), "a new start after a while: again");
+        truth(Opening.START_WINDOW_MS <= Profiles.Wake.WAKE_WINDOW_MS, "never later than who's watching would ask");
         long w1 = 900_000;
-        truth(!IntroSky.due(true, w1, w1 + 300, w1 + 300 - IntroSky.AGAIN_AFTER_MS), "shown exactly two minutes ago: not yet");
-        truth(IntroSky.due(true, w1, w1 + 300, w1 + 299 - IntroSky.AGAIN_AFTER_MS), "a moment more: again");
+        truth(!Opening.due(true, w1, w1 + 300, w1 + 300 - Opening.AGAIN_AFTER_MS), "shown exactly two minutes ago: not yet");
+        truth(Opening.due(true, w1, w1 + 300, w1 + 299 - Opening.AGAIN_AFTER_MS), "a moment more: again");
         // RC5 (Codex, RC4): a first Home is the TV starting only right after the box started
-        truth(IntroSky.bootStart(30_000) && IntroSky.bootStart(0) && IntroSky.bootStart(IntroSky.BOOT_START_MS), "a first Home soon after the box started: the TV starting");
-        truth(!IntroSky.bootStart(IntroSky.BOOT_START_MS + 1) && !IntroSky.bootStart(-1), "later: Android started SuppA again, or the box started into an app");
-        truth(IntroSky.BOOT_START_MS < Profiles.Wake.BOOT_WINDOW_MS && IntroSky.BOOT_START_MS >= 60_000,
+        truth(Opening.bootStart(30_000) && Opening.bootStart(0) && Opening.bootStart(Opening.BOOT_START_MS), "a first Home soon after the box started: the TV starting");
+        truth(!Opening.bootStart(Opening.BOOT_START_MS + 1) && !Opening.bootStart(-1), "later: Android started SuppA again, or the box started into an app");
+        truth(Opening.BOOT_START_MS < Profiles.Wake.BOOT_WINDOW_MS && Opening.BOOT_START_MS >= 60_000,
                 "shorter than who's watching's window, long enough for a slow box to show Home");
         // the TV's own note of when it showed: kept when Android restarts SuppA, not across a new start of the box
-        equal(5000L, IntroSky.lastShown(IntroSky.shownNote(12, 5000), 12, 9000), "this start of the box: its time");
-        equal(0L, IntroSky.lastShown(IntroSky.shownNote(11, 5000), 12, 9000), "an earlier start of the box: doesn't count");
-        equal(0L, IntroSky.lastShown(IntroSky.shownNote(12, 9500), 12, 9000), "a time still to come: from another start");
-        equal(9000L, IntroSky.lastShown(IntroSky.shownNote(12, 9000), 12, 9000), "just now: counts");
-        equal(5000L, IntroSky.lastShown(IntroSky.shownNote(-1, 5000), -1, 9000), "start count unknown both times: the time alone");
+        equal(5000L, Opening.lastShown(Opening.shownNote(12, 5000), 12, 9000), "this start of the box: its time");
+        equal(0L, Opening.lastShown(Opening.shownNote(11, 5000), 12, 9000), "an earlier start of the box: doesn't count");
+        equal(0L, Opening.lastShown(Opening.shownNote(12, 9500), 12, 9000), "a time still to come: from another start");
+        equal(9000L, Opening.lastShown(Opening.shownNote(12, 9000), 12, 9000), "just now: counts");
+        equal(5000L, Opening.lastShown(Opening.shownNote(-1, 5000), -1, 9000), "start count unknown both times: the time alone");
         for (String bad : new String[] {null, "", "12", "12 x", "12 5000 7", "x 5000", "12 0", "12 -5"}) {
-            equal(0L, IntroSky.lastShown(bad, 12, 9000), "a broken note counts as never: " + bad);
+            equal(0L, Opening.lastShown(bad, 12, 9000), "a broken note counts as never: " + bad);
         }
-        truth(!IntroSky.due(true, w0, w0 + 300, IntroSky.lastShown(IntroSky.shownNote(3, w0 - 1000), 3, w0 + 300)),
+        truth(!Opening.due(true, w0, w0 + 300, Opening.lastShown(Opening.shownNote(3, w0 - 1000), 3, w0 + 300)),
                 "SuppA restarted a moment after it showed: not again");
 
-        // ---- 2. The sky: the same on every TV, clear of the mark and the words, in the brain's colours
-        equal(8, IntroSky.HUES.length, "the brain icon's eight colours");
-        equal(8, new java.util.HashSet<>(java.util.Arrays.asList(IntroSky.HUES[0], IntroSky.HUES[1], IntroSky.HUES[2], IntroSky.HUES[3],
-                IntroSky.HUES[4], IntroSky.HUES[5], IntroSky.HUES[6], IntroSky.HUES[7])).size(), "all different");
-        float[][] tvs = {{1920, 1080}, {1280, 720}, {3840, 2160}, {1920, 1200}};
-        for (float[] tv : tvs) for (boolean low : new boolean[] {false, true}) {
-            IntroSky.Scene sc = new IntroSky.Scene(tv[0], tv[1], false, low, IntroSky.SKY_SEED);
-            String at = (int) tv[0] + "x" + (int) tv[1] + (low ? " low" : "") + ": ";
-            IntroSky.Scene again = new IntroSky.Scene(tv[0], tv[1], false, low, IntroSky.SKY_SEED);
-            truth(sc.nc == again.nc && java.util.Arrays.equals(sc.sx, again.sx) && java.util.Arrays.equals(sc.dy, again.dy), at + "the same sky every time");
-            truth(sc.nd == (low ? 90 : 160) && sc.nc >= IntroSky.GROUPS.length * 3, at + "dust and coloured stars (" + sc.nd + ", " + sc.nc + ")");
-            truth(sc.nl >= IntroSky.GROUPS.length * 2, at + "every constellation has lines");
-            // what has to stay clear, from the sizes themselves (not the scene's own keep-out area)
-            float ringOut = sc.ring2 + sc.dotR * 4.5f, wordHalf = sc.wordSize * 1.45f;
-            float wordTop = sc.wordY - sc.wordSize * 0.85f, wordBottom = sc.homeY + sc.homeSize * 0.5f;
-            String bad = null; // the first star out of place (one check per TV, not one per star)
-            for (int i = 0; i < sc.nc && bad == null; i++) {
-                float x = sc.sx[i], y = sc.sy[i], g = sc.sr[i] * 4.5f;
-                if (Math.hypot(x - sc.cx, y - sc.cy) <= ringOut + g) bad = "coloured star " + i + " on the rings";
-                else if (x + g > sc.cx - wordHalf && x - g < sc.cx + wordHalf && y + g > wordTop && y - g < wordBottom) bad = "coloured star " + i + " on the words";
-                else if (x - sc.sr[i] < 0 || x + sc.sr[i] > sc.w || y - sc.sr[i] < 0 || y > sc.h * 0.85f) bad = "coloured star " + i + " off the sky";
-                else if (sc.sHue[i] < 0 || sc.sHue[i] >= IntroSky.HUES.length) bad = "coloured star " + i + " not a brain colour";
-            }
-            truth(bad == null, at + "every coloured star on the sky, clear of the mark and the words, in a brain colour" + (bad == null ? "" : ": " + bad));
-            bad = null;
-            for (int i = 0; i < sc.nc && bad == null; i++) for (int j = i + 1; j < sc.nc && bad == null; j++) {
-                if (Math.hypot(sc.sx[i] - sc.sx[j], sc.sy[i] - sc.sy[j]) < sc.h * 0.035f) bad = "stars " + i + " and " + j;
-            }
-            truth(bad == null, at + "no coloured star on top of another" + (bad == null ? "" : ": " + bad));
-            bad = null;
-            for (int i = 0; i < sc.nl && bad == null; i++) if (sc.sHue[sc.la[i]] != sc.sHue[sc.lb[i]]) bad = "line " + i;
-            truth(bad == null, at + "lines join stars of one constellation (one colour)" + (bad == null ? "" : ": " + bad));
-            int inWords = 0;
-            bad = null;
-            for (int i = 0; i < sc.nd && bad == null; i++) {
-                if (sc.dx[i] < 0 || sc.dx[i] > sc.w || sc.dy[i] < 0 || sc.dy[i] > sc.h * 0.88f) bad = "dust " + i + " off the sky";
-                else if (sc.insideWords(sc.dx[i], sc.dy[i])) { inWords++; if (sc.dBase[i] > 0.34f) bad = "dust " + i + " bright behind the words"; }
-            }
-            truth(bad == null, at + "dust on the sky, faint behind the words" + (bad == null ? "" : ": " + bad));
-            truth(inWords <= sc.nd / 8, at + "the words are mostly clear of dust (" + inWords + ")");
-            // shooting stars: high up, never across the mark or the words
-            IntroSky.Frame fr = sc.newFrame();
-            bad = null;
-            for (int k = 0; k < 40 && bad == null; k++) for (float q : new float[] {0.1f, 0.5f, 0.9f}) {
-                sc.shoot(fr, IntroSky.SHOOT_FROM + k * (float) IntroSky.SHOOT_EVERY + q * IntroSky.SHOOT_MS);
-                if (fr.shootA <= 0f) bad = "shooting star " + k + " missing";
-                for (float[] pt : new float[][] {{fr.sx1, fr.sy1}, {fr.sx2, fr.sy2}}) {
-                    if (Math.hypot(pt[0] - sc.cx, pt[1] - sc.cy) <= ringOut || pt[1] >= sc.h * 0.5f) bad = "shooting star " + k + " low or across the mark";
-                }
-            }
-            truth(bad == null, at + "40 shooting stars, all up high and clear of the mark" + (bad == null ? "" : ": " + bad));
-            sc.shoot(fr, IntroSky.SHOOT_FROM + IntroSky.SHOOT_MS + 10);
-            truth(fr.shootA == 0f, at + "and gone between them");
-            sc.shoot(fr, IntroSky.SHOOT_FROM - 10);
-            truth(fr.shootA == 0f, at + "none while it builds up");
+        // ---- 2. The logo: in the middle of any screen, the A standing on the letters' line
+        for (float[] tv : new float[][] {{1920, 1080}, {1280, 720}, {3840, 2160}, {1920, 1200}, {1440, 1080}}) {
+            float size = Opening.TEXT * Opening.Scene.unit(tv[0], tv[1]), cap = size * 0.686f, wide = size * 2.5f;
+            Opening.Scene s = new Opening.Scene(tv[0], tv[1], wide, cap, false);
+            String at = (int) tv[0] + "x" + (int) tv[1] + ": ";
+            float right = s.signX + cap * Opening.BASE / 2f;
+            truth(Math.abs(s.wordX - (tv[0] - right)) < 0.5f && s.wordX > tv[0] * 0.1f, at + "as much room on the left as on the right");
+            truth(Math.abs(s.baseline - (tv[1] / 2f + cap / 2f)) < 0.01f, at + "the letters stand level with the A");
+            Opening.Frame e = new Opening.Frame();
+            s.fill(e, Opening.BUILT_MS, -1);
+            truth(e.lettersX == s.wordX && e.lettersTo >= s.wordX + wide, at + "no letter is left cut off");
         }
 
         // ---- 3. The timeline: built in under three seconds, holds a moment, lifts off by itself; a button skips it
-        IntroSky.Scene sc = new IntroSky.Scene(1920, 1080, false, false, IntroSky.SKY_SEED);
-        IntroSky.Frame f = sc.newFrame();
+        Opening.Scene sc = new Opening.Scene(1920, 1080, 750, 206, false);
+        Opening.Frame f = new Opening.Frame();
         sc.fill(f, 0, -1);
-        truth(f.sky == 0f && f.mark == 0f && f.word == 0f && f.home == 0f && f.all == 1f, "it starts dark (over black: Home isn't seen)");
-        int last = IntroSky.BUILT_MS;
-        truth(IntroSky.MARK_AT + IntroSky.MARK_MS <= last && IntroSky.RINGS_AT + IntroSky.RINGS_MS <= last
-                && IntroSky.DOTS_AT + 7 * IntroSky.DOT_STEP_MS + IntroSky.DOT_MS <= last
-                && IntroSky.WORD_AT + IntroSky.WORD_MS <= last && IntroSky.HOME_AT + IntroSky.HOME_MS <= last
-                && IntroSky.COLOURS_AT + (sc.nc - 1) * IntroSky.COLOUR_STEP_MS + IntroSky.POP_MS <= last
-                && IntroSky.LINES_AT + (sc.nl - 1) * IntroSky.LINE_STEP_MS + IntroSky.LINE_MS <= last, "everything arrives by BUILT_MS");
-        truth(last <= 3000 && IntroSky.SHOOT_FROM >= last && IntroSky.SHOOT_FROM + IntroSky.SHOOT_MS <= IntroSky.LIFT_AT,
-                "built in three seconds; a shooting star while it holds, gone before it lifts off");
-        truth(IntroSky.LIFT_AT - last >= 1000 && IntroSky.LIFT_AT + IntroSky.LIFT_MS <= 6000, "it holds a moment; Home is there within six seconds");
+        truth(f.glow == 0f && f.sign == 0f && f.letters == 0f && f.all == 1f, "it starts dark (over black: Home isn't seen)");
+        int last = Opening.BUILT_MS;
+        truth(Opening.TURN_AT + Opening.TURN_MS <= last && Opening.MOVE_AT + Opening.MOVE_MS <= last && Opening.LEGS_AT + Opening.LEGS_MS <= last
+                && Opening.GLINT_AT + Opening.GLINT_MS <= last && Opening.GLOW_AT + Opening.GLOW_MS <= last && last <= 3000, "everything arrives by BUILT_MS, within three seconds");
+        truth(Opening.LIFT_AT - last >= 1000 && Opening.LIFT_AT + Opening.LIFT_MS <= 6000, "it holds a moment; Home is there within six seconds");
+        sc.fill(f, Opening.TURN_AT, -1);
+        truth(f.sign == 1f && f.turn == 0f && f.x == 960f && f.legs == 0f && f.letters == 0f, "first a play sign, alone in the middle");
         sc.fill(f, last, -1);
-        truth(f.sky == 1f && f.mark == 1f && Math.abs(f.markScale - 1f) < 1e-4 && Math.abs(f.markRot) < 1e-3 && f.rings == 1f
-                && f.word == 1f && f.wordDy == 0f && f.home == 1f && f.all == 1f, "at BUILT_MS: the mark, rings and words in place");
-        boolean lit = true;
-        for (int i = 0; i < sc.nc; i++) lit &= f.sA[i] >= 0.7f && f.sS[i] == 1f;
-        for (int i = 0; i < sc.nl; i++) lit &= f.lP[i] == 1f;
-        for (int i = 0; i < 8; i++) lit &= f.dotA[i] == 1f;
-        truth(lit, "every coloured star lit, every line drawn, every dot on the ring");
-        sc.fill(f, IntroSky.SHOOT_FROM + IntroSky.SHOOT_MS / 2f, -1);
-        truth(f.shootA > 0f && f.all == 1f, "the shooting star goes by while it holds");
-        sc.fill(f, IntroSky.LIFT_AT, -1);
-        equal(1f, f.all, "all there until it lifts off");
-        // it lives while it holds: dust twinkles, the dots go round
-        IntroSky.Frame g1 = sc.newFrame(), g2 = sc.newFrame();
-        sc.fill(g1, last, -1);
-        sc.fill(g2, IntroSky.LIFT_AT, -1);
-        truth(Math.hypot(g1.dotX[0] - g2.dotX[0], g1.dotY[0] - g2.dotY[0]) > sc.ring2 * 0.05f, "the dots go round the ring");
-        int changed = 0;
-        for (int i = 0; i < sc.nd; i++) if (Math.abs(g1.dA[i] - g2.dA[i]) > 0.02f) changed++;
-        truth(changed > sc.nd / 3, "the dust twinkles (" + changed + ")");
-        // lifting off by itself
+        truth(f.sign == 1f && f.turn == 1f && f.legs == 1f && f.x == sc.signX && Math.abs(f.size - 206f) < 0.01f && f.letters == 1f && f.glow == 1f && f.glint < 0f && f.all == 1f,
+                "at BUILT_MS: it's the A, as tall as the letters, all of them there");
+        Opening.Frame g1 = new Opening.Frame();
+        String jump = null;
+        boolean lightOnA = false;
+        sc.fill(g1, 0, -1);
+        for (int t = 16; t <= Opening.LIFT_AT; t += 16) {
+            float x = g1.x, size = g1.size, turn = g1.turn, word = g1.lettersX;
+            sc.fill(g1, t, -1);
+            if (Math.abs(g1.x - x) > 40 || Math.abs(g1.size - size) > 12 || Math.abs(g1.turn - turn) > 0.11f || Math.abs(g1.lettersX - word) > 20) jump = "at " + t;
+            if (g1.glint >= 0f) lightOnA |= g1.turn == 1f && g1.x == sc.signX;
+            if (g1.letters > 0f && g1.lettersTo > g1.x) jump = "letters over the sign at " + t;
+        }
+        truth(jump == null, "nothing jumps from one frame to the next" + (jump == null ? "" : ": " + jump));
+        truth(lightOnA, "the light passes once the A stands in its place");
+        sc.fill(g1, Opening.LIFT_AT, -1);
+        truth(g1.all == 1f && g1.scale == 1f && g1.x == f.x && g1.size == f.size && g1.glow == f.glow && g1.glint < 0f, "then it stands still until it lifts off: nothing to draw");
         float prev = 2f;
         boolean fades = true;
-        for (int t = IntroSky.LIFT_AT; t <= IntroSky.LIFT_AT + IntroSky.LIFT_MS; t += 50) {
+        // lifting off by itself
+        for (int t = Opening.LIFT_AT; t <= Opening.LIFT_AT + Opening.LIFT_MS; t += 50) {
             sc.fill(f, t, -1);
             fades &= f.all <= prev && f.scale >= 1f;
             prev = f.all;
         }
         truth(fades, "lifting off only fades (and comes closer)");
-        sc.fill(f, IntroSky.LIFT_AT + IntroSky.LIFT_MS, -1);
+        sc.fill(f, Opening.LIFT_AT + Opening.LIFT_MS, -1);
         equal(0f, f.all, "lifted by itself: nothing of it left over Home");
-        sc.fill(f, IntroSky.LIFT_AT + IntroSky.LIFT_MS / 2f, -1);
+        sc.fill(f, Opening.LIFT_AT + Opening.LIFT_MS / 2f, -1);
         truth(f.all > 0f && f.all < 1f, "halfway: half there");
         // a button: from where it is, quicker
         sc.fill(f, 1000, 0);
         equal(1f, f.all, "a button during the build-up lifts it from where it is");
         prev = 2f;
         fades = true;
-        for (int r = 0; r <= IntroSky.SKIP_MS; r += 50) {
+        for (int r = 0; r <= Opening.SKIP_MS; r += 50) {
             sc.fill(f, 1000 + r, r);
             fades &= f.all <= prev;
             prev = f.all;
         }
-        sc.fill(f, 1000 + IntroSky.SKIP_MS, IntroSky.SKIP_MS);
-        truth(fades && f.all == 0f && IntroSky.SKIP_MS < IntroSky.LIFT_MS, "skipped: gone sooner than lifting off by itself");
-        float during = IntroSky.lifted(false, IntroSky.LIFT_AT + 300, -1);
-        truth(during > 0f && IntroSky.lifted(false, IntroSky.LIFT_AT + 300, 0) == during, "a button while it lifts off: no jump back");
+        sc.fill(f, 1000 + Opening.SKIP_MS, Opening.SKIP_MS);
+        truth(fades && f.all == 0f && Opening.SKIP_MS < Opening.LIFT_MS, "skipped: gone sooner than lifting off by itself");
+        float during = Opening.lifted(false, Opening.LIFT_AT + 300, -1);
+        truth(during > 0f && Opening.lifted(false, Opening.LIFT_AT + 300, 0) == during, "a button while it lifts off: no jump back");
         // when it ends (the window's timer): never before it has faded, never after
-        equal(1000L + IntroSky.LIFT_AT + IntroSky.LIFT_MS, IntroSky.goneAt(false, 1000, -1), "by itself: about five seconds after it started");
-        equal(2000L + IntroSky.SKIP_MS, IntroSky.goneAt(false, 1000, 2000), "skipped: its fade after the button");
-        equal(1000L + IntroSky.LIFT_AT + IntroSky.LIFT_MS, IntroSky.goneAt(false, 1000, 1000 + IntroSky.LIFT_AT + 900), "skipped near the end: no later than by itself");
-        equal(1000L + IntroSky.LIFT_REDUCED_AT + IntroSky.LIFT_REDUCED_MS, IntroSky.goneAt(true, 1000, -1), "reduced motion: its own times");
-        equal(1500L + IntroSky.SKIP_REDUCED_MS, IntroSky.goneAt(true, 1000, 1500), "reduced motion skipped");
+        equal(1000L + Opening.LIFT_AT + Opening.LIFT_MS, Opening.goneAt(false, 1000, -1), "by itself: about five seconds after it started");
+        equal(2000L + Opening.SKIP_MS, Opening.goneAt(false, 1000, 2000), "skipped: its fade after the button");
+        equal(1000L + Opening.LIFT_AT + Opening.LIFT_MS, Opening.goneAt(false, 1000, 1000 + Opening.LIFT_AT + 900), "skipped near the end: no later than by itself");
+        equal(1000L + Opening.LIFT_REDUCED_AT + Opening.LIFT_REDUCED_MS, Opening.goneAt(true, 1000, -1), "reduced motion: its own times");
+        equal(1500L + Opening.SKIP_REDUCED_MS, Opening.goneAt(true, 1000, 1500), "reduced motion skipped");
         String odd = null;
-        for (boolean red : new boolean[] {false, true}) for (long skip : new long[] {-1, 0, 400, 2900, IntroSky.LIFT_AT - 1, IntroSky.LIFT_AT + 500, 20_000}) {
-            long gone = IntroSky.goneAt(red, 0, skip);
-            float at = IntroSky.lifted(red, gone, skip < 0 ? -1 : gone - skip), before = IntroSky.lifted(red, gone - 1, skip < 0 || gone - 1 < skip ? -1 : gone - 1 - skip);
+        for (boolean red : new boolean[] {false, true}) for (long skip : new long[] {-1, 0, 400, 2900, Opening.LIFT_AT - 1, Opening.LIFT_AT + 500, 20_000}) {
+            long gone = Opening.goneAt(red, 0, skip);
+            float at = Opening.lifted(red, gone, skip < 0 ? -1 : gone - skip), before = Opening.lifted(red, gone - 1, skip < 0 || gone - 1 < skip ? -1 : gone - 1 - skip);
             if (at != 1f || before >= 1f) odd = (red ? "reduced " : "") + "skip " + skip + ": " + before + " then " + at;
         }
         truth(odd == null, "it ends just as it has faded completely" + (odd == null ? "" : ": " + odd));
 
-        // ---- 4. Reduced motion: it fades in and out; nothing moves, scales, twinkles or shoots
-        IntroSky.Scene rs = new IntroSky.Scene(1920, 1080, true, false, IntroSky.SKY_SEED);
-        IntroSky.Frame r1 = rs.newFrame(), r2 = rs.newFrame();
-        rs.fill(r1, IntroSky.FADE_REDUCED_MS, -1);
-        rs.fill(r2, 60_000, -1);
-        truth(r1.markScale == 1f && r1.markRot == 0f && r1.ringScale == 1f && r1.wordDy == 0f && r1.sky == 1f, "in place at once");
-        truth(java.util.Arrays.equals(r1.dotX, r2.dotX) && java.util.Arrays.equals(r1.dA, r2.dA), "still: no orbit, no twinkle");
-        boolean noShoot = true;
-        for (int t = 0; t < 60_000; t += 250) { rs.fill(r2, t, -1); noShoot &= r2.shootA == 0f; }
-        truth(noShoot, "no shooting stars");
-        rs.fill(r2, IntroSky.LIFT_REDUCED_AT, -1);
+        // ---- 4. Reduced motion: it fades in and out; nothing moves or scales
+        Opening.Scene rs = new Opening.Scene(1920, 1080, 750, 206, true);
+        Opening.Frame r1 = new Opening.Frame(), r2 = new Opening.Frame();
+        rs.fill(r1, 0, -1);
+        truth(r1.sign == 0f && r1.letters == 0f && r1.turn == 1f && r1.x == rs.signX, "it starts dark, everything already in its place");
+        rs.fill(r1, Opening.FADE_REDUCED_MS, -1);
+        truth(r1.sign == 1f && r1.letters == 1f && r1.legs == 1f && r1.glow == 1f, "faded in");
+        boolean still = true;
+        for (int t = 0; t < Opening.LIFT_REDUCED_AT; t += 50) { rs.fill(r2, t, -1); still &= r2.x == r1.x && r2.size == r1.size && r2.turn == 1f && r2.lettersX == r1.lettersX && r2.glint < 0f; }
+        truth(still, "nothing moves and no light passes");
+        rs.fill(r2, Opening.LIFT_REDUCED_AT, -1);
         equal(1f, r2.all, "there until it fades off");
-        rs.fill(r2, IntroSky.LIFT_REDUCED_AT + IntroSky.LIFT_REDUCED_MS, -1);
+        rs.fill(r2, Opening.LIFT_REDUCED_AT + Opening.LIFT_REDUCED_MS, -1);
         truth(r2.all == 0f && r2.scale == 1f, "faded off by itself, without coming closer");
-        rs.fill(r2, 1000, IntroSky.SKIP_REDUCED_MS);
+        rs.fill(r2, 1000, Opening.SKIP_REDUCED_MS);
         truth(r2.all == 0f && r2.scale == 1f, "a button: a short fade off");
-        truth(IntroSky.LIFT_REDUCED_AT + IntroSky.LIFT_REDUCED_MS <= IntroSky.LIFT_AT + IntroSky.LIFT_MS
-                && IntroSky.LIFT_REDUCED_AT >= IntroSky.FADE_REDUCED_MS + 1500, "shorter than the moving one, but there long enough to see");
+        truth(Opening.LIFT_REDUCED_AT + Opening.LIFT_REDUCED_MS <= Opening.LIFT_AT + Opening.LIFT_MS
+                && Opening.LIFT_REDUCED_AT >= Opening.FADE_REDUCED_MS + 1500, "shorter than the moving one, but there long enough to see");
 
         // ---- 5. Drawn without making garbage, in its own window, any button lifts it
-        String intro = readSource("IntroSky.java");
+        String intro = readSource("Opening.java");
         // ---- A TV banner that's only a colour (Fire TV: Amazon's troubleshooting stub) gives its tile back its name
         String appsSrc = readSource("Apps.java");
         truth(appsSrc.contains("    static boolean plainBanner(Drawable d) {\n        return d instanceof ColorDrawable || d instanceof GradientDrawable;\n    }"),
@@ -10988,25 +10939,23 @@ public final class RefreshRegression {
                 "only the app's own banner: your own pictures and icon packs stay as they are");
         truth(readSource("AllAppsActivity.java").contains("if (a.banner != null) {"),
                 "the tiles still choose by a.banner, so they get the icon tile");
-        String fillCode = intro.substring(intro.indexOf("        void fill(Frame f, float t, float skipT) {"), intro.indexOf("    /** A number in [0, 1) that depends only"));
-        truth(!fillCode.contains("new "), "fill() and shoot() allocate nothing (they run every frame)");
+        String fillCode = intro.substring(intro.indexOf("        void fill(Frame f, float t, float skipT) {"), intro.indexOf("    /** One moment of it"));
+        truth(!fillCode.contains("new "), "fill() allocates nothing (it runs every frame)");
         String drawCode = intro.substring(intro.indexOf("        @Override protected void onDraw(Canvas c) {"), intro.indexOf("    // ------------------------------------------------------------------ the window over Home"));
-        truth(!drawCode.contains("new "), "drawing a frame allocates nothing either (the trail's gradient is laid on by a matrix)");
-        truth(intro.contains("trail.setLocalMatrix(trailAt);") && intro.contains("line.setAlpha(Math.round(255 * clamp01(0.95f * f.shootA * all)));"),
-                "the trail fades with the shooting star");
+        truth(!drawCode.contains("new "), "drawing a frame allocates nothing either");
         truth(intro.contains("if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false;")
                 && intro.contains("if (!keys.take(e.getAction(), e.getKeyCode(), e.getDeviceId(), e.getDownTime())) {\n                            return super.dispatchKeyEvent(e); // volume and mute\n                        }\n                        if (e.getAction() == KeyEvent.ACTION_DOWN) skip();")
                 && intro.contains("return true; // the press only skips the welcome: it doesn't go on to Home"),
                 "volume still works; every other button only skips the welcome, and Home hears which one");
-        truth(intro.contains("                dialog.show();\n                U.MAIN.postAtTime(finish, goneAt(reduced, sky.startAt, -1));")
-                && intro.contains("            U.MAIN.removeCallbacks(finish);\n            U.MAIN.postAtTime(finish, goneAt(reduced, sky.startAt, sky.skipAt));"),
+        truth(intro.contains("                dialog.show();\n                U.MAIN.postAtTime(finish, goneAt(reduced, logo.startAt, -1));")
+                && intro.contains("            U.MAIN.removeCallbacks(finish);\n            U.MAIN.postAtTime(finish, goneAt(reduced, logo.startAt, logo.skipAt));"),
                 "it ends by the main thread's clock, by itself or after a skip: not when a frame happens to be drawn");
         truth(intro.contains("        private void finish() {\n            if (done) return;\n            done = true;\n            close();\n            if (onGone != null) onGone.run();")
                 && intro.contains("        void dismissNow() {\n            done = true;\n            U.MAIN.removeCallbacks(finish);\n            close();"),
                 "taken away: what follows it never runs (Codex, RC4)");
         truth(!intro.contains("onTick") && !intro.contains("HINT") && !intro.contains("Press any button"), "nothing to press, and nothing timed by frames");
         // a held button that skipped it: its repeats and release stay out of Home (Codex, RC4; more in v160Rc5Checks)
-        IntroSky.KeyGate gate = new IntroSky.KeyGate();
+        Opening.KeyGate gate = new Opening.KeyGate();
         int dn = KeyEvent.ACTION_DOWN, up = KeyEvent.ACTION_UP, ok = KeyEvent.KEYCODE_DPAD_CENTER, down = KeyEvent.KEYCODE_DPAD_DOWN;
         truth(!gate.holding() && !gate.swallow(dn, ok, 5, 100), "nothing held: Home's");
         gate.took(ok, 5, 1000);
@@ -11020,7 +10969,6 @@ public final class RefreshRegression {
         truth(gate.swallow(dn, ok, 5, 1000) && gate.holding(), "its own press told twice: still held");
         gate.clear();
         truth(!gate.holding() && !gate.swallow(dn, ok, 5, 1000), "cleared: nothing held");
-        truth(intro.contains("sky = new Sky(act, reduced, low, SKY_SEED);"), "the one tested sky");
         truth(intro.contains("win.setWindowAnimations(0);") && intro.contains("win.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);"),
                 "its own window: no system animation, Home not dimmed when it lifts");
 
@@ -11030,10 +10978,10 @@ public final class RefreshRegression {
                 + "        boolean fresh = Profiles.Wake.isFresh(at, now);\n        wakeAt = 0;\n        introAt = 0;\n"
                 + "        if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts\n"
                 + "        if (!fresh) return;\n"
-                + "        if (IntroSky.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;\n"
+                + "        if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;\n"
                 + "        askWhosWatching();"), "start: the welcome if due (its own start), else who's watching; each start once");
         truth(home.contains("            if (Profiles.Wake.isBootStart(now)) wakeAt = Math.max(1L, now);\n"
-                + "            if (IntroSky.bootStart(now)) introAt = Math.max(1L, now);"), "a first Home: who's watching by its own window, the welcome only right after the box started");
+                + "            if (Opening.bootStart(now)) introAt = Math.max(1L, now);"), "a first Home: who's watching by its own window, the welcome only right after the box started");
         equal(2, count(home, "wakeAt = introAt = Math.max(1L, SystemClock.elapsedRealtime());"), "the screen coming on and the helper's wake: both");
         equal(4, count(home, "introAt = "), "nothing else starts it: the first Home, the screen, the helper; cleared once used");
         equal(1, count(home, "introAt = 0;"), "cleared in one place");
@@ -11047,7 +10995,7 @@ public final class RefreshRegression {
         truth(dk > 0 && home.indexOf("        noteInput();\n        // The button that skipped the welcome, still held after it has gone: its repeats and release aren't Home's\n"
                 + "        if (introKeys.swallow(e.getAction(), e.getKeyCode(), e.getDeviceId(), e.getDownTime())) return true;") == home.indexOf("\n", dk) + 1,
                 "Home asks first, before anything else hears the key");
-        truth(home.contains("new IntroSky.Intro(this, reducedMotion, U.lowRam(this), introKeys, this::introGone);"), "the welcome tells Home's gate");
+        truth(home.contains("new Opening.Intro(this, reducedMotion, introKeys, this::introGone);"), "the welcome tells Home's gate");
         // gone while Home was away: who's watching when it's back (Codex, RC4)
         truth(home.contains("        if (!resumed || isFinishing() || isDestroyed()) {\n            keepWakeForLater(); // Home is away: who's watching is asked when it's back\n            return;\n        }\n        introWake = 0;")
                 && home.contains("        intro.dismissNow();\n        intro = null;\n        introKeys.clear();\n        keepWakeForLater();")
@@ -11055,8 +11003,8 @@ public final class RefreshRegression {
                 && home.contains("        intro = in;\n        introWake = wake;\n"), "lifted or taken away while Home was away: its start is asked about on Home's return");
         truth(home.contains("        if (ambient) exitAmbient(false);\n        dropIntro();") && home.contains("        U.MAIN.removeCallbacks(wakePicker);\n        dropIntro();"),
                 "the TV sleeping or Home going away takes it away");
-        truth(home.contains(".putString(K_INTRO_SHOWN, IntroSky.shownNote(CrashGuard.bootId(this), SystemClock.elapsedRealtime())).apply();")
-                && home.contains("IntroSky.lastShown(getSharedPreferences(INTRO_PREFS, MODE_PRIVATE).getString(K_INTRO_SHOWN, null),\n                CrashGuard.bootId(this), now)")
+        truth(home.contains(".putString(K_INTRO_SHOWN, Opening.shownNote(CrashGuard.bootId(this), SystemClock.elapsedRealtime())).apply();")
+                && home.contains("Opening.lastShown(getSharedPreferences(INTRO_PREFS, MODE_PRIVATE).getString(K_INTRO_SHOWN, null),\n                CrashGuard.bootId(this), now)")
                 && !home.contains("introShownAt"), "once per start, also when Android restarts SuppA: a note in a file of this TV's own");
         truth(!HomeActivity.INTRO_PREFS.equals("home") && !HomeActivity.INTRO_PREFS.equals("whats_new") && !readSource("Backup.java").contains("INTRO_PREFS"),
                 "not Home's settings (a backup replaces those), not in a backup");
@@ -11071,14 +11019,7 @@ public final class RefreshRegression {
                 && cut(home, "private boolean spotCovered() {", "private void spotArm(").contains("sheetOpen()")
                 && home.contains("if (turn == TURN_WAIT) { armTrend(trendMs()); return; }"),
                 "the spotlight doesn't turn to a new film behind it (1.9.0: the welcome is one of sheetOpen's)");
-        truth(intro.contains("else postOnAnimationDelayed(nextFrame, HOLD_BEAT_MS);") && !intro.contains("postInvalidateDelayed(33)")
-                && intro.contains("private final Runnable nextFrame = this::invalidate;"), "the slow part keeps to the screen's beat");
-        truth(intro.contains("            removeCallbacks(nextFrame);\n            super.onDetachedFromWindow();"), "and stops asking once the welcome is gone");
-        // the wait lands on the 2nd beat after a frame: later than one beat (+ the frame's own few ms), not past two
-        for (double hz : new double[] {60, 59.94, 50}) {
-            double beat = 1000 / hz;
-            truth(IntroSky.HOLD_BEAT_MS + 1 > beat && IntroSky.HOLD_BEAT_MS + 8 <= 2 * beat, "hold beat lands on the 2nd beat at " + hz + " Hz");
-        }
+        truth(intro.contains("else postInvalidateDelayed(Math.max(16, (long) (lift - 20 - t)));"), "while it stands still, nothing is drawn");
         // the switch: Settings › Look & feel (Icons & motion), on by default, the same for every profile, in backups
         String settings = readSource("SettingsActivity.java");
         truth(settings.contains("        toggle(SettingsIndex.REDUCED_MOTION, U.P_REDUCED_MOTION, false);\n"
@@ -11206,13 +11147,13 @@ public final class RefreshRegression {
 
     /** RC5 rechecked by Codex (its run stopped before the report; these are what it had found): held keys, the notice's arming, versions. */
     private static void v160Rc5Checks() throws Exception {
-        String intro = readSource("IntroSky.java"), home = readSource("HomeActivity.java"), gm = readSource("GlassMenu.java");
+        String intro = readSource("Opening.java"), home = readSource("HomeActivity.java"), gm = readSource("GlassMenu.java");
         String upd = readSource("Updater.java"), settings = readSource("SettingsActivity.java");
         int dn = KeyEvent.ACTION_DOWN, up = KeyEvent.ACTION_UP, many = KeyEvent.ACTION_MULTIPLE;
         int ok = KeyEvent.KEYCODE_DPAD_CENTER, upKey = KeyEvent.KEYCODE_DPAD_UP, back = KeyEvent.KEYCODE_BACK;
 
         // ---- 1. Held buttons: each one stays out of Home until its own release
-        IntroSky.KeyGate g = new IntroSky.KeyGate();
+        Opening.KeyGate g = new Opening.KeyGate();
         g.took(upKey, 5, 8800);
         truth(g.swallow(dn, upKey, 5, 8800) && g.swallow(dn, upKey, 5, 8800) && g.holding(), "Up held: however many repeats");
         truth(g.swallow(many, upKey, 5, 8800) && g.swallow(dn, upKey, 5, 8800), "an ACTION_MULTIPLE of it doesn't end it (Codex, RC5)");
@@ -11232,9 +11173,9 @@ public final class RefreshRegression {
         g.took(downKey, 5, 110);
         for (int i = 0; i < 20; i++) g.took(upKey, 5, 100); // Up's repeats, each noted again by the welcome
         truth(g.swallow(dn, downKey, 5, 110) && g.swallow(dn, upKey, 5, 100), "one held button's repeats don't push another held one out");
-        for (int i = 1; i <= IntroSky.KeyGate.MAX - 2; i++) g.took(ok, 5, 200 + i); // now full
+        for (int i = 1; i <= Opening.KeyGate.MAX - 2; i++) g.took(ok, 5, 200 + i); // now full
         g.took(ok, 5, 999);
-        truth(!g.swallow(dn, upKey, 5, 100) && g.swallow(dn, downKey, 5, 110) && g.swallow(dn, ok, 5, 200 + IntroSky.KeyGate.MAX - 2)
+        truth(!g.swallow(dn, upKey, 5, 100) && g.swallow(dn, downKey, 5, 110) && g.swallow(dn, ok, 5, 200 + Opening.KeyGate.MAX - 2)
                 && g.swallow(dn, ok, 5, 999), "more held than it keeps: the oldest goes, the rest stay");
         g.clear();
         g.took(ok, 5, 50);
@@ -11245,11 +11186,11 @@ public final class RefreshRegression {
 
         // ---- 2. The welcome's clock and its end, exactly once
         long big = 5_000_000_000L;
-        equal(big + IntroSky.LIFT_AT + IntroSky.LIFT_MS, IntroSky.goneAt(false, big, -1), "a TV up for weeks: the same five seconds");
-        equal(big + 100 + IntroSky.SKIP_MS, IntroSky.goneAt(false, big, big + 100), "and skipped");
-        equal(big, IntroSky.lastShown(IntroSky.shownNote(7, big), 7, big + 100), "the shown note keeps big times whole");
-        truth(intro.contains("                sky.startAt = SystemClock.uptimeMillis();") && !intro.contains("startAt = SystemClock.elapsedRealtime()")
-                && intro.contains("        void skip() {\n            if (done || sky.skipAt >= 0) return;\n            sky.skipAt = SystemClock.uptimeMillis();\n"),
+        equal(big + Opening.LIFT_AT + Opening.LIFT_MS, Opening.goneAt(false, big, -1), "a TV up for weeks: the same five seconds");
+        equal(big + 100 + Opening.SKIP_MS, Opening.goneAt(false, big, big + 100), "and skipped");
+        equal(big, Opening.lastShown(Opening.shownNote(7, big), 7, big + 100), "the shown note keeps big times whole");
+        truth(intro.contains("                logo.startAt = SystemClock.uptimeMillis();") && !intro.contains("startAt = SystemClock.elapsedRealtime()")
+                && intro.contains("        void skip() {\n            if (done || logo.skipAt >= 0) return;\n            logo.skipAt = SystemClock.uptimeMillis();\n"),
                 "one clock (uptime, the main thread's): skipped once, a second button doesn't push its end later");
         truth(intro.contains("        private void finish() {\n            if (done) return;\n            done = true;\n            close();\n            if (onGone != null) onGone.run();\n        }\n"),
                 "what follows it runs once");

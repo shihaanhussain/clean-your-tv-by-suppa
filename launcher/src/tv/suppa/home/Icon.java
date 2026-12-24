@@ -226,14 +226,17 @@ final class Icon extends View {
                 path.cubicTo(13.6f, 6.4f, 17.6f, 6.6f, 17.2f, 11.4f);
                 c.drawPath(path, p);
                 break;
-            case SUPPA_MARK: // the brand mark, filled: a clock ring standing behind what is in front of it
+            case SUPPA_MARK: // the A of SuppA's logo: a play sign standing up, with an opening between its legs
                 path.reset();
-                path.arcTo(new RectF(5.2f, 2.2f, 18.8f, 15.8f), 146, 248, true);
-                path.arcTo(new RectF(7.6f, 4.6f, 16.4f, 13.4f), 34, -248, false);
-                path.close();
-                path.moveTo(3f, 21f);
-                path.cubicTo(7.2f, 20.4f, 8.6f, 10.6f, 12.4f, 10.6f);
-                path.cubicTo(16f, 10.6f, 17.2f, 20.4f, 21f, 21f);
+                path.moveTo(11.1f, 4.1f);
+                path.quadTo(12f, 2.5f, 12.9f, 4.1f);
+                path.lineTo(20.7f, 19.2f);
+                path.quadTo(21.6f, 21f, 19.6f, 21f);
+                path.lineTo(15.8f, 21f);
+                path.lineTo(12f, 12.8f);
+                path.lineTo(8.2f, 21f);
+                path.lineTo(4.4f, 21f);
+                path.quadTo(2.4f, 21f, 3.3f, 19.2f);
                 path.close();
                 c.drawPath(path, fill);
                 break;

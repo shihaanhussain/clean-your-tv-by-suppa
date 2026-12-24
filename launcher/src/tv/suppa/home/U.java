@@ -108,7 +108,7 @@ final class U {
     /** Reduced motion (1.6.0, per profile): no gliding ring, card zoom, sliding shelves, smooth row scrolling or drifting backdrop. */
     static final String P_REDUCED_MOTION = "reduced_motion";
     static final String P_CLOCK_24H = "clock_24h";
-    /** The welcome when the TV starts (1.6.0, IntroSky). Shared by every profile: it shows before one is picked. */
+    /** The welcome when the TV starts (1.6.0, Opening). Shared by every profile: it shows before one is picked. */
     static final String P_INTRO = "intro_on";
     static final String P_TEMP_F = "temp_f";
     static final String P_WX_REV = "wx_rev";
