@@ -157,16 +157,24 @@ final class Folders {
         return out;
     }
 
-    /** Up to four icons, two by two, with round corners. */
+    /** Where icon {@code i} of {@code n} goes in a square of 1 inside {@code margin}: {left, top, size}. One big, two side by side, more two by two. */
+    static float[] spot(int n, int i, float margin) {
+        final float room = 1f - 2 * margin, gap = room * .08f, one = n == 1 ? room * .74f : (room - gap) / 2f;
+        if (n == 1) return new float[] {.5f - one / 2f, .5f - one / 2f, one};
+        return new float[] {margin + (i % 2) * (one + gap), n == 2 ? .5f - one / 2f : margin + (i / 2) * (one + gap), one};
+    }
+
+    /** Up to four icons with round corners. */
     private static Bitmap picture(List<Apps.App> in, int size, float margin) {
         Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
-        final float edge = size * margin, gap = size * .08f, one = (size - 2 * edge - gap) / 2;
-        for (int i = 0; i < Math.min(4, in.size()); i++) {
+        final int n = Math.min(4, in.size());
+        for (int i = 0; i < n; i++) {
             Drawable d = in.get(i).icon;
             if (d == null) continue;
             d = d.getConstantState() == null ? d : d.getConstantState().newDrawable().mutate(); // the app's own keeps its bounds
-            float x = edge + (i % 2) * (one + gap), y = edge + (i / 2) * (one + gap);
+            float[] at = spot(n, i, margin);
+            float x = at[0] * size, y = at[1] * size, one = at[2] * size;
             Path round = new Path();
             round.addRoundRect(x, y, x + one, y + one, one * .24f, one * .24f, Path.Direction.CW);
             c.save();

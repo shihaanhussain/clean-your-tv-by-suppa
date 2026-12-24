@@ -13850,6 +13850,14 @@ public final class RefreshRegression {
         equal(Arrays.asList("com.z", "com.a", "com.y"), Folders.rowWithout(Arrays.asList("com.z", "folder.1", "com.y"), m, 3), "as far as there's room");
         m.apps.clear();
         equal("", Folders.text(Arrays.asList(m)), "the last app out: the folder goes");
+        for (int n = 1; n <= 4; n++) {
+            float left = 1, right = 0, top = 1, bottom = 0;
+            for (int i = 0; i < n; i++) {
+                float[] at = Folders.spot(n, i, 0f);
+                left = Math.min(left, at[0]); right = Math.max(right, at[0] + at[2]); top = Math.min(top, at[1]); bottom = Math.max(bottom, at[1] + at[2]);
+            }
+            truth(Math.abs(left + right - 1) < .001f && Math.abs(top + bottom - 1) < .001f && left >= -.001f && top >= -.001f, n + " icons stand in the middle of their tile");
+        }
         String home = code(readSource("HomeActivity.java"));
         truth(!home.contains("setOnClickListener(v -> Apps.launch(this, a))"), "OK on the row opens a folder, whatever the layout");
         String menu = cut(home, "private void folderMenu(final Apps.App a) {", "\n    }\n");
