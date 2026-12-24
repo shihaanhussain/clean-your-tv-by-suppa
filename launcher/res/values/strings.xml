@@ -595,7 +595,7 @@
     <string name="shelf_changed">Your add-ons changed: pick again</string>
     <string name="shelf_full">Up to %d lists: untick one first</string>
     <!-- Updates -->
-    <string name="upd_installer_failed">Couldn\'t open Android\'s installer — use Downloader code 4975548</string>
+    <string name="upd_installer_failed">Couldn\'t open Android\'s installer. Get SuppA.apk from SuppA\'s GitHub page</string>
     <!-- Settings, continued: Device & remote, the checklist, updates, Live TV, players, phone setup, TMDB key, weather, Continue watching and profiles (SettingsActivity) -->
     <!-- Words used in many places -->
     <string name="on">On</string>
@@ -684,7 +684,7 @@
     <string name="whats_new_help">The highlights of SuppA %s, as Home shows them once after an update</string>
     <string name="upd_value">Update v%s</string>
     <string name="upd_status_intact">%s (your settings stay intact)</string>
-    <string name="upd_ready">Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay (or enter 4975548 in Downloader).</string>
+    <string name="upd_ready">Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay.</string>
     <string name="about_text">Ad-free home for %s. Open source (GPL-3.0). Press OK to check for updates. Film and series data and images come from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="upd_already">Update is already downloading…</string>
     <string name="upd_install_q">Download and install v%s on this TV? Android will ask you to confirm the install. Your settings stay intact.</string>
@@ -695,7 +695,7 @@
     <string name="upd_perm_title">Allow installing updates</string>
     <string name="upd_perm_text">Android needs permission for SuppA to install updates. Allow \"Install unknown apps\" for SuppA, then press Back to install.</string>
     <string name="upd_perm_open">Open permission</string>
-    <string name="upd_setting_failed">Couldn\'t open that setting — use Downloader code 4975548</string>
+    <string name="upd_setting_failed">Couldn\'t open that setting. Get SuppA.apk from SuppA\'s GitHub page</string>
     <string name="upd_check_failed">Couldn\'t check GitHub right now</string>
     <string name="upd_available">Update v%s available</string>
     <string name="upd_install_here">Download and install SuppA v%s right here? Android will ask you to confirm the install. Your settings stay intact.</string>
@@ -1683,18 +1683,18 @@
     <string name="sm_no_tls">couldn\'t open a secure connection to the add-on</string>
     <string name="sm_unreachable">couldn\'t reach the add-on</string>
     <!-- Updates: why one can't be installed now (Updater), 1.7.0 -->
-    <!-- Settings → About & updates. 4975548 is the code for the Downloader app, which installs SuppA from the web -->
+    <!-- Settings → About & updates. -->
     <string name="upd_none_on_github">GitHub has no version to install right now. Try again later</string>
     <string name="upd_own_version_unread">Couldn\'t read this SuppA\'s version. Try again in a moment</string>
     <!-- %s: the version number, like 1.7.0 -->
     <string name="upd_latest">You\'re on the latest version (v%s)</string>
     <string name="upd_not_apk">Download wasn\'t a valid APK</string>
     <string name="upd_not_suppa">That download isn\'t SuppA, so it wasn\'t installed</string>
-    <string name="upd_signer_unread">Couldn\'t check who signed the update. Use Downloader code 4975548</string>
+    <string name="upd_signer_unread">Couldn\'t check who signed the update. Get SuppA.apk from SuppA\'s GitHub page</string>
     <string name="upd_other_signer">The update isn\'t signed like your SuppA, so it wasn\'t installed</string>
     <string name="upd_not_newer">This TV already has this version or newer</string>
-    <string name="upd_check_apk_failed">Couldn\'t check the update. Use Downloader code 4975548</string>
-    <string name="upd_odd_link">Unexpected download link — use Downloader code 4975548</string>
+    <string name="upd_check_apk_failed">Couldn\'t check the update. Get SuppA.apk from SuppA\'s GitHub page</string>
+    <string name="upd_odd_link">Unexpected download link. Get SuppA.apk from SuppA\'s GitHub page</string>
     <string name="upd_too_large">APK too large</string>
     <string name="upd_integrity">Download failed integrity check</string>
     <string name="upd_save_failed">Couldn\'t save update on TV</string>

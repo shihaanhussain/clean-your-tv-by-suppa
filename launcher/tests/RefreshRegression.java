@@ -3159,6 +3159,13 @@ public final class RefreshRegression {
         truth(ordered(look, "if (!manual && !p.getBoolean(U.P_AUTO_UPD_CHECK, true)) return false;", "Http.get(RELEASE_API)"), "off in Settings: it only looks when asked");
         equal("2.0.0", Updater.Meta.parseVersion("{\"tag_name\":\"latest\",\"name\":\"SuppA 2.0.0\"}"), "the release's own title is read");
         truth(readSource("../../../../../.github/workflows/build-apk.yml").contains("-t \"SuppA $VN\""), "and the one GitHub's build would make is, too");
+        // 24 Dec: the update messages gave a Downloader code that installs Vesper Home, not SuppA
+        for (String dir : new String[] {"res/values", "translations/values-de", "translations/values-es", "translations/values-fr",
+                "translations/values-it", "translations/values-nl", "translations/values-pl", "translations/values-pt"}) {
+            String texts = readSource("../../../../" + dir + "/strings.xml");
+            truth(!texts.contains("4975548") && !texts.contains("Downloader"), "no code that leads to another app: " + dir);
+            truth(cut(texts, "name=\"upd_check_apk_failed\"", "</string>").contains("GitHub"), "but where SuppA itself is: " + dir);
+        }
         String viaSession = cut(upd, "private static void installSession(", "private static BroadcastReceiver sessionReceiver(");
         truth(viaSession.contains("U.MAIN.post(() -> { if (!openApk(act)) sayFailed(app); });"), "no session: the old way, or a message");
         truth(ordered(viaSession, "app.registerReceiver(rx,", "s.commit("), "listening before Android can answer");

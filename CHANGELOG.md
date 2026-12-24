@@ -4,6 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.0.2](#v202) | 24 Dec 2026 | The update messages lead to SuppA |
 | [v2.0.1](#v201) | 24 Dec 2026 | Updates from inside SuppA work |
 | [v2.0.0](#v200) | 23 Dec 2026 | A page of its own: your apps as one quiet row, just names or wide panels, the time and the weather in the picture, your unfinished shows, Pick for me, new lettering |
 | [v1.9.1](#v191) | 23 Dec 2026 | The first SuppA: the time inside your own pictures, one row of apps, a Pictures screen, 12-hour clock |
@@ -32,6 +33,12 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+## v2.0.2
+
+*24 December 2026.*
+
+- **The update messages lead to SuppA.** A few of them still gave a Downloader code from Vesper Home, which installs Vesper Home and not SuppA. They now point to SuppA's GitHub page, in every language.
 
 ## v2.0.1
 

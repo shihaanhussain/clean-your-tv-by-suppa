@@ -1623,8 +1623,8 @@
     <!-- en: Up to %d lists: untick one first -->
     <string name="shelf_full">Hasta %d listas: desmarca una primero</string>
 
-    <!-- en: Couldn\'t open Android\'s installer — use Downloader code 4975548 -->
-    <string name="upd_installer_failed">No se ha podido abrir el instalador de Android: usa el código de Downloader 4975548</string>
+    <!-- en: Couldn\'t open Android\'s installer. Get SuppA.apk from SuppA\'s GitHub page -->
+    <string name="upd_installer_failed">No se ha podido abrir el instalador de Android. Descarga SuppA.apk de la página de SuppA en GitHub</string>
 
     <!-- en: On -->
     <string name="on">Activado</string>
@@ -1863,8 +1863,8 @@
     <!-- en: %s (your settings stay intact) -->
     <string name="upd_status_intact">%s (tus ajustes se conservan)</string>
 
-    <!-- en: Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay (or enter 4975548 in Downloader). -->
-    <string name="upd_ready">La actualización v%s está lista. Pulsa OK para descargarla e instalarla aquí. Android te pedirá que confirmes la instalación; tus ajustes se conservan (o introduce 4975548 en Downloader).</string>
+    <!-- en: Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay. -->
+    <string name="upd_ready">La actualización v%s está lista. Pulsa OK para descargarla e instalarla aquí. Android te pedirá que confirmes la instalación; tus ajustes se conservan.</string>
 
     <!-- en: Ad-free home for %s. Open source (GPL-3.0). Press OK to check for updates. Film and series data and images come from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB. -->
     <string name="about_text">Pantalla de inicio sin anuncios para %s. Código abierto (GPL-3.0). Pulsa OK para buscar actualizaciones. Los datos e imágenes de películas y series vienen de TMDB: este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</string>
@@ -1896,8 +1896,8 @@
     <!-- en: Open permission -->
     <string name="upd_perm_open">Abrir el permiso</string>
 
-    <!-- en: Couldn\'t open that setting — use Downloader code 4975548 -->
-    <string name="upd_setting_failed">No se ha podido abrir ese ajuste: usa el código de Downloader 4975548</string>
+    <!-- en: Couldn\'t open that setting. Get SuppA.apk from SuppA\'s GitHub page -->
+    <string name="upd_setting_failed">No se ha podido abrir ese ajuste. Descarga SuppA.apk de la página de SuppA en GitHub</string>
 
     <!-- en: Couldn\'t check GitHub right now -->
     <string name="upd_check_failed">Ahora mismo no se puede consultar GitHub</string>
@@ -4266,8 +4266,8 @@
     <!-- en: That download isn\'t SuppA, so it wasn\'t installed -->
     <string name="upd_not_suppa">Esa descarga no es SuppA, así que no se ha instalado</string>
 
-    <!-- en: Couldn\'t check who signed the update. Use Downloader code 4975548 -->
-    <string name="upd_signer_unread">No se ha podido comprobar quién firmó la actualización. Usa el código de Downloader 4975548</string>
+    <!-- en: Couldn\'t check who signed the update. Get SuppA.apk from SuppA\'s GitHub page -->
+    <string name="upd_signer_unread">No se ha podido comprobar quién firmó la actualización. Descarga SuppA.apk de la página de SuppA en GitHub</string>
 
     <!-- en: The update isn\'t signed like your SuppA, so it wasn\'t installed -->
     <string name="upd_other_signer">La actualización no tiene la misma firma que tu SuppA, así que no se ha instalado</string>
@@ -4275,11 +4275,11 @@
     <!-- en: This TV already has this version or newer -->
     <string name="upd_not_newer">Esta TV ya tiene esta versión o una más reciente</string>
 
-    <!-- en: Couldn\'t check the update. Use Downloader code 4975548 -->
-    <string name="upd_check_apk_failed">No se ha podido comprobar la actualización. Usa el código de Downloader 4975548</string>
+    <!-- en: Couldn\'t check the update. Get SuppA.apk from SuppA\'s GitHub page -->
+    <string name="upd_check_apk_failed">No se ha podido comprobar la actualización. Descarga SuppA.apk de la página de SuppA en GitHub</string>
 
-    <!-- en: Unexpected download link — use Downloader code 4975548 -->
-    <string name="upd_odd_link">Enlace de descarga inesperado: usa el código de Downloader 4975548</string>
+    <!-- en: Unexpected download link. Get SuppA.apk from SuppA\'s GitHub page -->
+    <string name="upd_odd_link">Enlace de descarga inesperado. Descarga SuppA.apk de la página de SuppA en GitHub</string>
 
     <!-- en: APK too large -->
     <string name="upd_too_large">APK demasiado grande</string>
