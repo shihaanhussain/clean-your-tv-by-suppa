@@ -181,7 +181,16 @@ final class ShowStrip extends FrameLayout {
         return new ColorMatrixColorFilter(m);
     }
 
+    private boolean held;
+
+    /** On: the cards stay as they are, wherever focus goes. Off: they're where they belong, at once. */
+    void hold(boolean on) {
+        held = on;
+        if (!on) place(false);
+    }
+
     private void place(boolean animate) {
+        if (held) return;
         int n = cards.size(), first = first(n, at);
         float x = this.left;
         for (int i = 0; i < n; i++) {

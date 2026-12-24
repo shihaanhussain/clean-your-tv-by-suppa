@@ -8636,6 +8636,24 @@ public final class RefreshRegression {
         truth(page.contains("stayAt(playBtn, true);") && page.contains("stayAt(closeBtn, false);")
                 && page.contains("v.setNextFocusLeftId(v.getId());") && page.contains("v.setNextFocusRightId(v.getId());"), "the ends of the button row are ends");
         equal(2, cut(page, "private LinearLayout pill(", "\n    }\n").split("V.tint\\(p, idleText\\)", -1).length - 1, "a button at rest looks the same before and after");
+        // traced on the projector: opening and closing the shelves painted three whole screens again for every frame,
+        // because the shows, the apps and the card still moved inside what was fading
+        String hm = code(readSource("HomeActivity.java")), swp = cut(hm, "private void setShelvesOpen(boolean open, boolean animate) {", "\n    }\n");
+        truth(ordered(swp, "if (open) {", "dockStill(true);", "if (shelvesOpen) {", "dockArea.setVisibility(View.GONE);", "dockStill(false);", "arriving = animate;", "focusNow(target);", "arriving = false;"),
+                "opening: the dock fades as it is and settles out of sight, and the new card is there in full");
+        truth(ordered(swp.substring(swp.indexOf("focusRing.hide(0);")), "dockStill(true);", "focusNow(target);", "dockStill(false);"), "closing: the dock comes back already in place");
+        equal(2, count(swp, ".withLayer()"), "the shelves are painted once, both ways");
+        truth(!java.util.regex.Pattern.compile("dockArea\\.animate\\(\\)[^;]*withLayer").matcher(swp).find() && hm.contains("dockArea.forceHasOverlappingRendering(false);") && hm.contains("wideRow.forceHasOverlappingRendering(false);"),
+                "the dock is a few tiles at the bottom: they fade themselves, not a whole extra screen");
+        truth(cut(hm, "private int focusMs() {", "}").contains("reducedMotion || arriving ? 0 :"), "a card that arrives with its shelf doesn't zoom as well");
+        truth(cut(hm, "private void syncShows(boolean animate) {", "\n    }\n").contains("if (strip == null || wideRow == null || dockStill) return;"), "nothing in the dock moves while it goes");
+        String st = code(readSource("ShowStrip.java"));
+        truth(cut(st, "private void place(boolean animate) {", "int n = ").contains("if (held) return;") && cut(st, "void hold(boolean on) {", "\n    }").contains("if (!on) place(false);"), "nor the shows in it; they settle after");
+        for (String v : new String[] {"focusRing", "topRight", "shelvesScrim", "strip"})
+            truth(hm.contains(v + ".forceHasOverlappingRendering(false);"), v + ": nothing in it overlaps, so a fade needs no second screen");
+        // measured on the projector: 39 frames a second between two shelves, where moves painted once run at 60
+        truth(cut(code(readSource("HomeActivity.java")), "private void showShelf(boolean down, boolean focus) {", "\n    }").contains(".withLayer().start();"),
+                "the next shelf is painted once and glides in, not painted again for every frame");
         // seen on the projector: "Uninstall SuppA safely?" had the highlight on "Restore & uninstall", so a second OK by mistake went ahead
         String ask = code(readSource("SettingsActivity.java"));
         truth(ask.contains("glassMenu.confirmDanger(Tr.s(R.string.uninst_title),") && ask.contains("glassMenu.confirmDanger(getString(R.string.uninstall_firetv_title),"),

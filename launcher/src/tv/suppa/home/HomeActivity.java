@@ -1420,6 +1420,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         shelvesScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {0x0006080C, 0x0006080C, 0x0006080C, 0x6E06080C, 0x8006080C, 0x9406080C}));
         shelvesScrim.setAlpha(0f);
+        shelvesScrim.forceHasOverlappingRendering(false); // faded as it's drawn, not on a second screen first
         ui.addView(shelvesScrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         Finish.under(shade, heroScrim, topScrim, shelvesScrim);
         Glass.clearHosts(this); // Home's old views only: Settings over Home keeps its own
@@ -1447,6 +1448,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui.addView(col, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 0, 0, 0, 0));
         // over the shelves: one ring that follows focus from card to card (1.6.0)
         focusRing = new FocusRing(this);
+        focusRing.forceHasOverlappingRendering(false);
         ui.addView(focusRing, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         // 1 x 1 and empty: Android 9+ won't focus a view with no size, and nothing about it is ever drawn
         focusPark = new View(this);
@@ -1836,6 +1838,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         bar.addView(right, U.flp(U.WRAP, V.dp(btnH), Gravity.END | Gravity.CENTER_VERTICAL));
         topRight = right;
+        topRight.forceHasOverlappingRendering(false);
 
         // the song in the clock's capsule: fitted again whenever either side or the bar gets a new width
         songRoom = -1;
@@ -3270,14 +3273,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void buildWidePage(View col) {
         dockArea = U.col(this);
         dockArea.setClipChildren(false);
+        dockArea.forceHasOverlappingRendering(false);
         FrameLayout all = new FrameLayout(this);
         all.setClipChildren(false);
         wideRow = new WideRowView(this, page);
+        wideRow.forceHasOverlappingRendering(false);
         dockRow = wideRow;
         all.addView(wideRow, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         strip = new ShowStrip(this, it -> Nuvio.open(this, it), this::showContinueMenu, this::stripLine,
                 () -> wideHome().requestFocus(), () -> reducedMotion);
         strip.onMove(() -> syncShows(true));
+        strip.forceHasOverlappingRendering(false);
         if (page == AppPage.NAMES) strip.setLeft1920(AppPage.SHOWS_LEFT);
         all.addView(strip, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         syncShows(false);
@@ -3413,7 +3419,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         block.animate().cancel();
         block.setAlpha(0f);
         block.setTranslationY(V.dpf(down ? 12 : -12) * shelfRise());
-        block.animate().alpha(1f).translationY(0f).setDuration(200).setInterpolator(new DecelerateInterpolator(1.5f)).start();
+        block.animate().alpha(1f).translationY(0f).setDuration(200).setInterpolator(new DecelerateInterpolator(1.5f)).withLayer().start();
     }
 
     /**
@@ -3661,8 +3667,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockArea.animate().cancel();
             shelvesBox.animate().cancel();
             if (animate) {
-                dockArea.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withLayer().withEndAction(() -> {
-                    if (shelvesOpen) dockArea.setVisibility(View.GONE);
+                dockStill(true);
+                dockArea.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withEndAction(() -> {
+                    if (shelvesOpen) {
+                        dockArea.setVisibility(View.GONE);
+                        dockStill(false);
+                    }
                 }).start();
                 shelvesBox.setVisibility(View.VISIBLE);
                 shelvesBox.setAlpha(0f);
@@ -3677,7 +3687,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 shelvesBox.setTranslationY(0f);
             }
             final View target = firstShelfItem();
+            arriving = animate;
             if (target != null) focusNow(target);
+            arriving = false;
         } else {
             // The shared ring goes with them at once (1.6.0-beta.10): waiting for another card and then fading, it
             // stayed behind as an empty frame over the spotlight for a moment after the shelves had gone.
@@ -3685,7 +3697,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockArea.animate().cancel();
             shelvesBox.animate().cancel();
             if (animate) {
-                shelvesBox.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withEndAction(() -> {
+                shelvesBox.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withLayer().withEndAction(() -> {
                     if (!shelvesOpen) shelvesBox.setVisibility(View.GONE);
                 }).start();
                 dockArea.setVisibility(View.VISIBLE);
@@ -3706,7 +3718,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 syncHeroEyebrow(displayedHeroKey);
             }
             final View target = dockStart();
+            dockStill(true);
             if (target != null) focusNow(target);
+            dockStill(false);
         }
     }
 
@@ -3934,9 +3948,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return reducedMotion ? 1f : Glide.ZOOM;
     }
 
+    /** The shelves are opening: the card that gets focus comes up with them, zoomed already. */
+    private boolean arriving;
+
     /** Focus fades and zooms: at once with Reduced motion. */
     private int focusMs() {
-        return reducedMotion ? 0 : V.FOCUS_MS;
+        return reducedMotion || arriving ? 0 : V.FOCUS_MS;
     }
 
     /**
@@ -6949,8 +6966,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** The shows: always under the panels; in the quiet layouts only while you're on them, and the quiet row makes room. */
+    /** While the dock fades away or back nothing in it moves, so it's painted once for the whole fade. */
+    private boolean dockStill;
+
+    private void dockStill(boolean on) {
+        dockStill = on;
+        if (strip != null) strip.hold(on);
+        if (!on) syncShows(false);
+    }
+
     private void syncShows(boolean animate) {
-        if (strip == null || wideRow == null) return;
+        if (strip == null || wideRow == null || dockStill) return;
         final boolean on = strip.holds(getCurrentFocus()) || menuOnStrip, up = page == AppPage.WIDE || on;
         final int ms = animate && !reducedMotion ? 280 : 0;
         final float z = WideRowView.z();
