@@ -1236,7 +1236,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (wlRow != null) V.unclip(wlRow);
             loadForYou();
             ownListChanged();
-        } else if (U.P_DOCK_ORDER.equals(key)) {
+        } else if (U.P_DOCK_ORDER.equals(key) || Folders.P_LIST.equals(key)) {
             if (cinemaDock) fillApps(); // the dock keeps its own focus
             else refillKeepingFocus(appsRow, this::fillApps);
             // Pinned from an app Home hasn't read yet (All apps knew it): read the apps again, on boxes whose change
@@ -5512,7 +5512,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             p.addView(V.text(this, a.label, 11.5f, 600, V.TEXT), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
             p.setContentDescription(a.label);
             p.setTag("app:" + a.pkg);
-            p.setOnClickListener(v -> Apps.launch(this, a));
+            p.setOnClickListener(v -> openApp(a));
             p.setOnLongClickListener(v -> { appMenu(a); return true; });
             addToRow(appsRow, p);
         }
@@ -5570,7 +5570,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (a.art == null) a.art = AppArt.of(this, a, Apps.hasCustomIcon(this, a.pkg)); // just added to the row
             WidePanel p = wideTile(a.art, a.label, !named, DOCK_TAG + a.pkg, this::restoreSpotlightIfNeeded, null);
             if (a.pkg.equals(movingPkg)) movingFound = true;
-            p.setOnClickListener(v -> Apps.launch(this, a));
+            p.setOnClickListener(v -> openApp(a));
             p.setOnLongClickListener(v -> { appMenu(a); return true; });
         }
         if (!movingFound) movingPkg = null;
@@ -5633,7 +5633,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             FrameLayout item = dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);
             item.setTag(DOCK_TAG + a.pkg);
             if (a.pkg.equals(movingPkg)) { markMoving(item); movingFound = true; }
-            item.setOnClickListener(v -> Apps.launch(this, a));
+            item.setOnClickListener(v -> openApp(a));
             item.setOnLongClickListener(v -> { appMenu(a); return true; });
             dockRow.addView(item, lp(item.getLayoutParams().width, item.getLayoutParams().height, count == 1 ? 0 : 4, 0, 0, 0));
         }
@@ -6053,6 +6053,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Long-press menu of an app on Home. In the Cinema Dock it also offers to move the app left or right. */
     private void appMenu(final Apps.App a) {
+        if (Folders.is(a.pkg)) { folderMenu(a); return; }
         final List<String> dock = Apps.dockPkgs(this, apps);
         final boolean inDock = dock.contains(a.pkg);
         final boolean canMove = cinemaDock && inDock && dock.size() > 1;
@@ -6061,6 +6062,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (canMove) ids.add(page == AppPage.NAMES && suppa() ? R.string.hm_app_move_list : R.string.hm_app_move); // the keys that do it
         ids.add(inDock ? (cinemaDock ? R.string.hm_app_dock_remove : R.string.hm_app_unpin)
                 : (cinemaDock ? R.string.hm_app_dock_add : R.string.hm_app_pin));
+        if (cinemaDock && inDock) ids.add(R.string.fo_put);
         if (Apps.hasCustomIcon(this, a.pkg)) ids.add(R.string.reset_icon);
         ids.add(R.string.hm_app_hide);
         ids.add(R.string.hm_app_info);
@@ -6069,6 +6071,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final int pick = ids.get(which);
             if (pick == R.string.hm_app_move || pick == R.string.hm_app_move_list) {
                 startDockMove(a.pkg);
+            } else if (pick == R.string.fo_put) {
+                chooseFolder(a);
             } else if (pick == R.string.hm_app_dock_remove || pick == R.string.hm_app_unpin) {
                 int at = dock.indexOf(a.pkg);
                 dock.remove(a.pkg);
@@ -6092,6 +6096,156 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else {
                 Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg)));
             }
+        });
+    }
+
+    // --- folders (2.0.0): one stands in the row like an app, OK opens it
+
+    private void openApp(Apps.App a) {
+        if (Folders.is(a.pkg)) {
+            Apps.noteLaunch(this, a.pkg); // counts for "Most used apps first", like an app
+            openFolder(a.pkg, null);
+        } else Apps.launch(this, a);
+    }
+
+    /** {@code on}: the app to start on, null for the first. */
+    private void openFolder(final String id, String on) {
+        final Folders.Folder f = Folders.find(Folders.load(this), id);
+        final List<Apps.App> in = Folders.in(f, apps);
+        if (in.isEmpty()) return;
+        final float z = WideRowView.z();
+        List<View> tiles = new ArrayList<>();
+        View first = null;
+        for (final Apps.App a : in) {
+            if (a.art == null) a.art = AppArt.of(this, a, Apps.hasCustomIcon(this, a.pkg));
+            WidePanel p = new WidePanel(this, AppPage.QUIET, a.art, a.label, true);
+            android.graphics.drawable.StateListDrawable ring = new android.graphics.drawable.StateListDrawable();
+            android.graphics.drawable.GradientDrawable on1 = V.shape(0, 1, 0);
+            on1.setCornerRadius(AppPage.TILE_R * z);
+            on1.setStroke(Math.max(2, Math.round(5 * z)), V.FOCUS);
+            ring.addState(new int[] {android.R.attr.state_focused}, on1);
+            p.setForeground(ring);
+            p.setOnClickListener(v -> { glassMenu.dismissImmediate(true); Apps.launch(this, a); });
+            p.setOnLongClickListener(v -> { folderAppMenu(id, a); return true; });
+            tiles.add(p);
+            if (a.pkg.equals(on)) first = p;
+        }
+        glassMenu.grid(f.name, tiles, 4, Math.round(AppPage.TILE_W * z), Math.round(AppPage.TILE * z), Math.round(AppPage.GAP * z), first);
+    }
+
+    /** Hold OK on an app inside a folder. */
+    private void folderAppMenu(final String id, final Apps.App a) {
+        glassMenu.dismissImmediate(true); // the menu gives focus back to the folder's tile on the row
+        glassMenu.show(a.label, new String[] {Tr.s(R.string.fo_out), Tr.s(R.string.hm_app_info)}, which -> {
+            if (which == 1) {
+                Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg)));
+                return;
+            }
+            List<Folders.Folder> all = Folders.load(this);
+            Folders.Folder f = Folders.find(all, id);
+            if (f == null) return;
+            List<String> row = Apps.dockPkgs(this, apps);
+            int at = row.indexOf(id);
+            f.apps.remove(a.pkg);
+            if (!row.contains(a.pkg) && (row.size() < Apps.DOCK_MAX || f.apps.isEmpty())) row.add(at + 1, a.pkg);
+            if (f.apps.isEmpty()) row.remove(id);
+            Folders.save(this, all);
+            Apps.saveDock(this, row);
+            focusDockSlot(f.apps.isEmpty() ? at : at + 1);
+        });
+    }
+
+    private void folderMenu(final Apps.App a) {
+        final List<Integer> ids = new ArrayList<>();
+        if (cinemaDock && Apps.dockPkgs(this, apps).size() > 1) ids.add(page == AppPage.NAMES && suppa() ? R.string.hm_app_move_list : R.string.hm_app_move);
+        ids.add(R.string.fo_add);
+        ids.add(R.string.fo_rename);
+        ids.add(R.string.fo_apart);
+        List<String> items = new ArrayList<>();
+        for (int id : ids) items.add(Tr.t(id));
+        glassMenu.show(a.label, items.toArray(new String[0]), which -> {
+            final int pick = ids.get(which);
+            if (pick == R.string.fo_add) {
+                addToFolder(a.pkg);
+            } else if (pick == R.string.fo_rename) {
+                nameFolder(name -> {
+                    List<Folders.Folder> all = Folders.load(this);
+                    Folders.Folder f = Folders.find(all, a.pkg);
+                    if (f == null) return;
+                    f.name = name;
+                    Folders.save(this, all);
+                });
+            } else if (pick == R.string.fo_apart) {
+                List<Folders.Folder> all = Folders.load(this);
+                Folders.Folder f = Folders.find(all, a.pkg);
+                if (f == null) return;
+                List<String> row = Apps.dockPkgs(this, apps);
+                int at = row.indexOf(a.pkg);
+                all.remove(f);
+                Apps.saveDock(this, Folders.rowWithout(row, f, Apps.DOCK_MAX));
+                Folders.save(this, all);
+                focusDockSlot(at);
+            } else startDockMove(a.pkg);
+        });
+    }
+
+    /** Which folder an app goes into, or a new one. */
+    private void chooseFolder(final Apps.App a) {
+        final List<Folders.Folder> all = Folders.load(this);
+        if (all.isEmpty()) { newFolder(a); return; }
+        String[] names = new String[all.size() + 1];
+        for (int i = 0; i < all.size(); i++) names[i] = all.get(i).name;
+        names[all.size()] = Tr.s(R.string.fo_new);
+        glassMenu.show(Tr.s(R.string.fo_put), names, which -> {
+            if (which == all.size()) newFolder(a);
+            else putInFolder(a.pkg, all.get(which).id);
+        });
+    }
+
+    private void newFolder(final Apps.App a) {
+        nameFolder(name -> {
+            List<Folders.Folder> all = Folders.load(this);
+            Folders.Folder f = Folders.add(all, name);
+            Folders.put(all, f, a.pkg);
+            List<String> row = Folders.rowWith(Apps.dockPkgs(this, apps), a.pkg, f.id);
+            Folders.save(this, all); // first: the row only shows folders it knows
+            Apps.saveDock(this, row);
+            focusDockSlot(row.indexOf(f.id));
+        });
+    }
+
+    private void putInFolder(String pkg, String id) {
+        List<Folders.Folder> all = Folders.load(this);
+        Folders.Folder f = Folders.find(all, id);
+        if (f == null) return;
+        if (!Folders.put(all, f, pkg)) {
+            android.widget.Toast.makeText(this, Tr.s(R.string.fo_full, Folders.MAX), android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        List<String> row = Folders.rowWith(Apps.dockPkgs(this, apps), pkg, id);
+        Folders.save(this, all);
+        Apps.saveDock(this, row);
+        focusDockSlot(row.indexOf(id));
+    }
+
+    /** Any app on the TV that isn't in it yet. */
+    private void addToFolder(final String id) {
+        Folders.Folder f = Folders.find(Folders.load(this), id);
+        if (f == null) return;
+        final List<Apps.App> can = new ArrayList<>();
+        for (Apps.App a : apps) if (!f.apps.contains(a.pkg)) can.add(a);
+        String[] names = new String[can.size()];
+        for (int i = 0; i < names.length; i++) names[i] = can.get(i).label;
+        if (names.length > 0) glassMenu.show(Tr.s(R.string.fo_add), names, which -> putInFolder(can.get(which).pkg, id));
+    }
+
+    /** The usual names to pick from, or one you type. */
+    private void nameFolder(final java.util.function.Consumer<String> then) {
+        final String[] names = {Tr.s(R.string.fo_movies), Tr.s(R.string.st_genre_kids), Tr.s(R.string.st_genre_music), Tr.s(R.string.fo_games),
+                Tr.s(R.string.fo_sports), Tr.s(R.string.st_genre_news), Tr.s(R.string.fo_other)};
+        glassMenu.show(Tr.s(R.string.fo_name), names, which -> {
+            if (which < names.length - 1) then.accept(names[which]);
+            else glassMenu.prompt(Tr.s(R.string.fo_name), "", "", Tr.s(R.string.save), typed -> { if (!Folders.clean(typed).isEmpty()) then.accept(Folders.clean(typed)); });
         });
     }
 
@@ -6169,7 +6323,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         appsSeen = Apps.changeCount(this); // before reading: a change while it reads is seen again
         U.IO.execute(() -> {
             final List<Apps.App> list = Apps.load(getApplicationContext());
-            for (Apps.App a : Apps.dock(getApplicationContext(), list)) a.art = AppArt.of(getApplicationContext(), a, Apps.hasCustomIcon(getApplicationContext(), a.pkg));
+            for (Apps.App a : Apps.dock(getApplicationContext(), list)) a.art = Folders.is(a.pkg) ? a.art : AppArt.of(getApplicationContext(), a, Apps.hasCustomIcon(getApplicationContext(), a.pkg));
+            for (Apps.App a : Folders.members(getApplicationContext(), list)) if (a.art == null) a.art = AppArt.of(getApplicationContext(), a, Apps.hasCustomIcon(getApplicationContext(), a.pkg));
             if (page == AppPage.QUIET) for (Apps.App a : list) if (a.art != null) AppLogo.prepare(getApplicationContext(), a.art);
             final String sig = Apps.signature(list);
             U.MAIN.post(() -> {

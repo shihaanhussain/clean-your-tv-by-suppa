@@ -2512,6 +2512,42 @@
     <!-- en: App info -->
     <string name="hm_app_info">Informações do app</string>
 
+    <!-- en: Put in a folder -->
+    <string name="fo_put">Pôr numa pasta</string>
+
+    <!-- en: New folder -->
+    <string name="fo_new">Nova pasta</string>
+
+    <!-- en: Name the folder -->
+    <string name="fo_name">Nome da pasta</string>
+
+    <!-- en: Another name -->
+    <string name="fo_other">Outro nome</string>
+
+    <!-- en: Movies & TV -->
+    <string name="fo_movies">Filmes e TV</string>
+
+    <!-- en: Games -->
+    <string name="fo_games">Jogos</string>
+
+    <!-- en: Sports -->
+    <string name="fo_sports">Desporto</string>
+
+    <!-- en: Rename -->
+    <string name="fo_rename">Mudar o nome</string>
+
+    <!-- en: Add an app -->
+    <string name="fo_add">Adicionar uma app</string>
+
+    <!-- en: Take the folder apart -->
+    <string name="fo_apart">Desfazer a pasta</string>
+
+    <!-- en: Take out of the folder -->
+    <string name="fo_out">Tirar da pasta</string>
+
+    <!-- en: A folder holds up to %1$d apps -->
+    <string name="fo_full">Uma pasta leva até %1$d apps</string>
+
     <!-- en: The dock is full: remove an app first -->
     <string name="hm_dock_full">O dock está cheio: remova um app antes</string>
 

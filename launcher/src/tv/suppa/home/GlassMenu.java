@@ -512,6 +512,44 @@ final class GlassMenu {
         }
     }
 
+    /** A folder's apps (2.0.0): tiles in rows of {@code across}, and under them the name of the one you're on. */
+    void grid(String title, final List<? extends View> tiles, int across, int w, int h, int gap, View first) {
+        dismissImmediate(false);
+        armedAt = 0;
+        returnFocus = act.getCurrentFocus();
+        blockSiblings();
+        LinearLayout card = newCard();
+        TextView tt = V.text(act, title, 17f, 700, V.TEXT);
+        tt.setSingleLine(true);
+        tt.setEllipsize(TextUtils.TruncateAt.END);
+        card.addView(tt, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        final TextView name = V.text(act, "", 13.5f, 600, V.TEXT);
+        LinearLayout row = null;
+        for (int i = 0; i < tiles.size(); i++) {
+            if (i % across == 0) {
+                row = U.row(act);
+                row.setClipChildren(false);
+                LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+                rp.topMargin = i == 0 ? V.dp(14) : gap;
+                card.addView(row, rp);
+            }
+            final View t = tiles.get(i);
+            final View.OnFocusChangeListener own = t.getOnFocusChangeListener();
+            t.setOnFocusChangeListener((v, has) -> {
+                if (own != null) own.onFocusChange(v, has);
+                if (has) name.setText(v.getContentDescription());
+            });
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(w, h);
+            tp.leftMargin = i % across == 0 ? 0 : gap;
+            row.addView(t, tp);
+        }
+        name.setSingleLine(true);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        np.topMargin = V.dp(12);
+        card.addView(name, np);
+        present(newOverlay(), card, new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER), first == null ? tiles.get(0) : first);
+    }
+
     /** The dark layer behind a menu. An offered menu's seen-check waits here while Home is off the screen. */
     static final class Overlay extends FrameLayout {
         /** The seen-check, parked while the menu isn't on the screen: it goes on at the next frame once it is again. */

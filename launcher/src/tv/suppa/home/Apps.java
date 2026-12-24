@@ -286,6 +286,7 @@ final class Apps {
         SharedPreferences p = U.prefs(c);
         Map<String, App> byPkg = new LinkedHashMap<>();
         for (App a : all) byPkg.put(a.pkg, a);
+        for (App f : Folders.asApps(c, all)) byPkg.put(f.pkg, f);
         List<String> pins = new ArrayList<>();
         for (App a : all) if (p.getBoolean("pin_" + a.pkg, false)) pins.add(a.pkg);
         String order = p.getString(U.P_DOCK_ORDER, null);

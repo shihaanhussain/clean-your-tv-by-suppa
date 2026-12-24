@@ -29,6 +29,7 @@ public final class RefreshRegression {
         wideRow();
         appArt();
         widePage();
+        folders();
         appPage();
         wideTime();
         showStrip();
@@ -1426,7 +1427,7 @@ public final class RefreshRegression {
         }
 
         // Pictures a Watchlist save keeps: an '@' in the path is part of the name (all of IMDb's posters have one)
-        truth(Addons.publicArt("https://m.media-amazon.com/images/M/MV5BMTk2NjQ1NDk2N15BMl5BanBnXkFtZTcwMzY5NDE5Mw@@._V1_SX300.jpg"),
+        truth(Addons.publicArt("https://m.media-amazon.com/images/M/MV5BMTk2NjQ1NDk2N15BMl5BanBnXkFtZTcwMzY5NDE5MwsetOnClickListener(v -> openApp(a))._V1_SX300.jpg"),
                 "an IMDb poster is kept");
         truth(!Addons.publicArt("https://user@m.media-amazon.com/images/x.jpg"), "a login before the host: not kept");
         truth(!Addons.publicArt("https://m.media-amazon.com@other.example/x.jpg"), "a public name as the login of another host: not kept");
@@ -4679,7 +4680,7 @@ public final class RefreshRegression {
                 "return Tr.s(R.string.hm_good_late_evening);") && !greeting.contains("\"Good"),
                 "the greeting follows the TV's language (it lives on Home now, where the host checks can run it)");
         truth(home.contains("hi = TextUtils.isEmpty(name) ? greet : Tr.s(R.string.hm_greeting_name, greet, name);"), "a name goes where the language puts it");
-        String apps = cut(home, "private void appMenu(final Apps.App a) {", "// --- moving a dock app");
+        String apps = cut(home, "private void appMenu(final Apps.App a) {", "// --- folders (2.0.0)");
         truth(!apps.contains("startsWith(") && apps.contains("final int pick = ids.get(which);"),
                 "an app's menu acts on what was picked by its text's id, not its English");
         java.util.Set<String> offered = new java.util.TreeSet<>(), handled = new java.util.TreeSet<>();
@@ -4690,7 +4691,7 @@ public final class RefreshRegression {
         while (id.find()) handled.add(id.group(1));
         handled.add("hm_app_info"); // the last else: App info
         equal(offered.toString(), handled.toString(), "every item of an app's menu does what it says, and nothing else is handled");
-        equal(9, offered.size(), "the nine items");
+        equal(10, offered.size(), "the ten items");
         equal(2, count(home, "Tr.s(R.string.hm_live_guide)"), "Live TV's dock name and the check that it's focused read the same text");
         String guide = readSource("GuideActivity.java");
         truth(settings.contains("Tr.datePattern(java.util.Locale.getDefault(), \"d MMM\", \"dMMM\")")
@@ -8202,7 +8203,7 @@ public final class RefreshRegression {
         Apps.ChangeLog mute = n -> null; // never says
         equal(0, Apps.changeCount(mute), "such a box looks like nothing ever changed");
         truth(!Apps.changedSince(0, mute), "so a return doesn't read again; only the pin above does");
-        String dock = cut(home, "} else if (U.P_DOCK_ORDER.equals(key)) {", "} else if (Wallpapers.P_MODE.equals(key)");
+        String dock = cut(home, "} else if (U.P_DOCK_ORDER.equals(key) || Folders.P_LIST.equals(key)) {", "} else if (Wallpapers.P_MODE.equals(key)");
         truth(ordered(dock, "fillApps", "if (Apps.namesUnknown(prefs.getString(U.P_DOCK_ORDER, null), appPkgs(), this::installed)) {",
                 "forgetPlayer();", "U.MAIN.removeCallbacks(quietAppsLoad);", "U.MAIN.postDelayed(quietAppsLoad, APPS_SETTLE_MS);"),
                 "one quiet read, which redraws only on a change");
@@ -13072,7 +13073,7 @@ public final class RefreshRegression {
         for (String maker : new String[] {"        sleepChip.setOnFocusChangeListener((v, has) -> {", "    private FrameLayout glassProfileButton(", "    private View glassIconButton(", "    private View wideButton("})
             truth(cut(home, maker, "\n        });").contains("topBarFocus(has);"), "its focus starts the countdown: " + maker.trim());
         String fill = cut(home, "private void fillDock() {", "/** Live TV dock icon");
-        truth(ordered(fill, "dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);", "item.setTag(DOCK_TAG + a.pkg);", "item.setOnClickListener(v -> Apps.launch(this, a));"),
+        truth(ordered(fill, "dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);", "item.setTag(DOCK_TAG + a.pkg);", "item.setOnClickListener(v -> openApp(a));"),
                 "an app's tile: tagged with its app, its focus asks the Spotlight, OK opens that app, whatever film is up");
         truth(fill.contains("allItem.setTag(DOCK_TAG + \"all\");") && home.contains("liveItem.setTag(DOCK_TAG + \"live\");"), "All apps and Live TV carry the tags the rule keeps still");
         String restore = cut(home, "private void restoreSpotlightIfNeeded() {", "/**\n     * The title is compact");
@@ -13877,6 +13878,36 @@ public final class RefreshRegression {
     }
 
     /** The page's layouts (the owner: "i like just names and quiet, build both so i can switch"). */
+    /** Folders on the row (2.0.0). */
+    private static void folders() throws Exception {
+        List<Folders.Folder> all = Folders.parse("folder.1|Movies|com.a,com.b;folder.2|Kids|com.c");
+        equal("folder.1|Movies|com.a,com.b;folder.2|Kids|com.c", Folders.text(all), "kept as it was");
+        equal("folder.1|Ok|com.a", Folders.text(Folders.parse("junk;folder.x|A|com.b;folder.1|Ok|com.a,bad,folder.2;folder.1|Twice|com.c;folder.3||com.d;folder.4|Same|com.a")), "a damaged list keeps what's whole, an app once");
+        equal(0, Folders.parse(null).size(), "none yet");
+        truth(Folders.is("folder.12") && !Folders.is("folder.app") && !Folders.is("com.folder.1") && !Folders.is(null), "no app can be called that");
+        truth(U_PACKAGE.matcher("folder.12").matches(), "the row's order takes its name");
+        Folders.Folder g = Folders.add(all, " Ga|m;es\n ");
+        equal("folder.3", g.id, "the first free number");
+        equal("Ga m es", g.name, "a name can't break the list");
+        truth(Folders.put(all, g, "com.a") && !Folders.find(all, "folder.1").apps.contains("com.a"), "out of the one, into the other");
+        for (int i = g.apps.size(); i < Folders.MAX; i++) truth(Folders.put(all, g, "com.x" + i), "room for " + Folders.MAX);
+        truth(!Folders.put(all, g, "com.more") && !g.apps.contains("com.more"), "full: it stays where it was");
+        equal(Arrays.asList("com.z", "folder.1", "com.b"), Folders.rowWith(Arrays.asList("com.z", "com.a", "com.b"), "com.a", "folder.1"), "a new folder takes the app's place");
+        equal(Arrays.asList("folder.1", "com.b"), Folders.rowWith(Arrays.asList("folder.1", "com.a", "com.b"), "com.a", "folder.1"), "one that's there stays put");
+        Folders.Folder m = Folders.parse("folder.1|M|com.a,com.b").get(0);
+        equal(Arrays.asList("com.z", "com.a", "com.b", "com.y"), Folders.rowWithout(Arrays.asList("com.z", "folder.1", "com.y"), m, 20), "taken apart: its apps stand where it stood");
+        equal(Arrays.asList("com.z", "com.a", "com.y"), Folders.rowWithout(Arrays.asList("com.z", "folder.1", "com.y"), m, 3), "as far as there's room");
+        m.apps.clear();
+        equal("", Folders.text(Arrays.asList(m)), "the last app out: the folder goes");
+        String home = code(readSource("HomeActivity.java"));
+        truth(!home.contains("setOnClickListener(v -> Apps.launch(this, a))"), "OK on the row opens a folder, whatever the layout");
+        String menu = cut(home, "private void folderMenu(final Apps.App a) {", "\n    }\n");
+        for (String it : new String[] {"fo_add", "fo_rename", "fo_apart"}) truth(menu.contains("ids.add(R.string." + it + ")") && menu.contains("pick == R.string." + it), "a folder's menu does what it says: " + it);
+        truth(menu.contains("} else startDockMove(a.pkg);"), "and moves it");
+        equal("s", Backup.Policy.expectedType("folders_v1"), "a backup keeps them");
+    }
+    private static final java.util.regex.Pattern U_PACKAGE = java.util.regex.Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+");
+
     private static void appPage() throws Exception {
         // which one
         for (int p : new int[] {AppPage.ICONS, AppPage.QUIET, AppPage.NAMES, AppPage.WIDE}) equal(p, AppPage.of(p), "kept as it was chosen");
@@ -14113,7 +14144,7 @@ public final class RefreshRegression {
                 && page.contains("look.setVisibility(dockNow ? View.VISIBLE : View.GONE);"), "its row stands with the dock's, hidden in Classic, each layout by its name");
 
         String fill = cut(code, "private void fillWide() {", "\n    }\n");
-        truth(ordered(fill, "for (final Apps.App a : pinned()) {", "if (count >= Apps.DOCK_MAX) break;", "wideTile(", "DOCK_TAG + a.pkg", "Apps.launch(this, a)", "appMenu(a)"),
+        truth(ordered(fill, "for (final Apps.App a : pinned()) {", "if (count >= Apps.DOCK_MAX) break;", "wideTile(", "DOCK_TAG + a.pkg", "openApp(a)", "appMenu(a)"),
                 "a panel keeps its app's tag, opens it with OK and shows its menu with a long OK");
         truth(fill.contains("DOCK_TAG + \"live\"") && fill.contains("openLiveGuide()") && fill.contains("liveTileMenu()") && fill.contains("if (liveOnHome())"), "Live TV's panel, when it's on Home");
         truth(fill.contains("DOCK_TAG + \"all\"") && fill.contains("AllAppsActivity.class"), "All apps is always there: also with no app at all");

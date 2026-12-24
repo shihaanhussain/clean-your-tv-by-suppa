@@ -46,6 +46,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **Themes, finishes and the atmosphere show on the page:** All apps and the shade take your theme's colour, Frost, Crystal and Basalt each make their own panels, and snow lies on them when it snows.
 - **The time, your way:** over the quiet row it is small and thin, with AM or PM, and finds an empty part of each picture by itself. **Time position** and **Time size** under **Settings > Home & ambient** put it left, right, in the centre or up top, as one tiny line, small, or big.
 - **Dark tiles or logos only:** **App row style** takes the tiles away from the quiet row; the app you are on keeps its own.
+- **App folders:** hold **OK** on an app and pick **Put in a folder**. A folder shows its first four apps, holds up to twelve, and moves and sorts like an app.
 - **Most used apps first:** the row can sort itself by what you open, with the TV's Settings always last. Off until you turn it on under **Settings > Home & ambient**.
 - **Clean titles:** a film's name in plain lettering with one quiet line under it, on the same left edge as the time and your apps. The buttons at the top stand on tiles like the streaming services'.
 - **Your pictures or film artwork:** setup asks what you want behind your apps.

@@ -946,6 +946,18 @@
     <string name="hm_app_pin">Pin to Home</string>
     <string name="hm_app_hide">Hide app</string>
     <string name="hm_app_info">App info</string>
+    <string name="fo_put">Put in a folder</string>
+    <string name="fo_new">New folder</string>
+    <string name="fo_name">Name the folder</string>
+    <string name="fo_other">Another name</string>
+    <string name="fo_movies">Movies &amp; TV</string>
+    <string name="fo_games">Games</string>
+    <string name="fo_sports">Sports</string>
+    <string name="fo_rename">Rename</string>
+    <string name="fo_add">Add an app</string>
+    <string name="fo_apart">Take the folder apart</string>
+    <string name="fo_out">Take out of the folder</string>
+    <string name="fo_full">A folder holds up to %1$d apps</string>
     <string name="hm_dock_full">The dock is full: remove an app first</string>
     <!-- HDMI; %d: the input's number -->
     <string name="hm_hdmi_title">HDMI input</string>
