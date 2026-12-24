@@ -355,6 +355,63 @@
     <!-- en: sort order rearrange automatic often used favourites -->
     <string name="set_layout_apps_by_use_words">sorteren volgorde automatisch vaak gebruikt favorieten</string>
 
+    <!-- en: App row style -->
+    <string name="set_layout_row_look">Uiterlijk van de app-rij</string>
+
+    <!-- en: Dark tiles behind your apps, or only their logos on the picture. The app you are on keeps its tile -->
+    <string name="set_layout_row_look_help">Donkere tegels achter je apps, of alleen hun logo’s op de foto. De app waar je op staat houdt zijn tegel</string>
+
+    <!-- en: logos only dark tiles transparent background outline quiet row -->
+    <string name="set_layout_row_look_words">alleen logo’s donkere tegels doorzichtig achtergrond rand</string>
+
+    <!-- en: Dark tiles -->
+    <string name="row_tiles">Donkere tegels</string>
+
+    <!-- en: Logos only -->
+    <string name="row_logos">Alleen logo’s</string>
+
+    <!-- en: Choose One quiet row under App layout first -->
+    <string name="set_needs_layout_quiet">Kies eerst ‘Eén rustige rij’ bij ‘App-weergave’</string>
+
+    <!-- en: Time position -->
+    <string name="set_layout_time_at">Plaats van de tijd</string>
+
+    <!-- en: Automatic: in the middle when the picture is empty there, otherwise on the calmer side -->
+    <string name="set_layout_time_at_help">Automatisch: in het midden als de foto daar leeg is, anders aan de rustigste kant</string>
+
+    <!-- en: clock left right centre center top place date -->
+    <string name="set_layout_time_at_words">klok links rechts midden boven plek datum</string>
+
+    <!-- en: Automatic -->
+    <string name="time_auto">Automatisch</string>
+
+    <!-- en: Left -->
+    <string name="time_left">Links</string>
+
+    <!-- en: Centre -->
+    <string name="time_centre">Midden</string>
+
+    <!-- en: Right -->
+    <string name="time_right">Rechts</string>
+
+    <!-- en: Up top -->
+    <string name="time_top">Bovenaan</string>
+
+    <!-- en: Time size -->
+    <string name="set_layout_time_size">Grootte van de tijd</string>
+
+    <!-- en: Tiny line: the time and the temperature in one small line -->
+    <string name="set_layout_time_size_help">Klein regeltje: de tijd en de temperatuur op één kleine regel</string>
+
+    <!-- en: clock big large small tiny -->
+    <string name="set_layout_time_size_words">klok groot klein</string>
+
+    <!-- en: Tiny line -->
+    <string name="time_tiny">Klein regeltje</string>
+
+    <!-- en: Big -->
+    <string name="time_big">Groot</string>
+
     <!-- en: Apps row first -->
     <string name="set_layout_apps_first">Rij met apps eerst</string>
 

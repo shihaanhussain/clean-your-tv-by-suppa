@@ -1132,12 +1132,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || "theme".equals(key) || "art_colours".equals(key)
-                || U.P_ONE_SHELF.equals(key) || U.P_PAGE.equals(key)
+                || U.P_ONE_SHELF.equals(key) || U.P_PAGE.equals(key) || U.P_BARE.equals(key)
                 || U.P_APPS_FIRST.equals(key) || U.P_CINEMA_DOCK.equals(key) || U.P_HDMI_BUTTON.equals(key)) {
             V.loadTheme(this);
             build(true);
             if (started) startBackground();
             fillRows();
+        } else if (U.P_TIME_AT.equals(key) || U.P_TIME_SIZE.equals(key)) {
+            placeTime(); // nothing else on Home changes with it
         } else if (U.P_SONG_TOP.equals(key)) {
             songWatch(); // chosen in Settings, over Home (1.9.0)
         } else if (U.P_BRIGHT_SVC.equals(key)) {
@@ -1413,7 +1415,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wideLine = null;
         menuOnStrip = false; // its menu went with the page before
         if (suppa()) {
-            wideShade = new WideShade(this, page); // over the picture, behind the rain, the snow and everything else
+            wideShade = new WideShade(this, page, U.bare(this)); // over the picture, behind the rain, the snow and everything else
             backdrop.addView(wideShade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
             buildWideLine();
             toneShade(wall.current());
@@ -6976,6 +6978,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean wasInPicture;
 
     /** Your picture's own place for the time is Ambient's and the pills'; the wide page has the same corner on every one. */
+    /** Where Home's time goes on a picture with nothing cut out of it. */
+    private DepthImage.Depth timeOn(Bitmap picture) { return DepthImage.home(null, picture, page, U.timeAt(this), U.timeSize(this)); }
+
     private DepthImage.Depth timeIn(DepthImage.Depth own) { return own == null || ambient || !suppa() ? own : own.home; }
 
     /** The picture stays up through a switched setting: the time goes where the new look has it, or out of it. */
@@ -6983,11 +6988,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final Bitmap bm = wall == null ? null : wall.current();
         if (bm == null) return;
         if (!wpActive || !wallpaperMode() || !inPicture()) {
-            wall.place(suppa() ? DepthImage.home(null, bm, page) : null);
+            wall.place(suppa() ? timeOn(bm) : null);
             syncSuppa(false);
             return;
         }
-        if (suppa() && !ambient) wall.place(DepthImage.home(null, bm, page)); // at once; behind who's in it when that's read
+        if (suppa() && !ambient) wall.place(timeOn(bm)); // at once; behind who's in it when that's read
         final String id = wpShownId;
         U.ART.execute(() -> {
             final DepthImage.Depth depth = Wallpapers.depth(this, id, bm);
@@ -7178,7 +7183,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean wx = prefs.getBoolean("weather", true) && prefs.contains("wx_temp");
         wideLineIcon.setVisibility(wx ? View.VISIBLE : View.GONE);
         if (wx) wideLineIcon.set(prefs.getInt("wx_code", 0), prefs.getBoolean("wx_day", true));
-        wideLineText.setText(wx ? U.formatTemp(this, prefs.getInt("wx_temp", 0)) + "  \u00b7  " + day : day);
+        String temp = wx ? U.formatTemp(this, prefs.getInt("wx_temp", 0)) : "", line = wx ? temp + "  \u00b7  " + day : day;
+        wideLineText.setText(line);
+        if (wall != null) wall.setLine(line, temp); // over the quiet row it's in the picture, with the time
     }
 
     /** The buttons at the top come with Up, the film's words with the shelves; at rest there is only the picture. */
@@ -7191,7 +7198,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (View b : topExtras) b.animate().alpha(rest && !topFocused ? 0f : 1f).setDuration(ms).start();
         if (wideShade != null) wideShade.animate().alpha(rest && !ambient ? 1f : 0f).setDuration(dim).start();
         topRight.animate().alpha(quiet() && rest && !topFocused ? 0f : 1f).setDuration(ms).start();
-        if (wideLine != null) wideLine.animate().alpha((clock && !topFocused) || (rest && movingPkg != null) ? 1f : 0f).setDuration(ms).start();
+        if (wideLine != null) wideLine.animate().alpha((clock && !topFocused && page != AppPage.QUIET) || (rest && movingPkg != null) ? 1f : 0f).setDuration(ms).start();
         if (topLabel != null) {
             View b = getCurrentFocus();
             boolean named = rest && topFocused && b != sleepChip && topBarBtns.contains(b);
@@ -7557,7 +7564,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** {@code need}: Ambient's corners' fade for it (null outside Ambient), with the picture's own fade (HeroWall's 700 ms when none is asked). */
     private void putOnWall(Bitmap picture, int fadeMs, Nuvio.Item title, float[] need) {
-        if (suppa() && picture != null && !wall.knows(picture)) wall.setDepth(picture, DepthImage.home(null, picture, page));
+        if (suppa() && picture != null && !wall.knows(picture)) wall.setDepth(picture, timeOn(picture));
         final boolean timed = inPicture() && wall.clockUp();
         wall.show(picture, fadeMs);
         if (inPicture() && !ambient && timed != wall.clockUp()) syncSuppa(true);
@@ -7779,7 +7786,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         syncWideLine();
         if (wall != null) {
             boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);
-            wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString());
+            wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString(), h24 ? "" : DateFormat.format("a", now).toString());
         }
         if (ambientClock != null) {
             ambientClock.setText(tm);

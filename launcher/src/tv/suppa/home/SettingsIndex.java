@@ -149,6 +149,10 @@ final class SettingsIndex {
         return add(new Def(id, "spotlight", title, new int[] {title}, help, words, "spotlight.source", R.string.set_needs_spotlight_source, null));
     }
 
+    private static Def quiet(String id, int title, int help, int words) {
+        return add(new Def(id, "layout", title, new int[] {title}, help, words, "layout.page", R.string.set_needs_layout_quiet, null));
+    }
+
     private static Def add(Def d) {
         DEFS.add(d);
         return d;
@@ -186,6 +190,8 @@ final class SettingsIndex {
     /** Only with the Cinema Dock (2.0.0): one quiet row, just names, wide panels, or the row of icons with the spotlight above it. */
     static final Def PAGE = add(new Def("layout.page", "layout", R.string.set_layout_page, new int[] {R.string.set_layout_page},
             R.string.set_layout_page_help, R.string.set_layout_page_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    /** Only over the quiet row (2.0.0): its tiles, and its time. */
+    static final Def ROW_LOOK = quiet("layout.row_look", R.string.set_layout_row_look, R.string.set_layout_row_look_help, R.string.set_layout_row_look_words);
     static final Def BY_USE = def("layout.apps_by_use", "layout", R.string.set_layout_apps_by_use,
             R.string.set_layout_apps_by_use_help, R.string.set_layout_apps_by_use_words);
     static final Def APPS_FIRST = add(new Def("layout.apps_first", "layout", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
@@ -199,6 +205,8 @@ final class SettingsIndex {
             R.string.set_layout_hdmi_help, R.string.set_layout_hdmi_words, null, 0, "hdmi"));
     static final Def CLOCK_24H = def("layout.clock_24h", "layout", R.string.set_layout_clock_24h,
             R.string.set_layout_clock_24h_help, R.string.set_layout_clock_24h_words);
+    static final Def TIME_AT = quiet("layout.time_at", R.string.set_layout_time_at, R.string.set_layout_time_at_help, R.string.set_layout_time_at_words);
+    static final Def TIME_SIZE = quiet("layout.time_size", R.string.set_layout_time_size, R.string.set_layout_time_size_help, R.string.set_layout_time_size_words);
     static final Def WEATHER = def("layout.weather", "layout", R.string.set_layout_weather,
             R.string.set_layout_weather_help, R.string.set_layout_weather_words);
     static final Def TEMP_UNIT = add(new Def("layout.temp_unit", "layout", R.string.set_layout_temp_unit, new int[] {R.string.set_layout_temp_unit},

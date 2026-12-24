@@ -355,6 +355,63 @@
     <!-- en: sort order rearrange automatic often used favourites -->
     <string name="set_layout_apps_by_use_words">ordinare ordine automatico più usate preferite</string>
 
+    <!-- en: App row style -->
+    <string name="set_layout_row_look">Aspetto della riga di app</string>
+
+    <!-- en: Dark tiles behind your apps, or only their logos on the picture. The app you are on keeps its tile -->
+    <string name="set_layout_row_look_help">Riquadri scuri dietro le app o solo i loro loghi sull’immagine. L’app selezionata mantiene il riquadro</string>
+
+    <!-- en: logos only dark tiles transparent background outline quiet row -->
+    <string name="set_layout_row_look_words">solo loghi riquadri scuri trasparente sfondo bordo</string>
+
+    <!-- en: Dark tiles -->
+    <string name="row_tiles">Riquadri scuri</string>
+
+    <!-- en: Logos only -->
+    <string name="row_logos">Solo loghi</string>
+
+    <!-- en: Choose One quiet row under App layout first -->
+    <string name="set_needs_layout_quiet">Scegli prima «Una fila tranquilla» in «Vista delle app»</string>
+
+    <!-- en: Time position -->
+    <string name="set_layout_time_at">Posizione dell’ora</string>
+
+    <!-- en: Automatic: in the middle when the picture is empty there, otherwise on the calmer side -->
+    <string name="set_layout_time_at_help">Automatica: al centro se lì l’immagine è vuota, altrimenti sul lato più tranquillo</string>
+
+    <!-- en: clock left right centre center top place date -->
+    <string name="set_layout_time_at_words">orologio sinistra destra centro alto posto data</string>
+
+    <!-- en: Automatic -->
+    <string name="time_auto">Automatica</string>
+
+    <!-- en: Left -->
+    <string name="time_left">Sinistra</string>
+
+    <!-- en: Centre -->
+    <string name="time_centre">Centro</string>
+
+    <!-- en: Right -->
+    <string name="time_right">Destra</string>
+
+    <!-- en: Up top -->
+    <string name="time_top">In alto</string>
+
+    <!-- en: Time size -->
+    <string name="set_layout_time_size">Dimensione dell’ora</string>
+
+    <!-- en: Tiny line: the time and the temperature in one small line -->
+    <string name="set_layout_time_size_help">Riga minima: l’ora e la temperatura in una piccola riga</string>
+
+    <!-- en: clock big large small tiny -->
+    <string name="set_layout_time_size_words">orologio grande piccolo minimo</string>
+
+    <!-- en: Tiny line -->
+    <string name="time_tiny">Riga minima</string>
+
+    <!-- en: Big -->
+    <string name="time_big">Grande</string>
+
     <!-- en: Apps row first -->
     <string name="set_layout_apps_first">Prima la fila delle app</string>
 

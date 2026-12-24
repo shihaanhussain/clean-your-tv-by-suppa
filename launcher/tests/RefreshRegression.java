@@ -13952,13 +13952,47 @@ public final class RefreshRegression {
         truth(s.x1 == 1828 && s.end && s.size == 150, "it ends at the page's right margin");
         truth(!DepthImage.Spec.WIDE.end && !DepthImage.Spec.PLAIN.end, "the others start at theirs");
         String depth = code(readSource("DepthImage.java"));
-        truth(ordered(cut(depth, "static Depth home(Bitmap cut, Bitmap picture, int page) {", "\n    }\n"), "if (!wide(", "if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);"), "on its own shade, so white, and never behind anything");
-        truth(depth.contains("page == AppPage.QUIET ? new Depth(Spec.QUIET, cut, LIGHT)"), "the quiet row's too: a soft shade of its own behind it (white on a white sky otherwise)");
+        truth(ordered(cut(depth, "static Depth home(Bitmap cut, Bitmap picture, int page, int at, int how) {", "\n    }\n"), "if (!wide(", "if (page == AppPage.NAMES) return new Depth(Spec.NAMES, null, LIGHT);"), "on its own shade, so white, and never behind anything");
+        truth(depth.contains("new Depth(Spec.row(place, how), how == BIG ? cut : null, LIGHT)") && depth.contains("d.shade = shade("), "the quiet row's too, on a shade of its own; only the big one goes behind who stands there");
         String shade = code(readSource("WideShade.java"));
-        truth(!shade.contains("clock") && ordered(cut(depth, "protected void onDraw(Canvas c) {", "\n    }\n"), "if (s == Spec.QUIET) c.drawRect(0, 0, 1210, 670, soft);", "c.drawText("), "only that corner, and under the time: over it the time was grey (seen on the TV)");
-        truth(DepthImage.Spec.QUIET.x1 == DepthImage.Spec.WIDE.x1 && DepthImage.Spec.QUIET.y == DepthImage.Spec.WIDE.y && DepthImage.Spec.QUIET.size == DepthImage.Spec.WIDE.size, "the time stands where the panels have it");
+        truth(!shade.contains("clock") && ordered(cut(depth, "protected void onDraw(Canvas c) {", "\n    }\n"), "if (s.row) {", "soft);", "time(c, s, dx);"), "under the time: over it the time was grey (seen on the TV)");
+        // the time over the quiet row: where and how large you chose
+        for (int how : new int[] {DepthImage.SMALL, DepthImage.BIG, DepthImage.TINY}) {
+            DepthImage.Spec l = DepthImage.Spec.row(DepthImage.LEFT, how), ri = DepthImage.Spec.row(DepthImage.RIGHT, how);
+            DepthImage.Spec top = DepthImage.Spec.row(DepthImage.TOP, how), mid = DepthImage.Spec.row(DepthImage.CENTRE, how);
+            equal(88f, DepthImage.start(l, 400), "left: at the apps' own edge");
+            equal(1432f, DepthImage.start(ri, 400), "right: it ends at the margin");
+            equal(760f, DepthImage.start(top, 400), "up top: its middle is the screen's");
+            equal(760f, DepthImage.start(mid, 400), "centre: as well");
+            truth(mid.y > top.y + 100 && mid.y + mid.line * 1.75f < 800, "but lower, and above the apps");
+            for (DepthImage.Spec x : new DepthImage.Spec[] {l, ri, top, mid}) truth(x.row && x.y - x.size * 0.72f > 30, "on the screen");
+        }
+        truth(DepthImage.Spec.row(1, DepthImage.BIG).size > 2 * DepthImage.Spec.row(1, DepthImage.SMALL).size && DepthImage.Spec.row(1, DepthImage.TINY).size < 50, "big is big, tiny is one small line");
+        final int[] look = new int[TimeSpot.W * TimeSpot.H];
+        java.util.Arrays.fill(look, 0xFF203040);
+        equal(DepthImage.TOP, DepthImage.place(look, DepthImage.AUTO, DepthImage.SMALL), "nothing there: up top in the middle");
+        for (int y = 0; y < TimeSpot.H; y++) for (int x = 60; x < 132; x++) look[y * TimeSpot.W + x] = (x / 3 + y / 3) % 2 == 0 ? 0xFFD09070 : 0xFF302010; // someone in the middle
+        int aside = DepthImage.place(look, DepthImage.AUTO, DepthImage.SMALL);
+        truth(aside == DepthImage.LEFT || aside == DepthImage.RIGHT, "someone stands there: to the side");
+        for (int y = 0; y < TimeSpot.H; y++) for (int x = 0; x < 60; x++) look[y * TimeSpot.W + x] = (x + y) % 2 == 0 ? 0xFFFFFFFF : 0xFF000000;
+        equal(DepthImage.RIGHT, DepthImage.place(look, DepthImage.AUTO, DepthImage.SMALL), "to the calmer one");
+        equal(DepthImage.CENTRE, DepthImage.place(look, DepthImage.CENTRE, DepthImage.SMALL), "your own choice stays, whatever the picture");
+        truth(DepthImage.shade(0.9f) > 0.5f && DepthImage.shade(0.05f) <= 0.11f, "a bright sky is shaded behind white digits, a dark one hardly");
+        equal(0, DepthImage.within(9, 4), "an edited backup: the first choice");
+        equal(4, DepthImage.within(4, 4), "the last one is a choice");
+        String draws = cut(depth, "private void time(Canvas c, Spec s, float dx) {", "\n    }\n");
+        truth(ordered(draws, "measureText(half)", "start(s, all)", "c.drawText(time,", "if (!half.isEmpty()) c.drawText(half,"), "AM or PM behind it, and the whole of it is centred");
+        truth(home.contains("h24 ? \"\" : DateFormat.format(\"a\", now).toString()"), "none on a 24-hour clock");
+        truth(home.contains("(clock && !topFocused && page != AppPage.QUIET)") && home.contains("wall.setLine(line, temp)"), "the weather and the date go with the time, never twice");
+        // logos without tiles
+        String bare = code(readSource("WidePanel.java"));
+        truth(ordered(cut(bare, "private void glass(", "\n    }\n"), "final boolean tiled = !bare || isFocused();", "if (tiled) {", "c.drawBitmap(m.bitmap", "if (tiled) c.drawRoundRect("), "only the one you're on has its tile");
+        truth(code(readSource("WideRowView.java")).contains("if (!bare || getChildAt(i).isFocused()) heap("), "snow lies on tiles only");
+        truth(code(readSource("U.java")).contains("prefs(c).getBoolean(P_BARE, false)"), "dark tiles unless you choose otherwise");
+        truth(cut(home, "if (\"edge\".equals(key)", "fillRows();").contains("U.P_BARE.equals(key)"), "tiles or logos: the row is drawn again");
+        truth(ordered(home, "} else if (U.P_TIME_AT.equals(key) || U.P_TIME_SIZE.equals(key)) {", "placeTime();", "} else if (U.P_SONG_TOP.equals(key)) {"), "the time moves at once in the picture that's up (it stayed where it was, seen on the projector)");
         truth(home.contains("if (page == AppPage.WIDE) ink = DepthImage.inkFor("), "and the line under it goes with it");
-        truth(code(readSource("Wallpapers.java")).contains("DepthImage.home(cut, picture, U.page(c))"), "your pictures too");
+        truth(code(readSource("Wallpapers.java")).contains("DepthImage.home(cut, picture, U.page(c), U.timeAt(c), U.timeSize(c))"), "your pictures too");
 
         // from the second review
         String fill = cut(home, "private void fillRows() {", "\n    }\n");
@@ -13967,7 +14001,7 @@ public final class RefreshRegression {
         truth(ordered(cut(depth, "protected void onDraw(Canvas c) {", "\n    }\n"), "if (s.end)", "corner", "c.drawText("), "beside the names the corner's shade lies under the time, never over it");
         truth(shade.contains("if (page == AppPage.WIDE) c.drawRect(w * .56f, 0, w, w * .44f, corner);"), "so the shade over the picture leaves that corner alone");
         truth(ordered(cut(code(readSource("WideRowView.java")), "protected void dispatchDraw(Canvas c) {", "\n    }\n"), "if (page != AppPage.NAMES)", "c.clipRect(0, (AppPage.LIST_TOP - 6) * z", "row(c);"), "a long list ends below the small clock");
-        truth(ordered(cut(home, "private void placeTime() {", "\n    }\n"), "if (suppa() && !ambient) wall.place(DepthImage.home(null, bm, page));", "U.ART.execute("), "the big time never stands on the names while a cut-out is read");
+        truth(ordered(cut(home, "private void placeTime() {", "\n    }\n"), "if (suppa() && !ambient) wall.place(timeOn(bm));", "U.ART.execute("), "the big time never stands on the names while a cut-out is read");
         truth(cut(home, "private void appMenu(final Apps.App a) {", "\n    }\n").contains("page == AppPage.NAMES && suppa() ? R.string.hm_app_move_list : R.string.hm_app_move"), "the menu names the keys that move it");
         truth(ordered(cut(home, "private void build(boolean restyle) {", "\n    private void "), "menuOnStrip = false;", "buildCinemaDock("), "a menu that went with the old page no longer holds the shows up");
         truth(cut(shade, "void low(boolean on, int ms) {", "\n    }\n").contains("if (on == lowOn) return;"), "nothing is drawn again for a shade that is already there");
@@ -14024,6 +14058,7 @@ public final class RefreshRegression {
         equal(plate, off[20 * side + 20], "and so does what is inside it");
         equal(plate, icon[20], "the icon itself is not touched");
         equal(null, AppLogo.lift(new int[side * side], side, side), "nothing there: nothing to lift");
+        equal(0, AppLogo.lift(icon, side, side, true)[20 * side + 20] >>> 24, "a service's cover: its colour goes inside the logo too");
         truth(AppLogo.square(icon, side, side), "a square with a logo on it");
         int[] diamond = new int[side * side], small = new int[side * side];
         for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
@@ -14114,7 +14149,7 @@ public final class RefreshRegression {
         truth(!DepthImage.hides(null, 0, 0), "no cut-out hides nothing");
         String pics = code(readSource("Wallpapers.java")), home = code(readSource("HomeActivity.java")), wall = code(readSource("HeroWall.java"));
         truth(pics.contains("DepthImage.home("), "every picture of yours gets the page's place too, beside its own for Ambient");
-        truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "if (suppa()", "DepthImage.home(null, picture, page)", "wall.show(picture, fadeMs);"), "a film's backdrop gets the time as well");
+        truth(ordered(cut(home, "private void putOnWall(", "\n    }\n"), "if (suppa()", "timeOn(picture)", "wall.show(picture, fadeMs);"), "a film's backdrop gets the time as well");
         truth(wall.contains("void homeTime()") && cut(home, "private void exitAmbient(boolean animate) {", "\n    }\n").contains("wall.homeTime()"), "back from Ambient the time goes back to its corner");
         truth(cut(home, "private void enterAmbient() {", "\n    }\n").contains("if (inPicture() && wall != null && !wall.clockUp()) wall.setClockLevel(0f, 0);"), "never two clocks in Ambient");
 

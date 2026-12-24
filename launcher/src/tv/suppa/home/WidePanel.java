@@ -26,6 +26,8 @@ final class WidePanel extends View {
     private static final int GLASS = 0xC41A1816, GLASS_ON = 0xDB2C2926;
 
     private final int page;
+    /** Only the logo, until you're on it. */
+    private final boolean bare;
     private final AppArt art;
     private final String label;
     private final boolean showName;
@@ -47,6 +49,7 @@ final class WidePanel extends View {
     WidePanel(Context c, int page, AppArt art, String label, boolean showName) {
         super(c);
         this.page = page;
+        bare = page == AppPage.QUIET && U.bare(c);
         this.art = art;
         this.label = label;
         this.showName = showName || art.logo == null;
@@ -179,12 +182,15 @@ final class WidePanel extends View {
     private void glass(Canvas c, float w, float h) {
         final AppLogo.Mark m = art.mark;
         final float r = radius(), in = rim.getStrokeWidth() / 2f;
-        body.setColor(m != null && m.tile != 0 ? m.tile : isFocused() ? GLASS_ON : GLASS); // its logo brings that colour along: lighter, a box would show round it
-        c.drawRoundRect(0, 0, w, h, r, r, body);
-        if (kind != Finish.FROST) c.drawRoundRect(0, 0, w, h, r, r, over);
+        final boolean tiled = !bare || isFocused();
+        if (tiled) {
+            body.setColor(m != null && m.tile != 0 ? m.tile : isFocused() ? GLASS_ON : GLASS); // its logo brings that colour along: lighter, a box would show round it
+            c.drawRoundRect(0, 0, w, h, r, r, body);
+            if (kind != Finish.FROST) c.drawRoundRect(0, 0, w, h, r, r, over);
+        }
         if (m == null) letter(c, w, h);
         else c.drawBitmap(m.bitmap, Math.round((w - m.bitmap.getWidth()) / 2f), Math.round((h - m.bitmap.getHeight()) / 2f), null); // on whole pixels: sharp
-        c.drawRoundRect(in, in, w - in, h - in, r - in, r - in, rim);
+        if (tiled) c.drawRoundRect(in, in, w - in, h - in, r - in, r - in, rim);
     }
 
     /** A line of the list: its name; the one you're on large and white, its icon before it. */

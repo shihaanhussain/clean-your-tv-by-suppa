@@ -170,7 +170,8 @@ final class Wallpapers {
             if (cf.length() > 0 && cf.length() < 200) {
                 spec = DepthImage.Spec.parse(new String(java.nio.file.Files.readAllBytes(cf.toPath()), java.nio.charset.StandardCharsets.US_ASCII));
             }
-            Bitmap cut = spec == null || !cutFile(c, id).exists() ? null : BitmapFactory.decodeFile(cutFile(c, id).getPath());
+            Bitmap cut = cutFile(c, id).exists() ? BitmapFactory.decodeFile(cutFile(c, id).getPath()) : null;
+            final boolean own = spec != null; // its own place for the time, cut-out and all: for Ambient
             if (spec == null) spec = DepthImage.Spec.PLAIN;
             int color = spec.color;
             if (color == 0) {
@@ -180,8 +181,8 @@ final class Wallpapers {
                 if (!r.intersect(0, 0, picture.getWidth(), picture.getHeight())) return null;
                 color = DepthImage.inkFor(luma(picture, r));
             }
-            DepthImage.Depth out = new DepthImage.Depth(spec, cut, color);
-            out.home = DepthImage.home(cut, picture, U.page(c));
+            DepthImage.Depth out = new DepthImage.Depth(spec, own ? cut : null, color);
+            out.home = DepthImage.home(cut, picture, U.page(c), U.timeAt(c), U.timeSize(c));
             return out;
         } catch (Throwable t) {
             return null; // the small clock at the top shows instead

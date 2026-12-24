@@ -22,6 +22,8 @@ final class WideRowView extends LinearLayout {
 
     private final float z = z();
     private final int page;
+    /** Logos without tiles: only the one you're on has one. */
+    private final boolean bare;
     /** px on a 1920 screen: the ring's width, how far outside the panel it runs, its corners. */
     private final int thick, around, round;
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -39,6 +41,7 @@ final class WideRowView extends LinearLayout {
     WideRowView(Context c, int page) {
         super(c);
         this.page = page;
+        bare = U.bare(c);
         thick = page == AppPage.WIDE ? 7 : page == AppPage.QUIET ? 5 : 6;
         around = page == AppPage.WIDE ? 14 : page == AppPage.QUIET ? 9 : 13;
         round = (page == AppPage.WIDE ? WideRow.RADIUS : page == AppPage.NAMES ? AppPage.LOGO_R : AppPage.TILE_R) + around - (page == AppPage.WIDE ? 1 : 0);
@@ -182,7 +185,7 @@ final class WideRowView extends LinearLayout {
         if (n == 0 || now.length != k + 4) return;
         View on = getChildAt(openAt);
         if (snow && page == AppPage.NAMES) heap(c, now[k] + on.getTranslationX() / z, now[k + 1], now[k + 2], seed(on, openAt)); // on its logo
-        else if (snow) for (int i = 0; i < n; i++) heap(c, now[4 * i] + getChildAt(i).getTranslationX() / z, now[4 * i + 1], now[4 * i + 2], seed(getChildAt(i), i));
+        else if (snow) for (int i = 0; i < n; i++) if (!bare || getChildAt(i).isFocused()) heap(c, now[4 * i] + getChildAt(i).getTranslationX() / z, now[4 * i + 1], now[4 * i + 2], seed(getChildAt(i), i));
         boolean moved = movingTag != null && movingTag.equals(on.getTag());
         if (!moved && !on.isFocused()) return;
         if (page == AppPage.QUIET) name(c, on);

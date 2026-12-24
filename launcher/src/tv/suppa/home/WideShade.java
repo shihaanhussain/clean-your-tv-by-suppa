@@ -31,7 +31,10 @@ final class WideShade extends View {
     private int tone = NONE;
     private ValueAnimator run;
 
-    WideShade(Context c, int page) { super(c); this.page = page; color(NONE); }
+    /** No tiles under the logos: their part of the picture is darker. */
+    private final boolean bare;
+
+    WideShade(Context c, int page, boolean bare) { super(c); this.page = page; this.bare = bare; color(NONE); }
 
     /** The shows come up beside the names, or go. */
     void low(boolean on, int ms) {
@@ -94,7 +97,7 @@ final class WideShade extends View {
             down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.62f), black(.93f)}, new float[] {.34f, .60f, .88f}, end));
             corner.setShader(new RadialGradient(w, 0, w * .34f, black(.72f), 0, end));
         } else {
-            down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.5f), black(.88f)}, new float[] {.48f, .74f, .96f}, end));
+            down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(bare ? .72f : .5f), black(bare ? .92f : .88f)}, new float[] {bare ? .44f : .48f, .74f, .96f}, end));
             side.setShader(new LinearGradient(0, 0, w, 0, new int[] {black(.93f), black(.86f), black(.6f), black(.24f), 0}, new float[] {0, .18f, .32f, .46f, .60f}, end));
         }
     }

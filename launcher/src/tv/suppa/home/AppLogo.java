@@ -70,7 +70,10 @@ final class AppLogo {
      * The logo on a flat icon ({@code px}: ARGB, also one with round corners) without the colour it stands on: what can
      * be reached from outside goes, what the logo encloses stays. Null: it has no flat colour round a logo.
      */
-    static int[] lift(int[] px, int w, int h) {
+    static int[] lift(int[] px, int w, int h) { return lift(px, w, h, false); }
+
+    /** {@code all}: also what the logo encloses, where it's that colour (the inside of an "a" on a service's cover). */
+    static int[] lift(int[] px, int w, int h, boolean all) {
         int left = AppArt.edge(px, w, h, false), right = AppArt.edge(px, w, h, true);
         if (apart(left, right) > SAME) return null;
         int[] todo = new int[w * h];
@@ -78,7 +81,7 @@ final class AppLogo {
         int n = 0;
         for (int i = 0; i < w * h; i++) {
             int x = i % w, y = i / w;
-            if ((x == 0 || y == 0 || x == w - 1 || y == h - 1) && back(px[i], left)) { gone[i] = true; todo[n++] = i; }
+            if ((all || x == 0 || y == 0 || x == w - 1 || y == h - 1) && back(px[i], left)) { gone[i] = true; todo[n++] = i; }
         }
         for (int k = 0; k < n; k++) {
             int i = todo[k], x = i % w, y = i / w;
@@ -173,7 +176,10 @@ final class AppLogo {
         if (a == null || !a.trimmed) return false;
         int[] px = new int[a.bitmap.getWidth() * a.bitmap.getHeight()];
         a.bitmap.getPixels(px, 0, a.bitmap.getWidth(), 0, 0, a.bitmap.getWidth(), a.bitmap.getHeight());
-        art.mark = new Mark(a.bg != 0 ? a.bitmap : readable(a.bitmap, reads(px)), a.bg);
+        int w = a.bitmap.getWidth(), h = a.bitmap.getHeight(), bg = a.bg;
+        int[] off = bg == 0 ? null : lift(px, w, h, true); // cut from a cover: without the cover's colour, on the same tile as the rest
+        if (off != null) { px = off; bg = 0; }
+        art.mark = new Mark(bg != 0 ? a.bitmap : readable(off == null ? a.bitmap : Bitmap.createBitmap(off, w, h, Bitmap.Config.ARGB_8888), reads(px)), bg);
         art.link = null; // it's there
         return true;
     }

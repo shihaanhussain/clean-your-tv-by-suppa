@@ -8,14 +8,14 @@ A calm, open-source home screen for Android TV and Google TV. Your own pictures 
 
 ## What makes it SuppA TV
 - **Depth**: the time is drawn between the picture and a cut-out of the person or object in front of it. A picture without a cut-out shows the time in front.
-- **Apps first, your way**: **One quiet row** of small icons, **Just names** in a list, or **Wide panels** in the colours of each app's icon. A button at the top of Home switches between the first two.
+- **Apps first, your way**: **One quiet row** of clean logos (on dark tiles, or only the logos), **Just names** in a list, or **Wide panels** in the colours of each app's icon. A button at the top of Home switches between the first two.
 - **One page**: the time with the weather and the date, your apps, and the shows you haven't finished. Up goes to the buttons, Down to the shows and then the shelves.
 - **Most used apps first** (optional): the row sorts itself by what you open, and the TV's Settings stays last. Your own order comes back when you turn it off.
 - **Your pictures or film artwork**: setup asks what you want behind your apps.
 - **Pick for me**: one button opens a title from your own Watchlist and For you.
 - **Pictures**: turn each one on or off, set how often they change, shuffle, add from a phone. Pictures that are too dark are marked.
 - **Volume on a BRAVIA**: the Home button service only asks for the remote's keys while a button has a job, so holding Volume isn't slowed down.
-- **12-hour clock** by default, and a small shield while a VPN is on.
+- **12-hour clock** with AM and PM by default, small or big, wherever you want it over the picture, and a small shield while a VPN is on.
 - **You choose when to update**: SuppA looks on GitHub for a new version once a day at most, and only installs it when you say so. Turn that off under **Settings → Backup & updates → Check for updates**.
 
 <a id="install"></a>
@@ -148,7 +148,7 @@ Profiles keep separate Watchlists, For you picks, Continue watching rows, Live T
 <details>
 <summary><b>Layouts, themes & wallpapers</b></summary>
 
-- **App layout:** **Settings → Home & ambient → App layout** has **One quiet row**, **Just names**, **Wide panels** and **Icons with Spotlight** (one row of small icons, with the Spotlight above it when you have no pictures of your own). From Home, press **Up** and pick the button that switches between the first two.
+- **App layout:** **Settings → Home & ambient → App layout** has **One quiet row**, **Just names**, **Wide panels** and **Icons with Spotlight** (one row of small icons, with the Spotlight above it when you have no pictures of your own). With the quiet row, **App row style** picks **Dark tiles** or **Logos only**, **Time position** is **Automatic** (in the middle when the picture is empty there, otherwise on the calmer side), **Left**, **Centre**, **Right** or **Up top**, and **Time size** is **Tiny line**, **Small** or **Big**. From Home, press **Up** and pick the button that switches between the first two.
 - **Cinema Dock or Classic:** Turn off **Settings → Home & ambient → Cinema Dock layout** to use Classic (all rows visible at once). On Cinema Dock, pressing **Down** shows one shelf at a time; turn off **One shelf at a time** if you'd rather open all shelves together. You can also put apps first, show titles/years on posters, or adjust screen margins if your TV crops the edges.
 - **Themes & motion:** Pick from 9 themes in **Settings → Look & feel**, and optionally turn on **Colours from artwork** to tint the UI to the current backdrop. **Reduced motion** disables the drifting backdrop, card zoom, and gliding focus ring.
 - **Finish:** Under **Settings → Look & feel → Finish**, choose between **Frost** (dark glass), **Crystal** (clear glass; bends the backdrop along the edges on Android 10+) and **Basalt** (matte dark stone).

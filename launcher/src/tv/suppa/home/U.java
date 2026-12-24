@@ -66,6 +66,10 @@ final class U {
     static final String P_ONE_SHELF = "one_shelf";
     /** Over the Cinema Dock: how SuppA's page shows your apps, or the row of icons instead of it (2.0.0): {@link AppPage}. A number, TV-wide. */
     static final String P_PAGE = "page_layout";
+    /** Over the quiet row: only the apps' logos, a tile just on the one you're on (2.0.0). TV-wide. */
+    static final String P_BARE = "row_bare";
+    /** Over the quiet row: where the time stands and how large (2.0.0): {@link DepthImage}. Numbers, TV-wide. */
+    static final String P_TIME_AT = "time_at", P_TIME_SIZE = "time_size";
     /**
      * The song that's playing, in a pill at the top of Home and over Ambient's clock (1.9.0): NowPlaying.OFF (until
      * chosen), WORDS, COVER or COVER_ONLY. A number, TV-wide.
@@ -399,6 +403,12 @@ final class U {
 
     /** The page's layout as chosen: {@link AppPage}. */
     static int page(Context c) { return AppPage.of(prefs(c).getInt(P_PAGE, AppPage.QUIET)); }
+
+    static boolean bare(Context c) { return page(c) == AppPage.QUIET && prefs(c).getBoolean(P_BARE, false); }
+
+    static int timeAt(Context c) { return DepthImage.within(prefs(c).getInt(P_TIME_AT, DepthImage.AUTO), DepthImage.TOP); }
+
+    static int timeSize(Context c) { return DepthImage.within(prefs(c).getInt(P_TIME_SIZE, DepthImage.SMALL), DepthImage.TINY); }
 
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("home", Context.MODE_PRIVATE);

@@ -1689,6 +1689,7 @@ public class SettingsActivity extends Activity {
         final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true); // 1.8.2: only with the dock, kept while it's off
         final View look = choice(SettingsIndex.PAGE, U.P_PAGE, AppPage.QUIET, AppPage.ALL,
                 new String[] {Tr.s(R.string.page_quiet), Tr.s(R.string.page_names), Tr.s(R.string.page_wide), Tr.s(R.string.page_icons)});
+        final View rowLook = boolChoice(SettingsIndex.ROW_LOOK, U.P_BARE, false, Tr.s(R.string.row_tiles), Tr.s(R.string.row_logos));
         switchRow(SettingsIndex.BY_USE.title(), SettingsIndex.BY_USE.help(), () -> prefs.getBoolean(U.P_BY_USE, false), () -> {
             Apps.setByUse(this, !prefs.getBoolean(U.P_BY_USE, false), Apps.load(this));
             for (Runnable r : refreshers) r.run();
@@ -1704,6 +1705,11 @@ public class SettingsActivity extends Activity {
         if (HomeActivity.hasHdmiInput(this)) toggle(SettingsIndex.HDMI, U.P_HDMI_BUTTON, true); // 1.7.0
         section(Tr.s(R.string.sec_clock_weather));
         toggle(SettingsIndex.CLOCK_24H, U.P_CLOCK_24H, false);
+        final View timeAt = choice(SettingsIndex.TIME_AT, U.P_TIME_AT, DepthImage.AUTO,
+                new int[] {DepthImage.AUTO, DepthImage.LEFT, DepthImage.CENTRE, DepthImage.RIGHT, DepthImage.TOP},
+                new String[] {Tr.s(R.string.time_auto), Tr.s(R.string.time_left), Tr.s(R.string.time_centre), Tr.s(R.string.time_right), Tr.s(R.string.time_top)});
+        final View timeSize = choice(SettingsIndex.TIME_SIZE, U.P_TIME_SIZE, DepthImage.SMALL, new int[] {DepthImage.TINY, DepthImage.SMALL, DepthImage.BIG},
+                new String[] {Tr.s(R.string.time_tiny), Tr.s(R.string.size_small), Tr.s(R.string.time_big)});
         toggle(SettingsIndex.WEATHER, "weather", true);
         final View tempUnit = boolChoice(SettingsIndex.TEMP_UNIT, U.P_TEMP_F, false, "\u00b0C", "\u00b0F");
         final View weatherLoc = action(SettingsIndex.WEATHER_PLACE, () -> Weather.locationValue(prefs), this::chooseWeatherLocation);
@@ -1721,6 +1727,7 @@ public class SettingsActivity extends Activity {
             appsFirst.setVisibility(dockNow ? View.GONE : View.VISIBLE);
             oneShelf.setVisibility(dockNow ? View.VISIBLE : View.GONE);
             look.setVisibility(dockNow ? View.VISIBLE : View.GONE);
+            for (View v : new View[] {rowLook, timeAt, timeSize}) v.setVisibility(dockNow && U.page(this) == AppPage.QUIET ? View.VISIBLE : View.GONE);
             if (dockNow != dock) U.MAIN.post(() -> { // Large comes or goes
                 // another size first, while the switch still has the focus to come back to
                 if (page.equals("layout") && !isFinishing() && !isDestroyed() && !rebuilt()) build(false);
