@@ -9699,8 +9699,8 @@ public final class RefreshRegression {
         truth(home.contains("if (!had && (!firstKeyDone || f == null || (!navigated && f.getId() == oldDefault))) focusDefault();"),
                 "Spotlight arriving doesn't pull you off a card you moved to");
         String fd = cut(home, "private void focusDefault() {", "// --- continue watching");
-        truth(ordered(fd, "final int at = inputVersion;", "v.post(() -> {",
-                "if (inputVersion != at || !v.isAttachedToWindow() || v.getId() != defaultFocusId) return;", "if (!takeFocus(v)) return;", "smoothScrollTo(0, 0)"),
+        truth(ordered(fd, "final int at = inputVersion;", "U.MAIN.post(() -> {", "final View v = startingPoint();",
+                "if (inputVersion != at || v == null || !v.isAttachedToWindow()) return;", "if (!takeFocus(v)) return;", "smoothScrollTo(0, 0)"),
                 "a queued move to the start gives way to a newer key, before focusing or scrolling");
         truth(!fd.contains("spotRow.setVisibility"), "More info isn't shown ahead of the move");
         // 1.8.0: the Watchlist drawn again has new cards; the starting point was one that's gone (Classic, no TMDB key)
@@ -13860,6 +13860,9 @@ public final class RefreshRegression {
         }
         String home = code(readSource("HomeActivity.java"));
         truth(!home.contains("setOnClickListener(v -> Apps.launch(this, a))"), "OK on the row opens a folder, whatever the layout");
+        String first = cut(home, "private void focusDefault() {", "\n    }\n");
+        truth(ordered(first, "U.MAIN.post(() -> {", "startingPoint()", "inputVersion != at"), "the highlight goes to what's first when it's set, not to a tile replaced meanwhile");
+        truth(ordered(cut(home, "private void loadApps(boolean onlyIfChanged) {", "\n    }\n"), "fillRows();", "if (!firstKeyDone) focusDefault();"), "and again once a start's apps are there");
         String menu = cut(home, "private void folderMenu(final Apps.App a) {", "\n    }\n");
         for (String it : new String[] {"fo_add", "fo_rename", "fo_apart"}) truth(menu.contains("ids.add(R.string." + it + ")") && menu.contains("pick == R.string." + it), "a folder's menu does what it says: " + it);
         truth(menu.contains("} else startDockMove(a.pkg);"), "and moves it");

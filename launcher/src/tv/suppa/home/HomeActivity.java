@@ -3904,11 +3904,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void focusDefault() {
-        final View v = startingPoint();
         final int at = inputVersion;
-        if (v != null) v.post(() -> {
-            // a key pressed since decides where focus goes; a Home rebuilt meanwhile has its own starting point
-            if (inputVersion != at || !v.isAttachedToWindow() || v.getId() != defaultFocusId) return;
+        // Asked for again when it runs (2.0.0): on a start the row is filled twice, and the tile of the first time is
+        // gone by then, which left the highlight on the first button at the top.
+        U.MAIN.post(() -> {
+            final View v = startingPoint();
+            // a key pressed since decides where focus goes
+            if (inputVersion != at || v == null || !v.isAttachedToWindow()) return;
             if (!takeFocus(v)) return; // More info shows only as it takes focus
             ViewGroup p = (ViewGroup) v.getParent();
             if (p != null && p.getParent() instanceof HorizontalScrollView) ((HorizontalScrollView) p.getParent()).smoothScrollTo(0, 0);
@@ -6357,6 +6359,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 appsSig = sig;
                 apps = list;
                 fillRows();
+                if (!firstKeyDone) focusDefault(); // a start: your first app is only there now
                 if (searchSheet != null) searchSheet.appsChanged(); // a search on screen follows the new list (F3)
             });
         });
