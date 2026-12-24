@@ -789,10 +789,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             getWindow().setBackgroundDrawable(null);
         };
         if (at == null) small = false;
-        if (ms <= 0) { r.setScaleX(scale); r.setScaleY(scale); r.setTranslationX(x); r.setTranslationY(y); end.run(); return; }
+        if (ms <= 0) { r.setLayerType(View.LAYER_TYPE_NONE, null); r.setScaleX(scale); r.setScaleY(scale); r.setTranslationX(x); r.setTranslationY(y); end.run(); return; }
         hold(true);
-        r.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(ms).withLayer()
-                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).withEndAction(end).start();
+        V.asPicture(r, r.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(ms)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)), end);
     }
 
     /** The picture behind Home's apps now, for Settings' sample of the show page. */

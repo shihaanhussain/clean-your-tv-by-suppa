@@ -1235,8 +1235,8 @@ public class SettingsActivity extends Activity {
             if (want && !HomeActivity.showSmall(at, ms)) return;
             smallOn = want;
             if (!want) HomeActivity.showSmall(null, ms);
-            sheet.animate().translationX(want ? end - sheet.getRight() : 0).setDuration(ms).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).withLayer()
-                    .withEndAction(() -> { if (smallOn) railCol.setAlpha(0f); }).start();
+            V.asPicture(sheet, sheet.animate().translationX(want ? end - sheet.getRight() : 0).setDuration(ms).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)),
+                    () -> { if (smallOn) railCol.setAlpha(0f); });
             if (!want) railCol.setAlpha(1f);
             peekBadge.setVisibility(!want && isPeekCategory(page) ? View.VISIBLE : View.GONE);
             behind.preview(want || isPeekCategory(page), true);

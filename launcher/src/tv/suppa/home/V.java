@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.ViewPropertyAnimator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -206,6 +207,22 @@ final class V {
     static float still(float v) { return scale > base ? v * base / scale : v; }
 
     static int dp(float v) { return Math.round(v * scale); }
+
+    private static final long PICTURE_MS = 48;
+
+    /**
+     * {@code v} moves as one picture: it's painted into it first and moves three frames later. A slow chip that did both
+     * at once stumbled right at the start, where the movement is fastest (2.1.0).
+     */
+    static void asPicture(View v, ViewPropertyAnimator a, Runnable end) {
+        final boolean moves = a.getDuration() > 0;
+        // Not withLayer(): that waits for the graphics chip as the movement starts, 40 ms on a projector
+        v.setLayerType(moves ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE, null);
+        a.setStartDelay(moves ? PICTURE_MS : 0).withEndAction(() -> {
+            v.setLayerType(View.LAYER_TYPE_NONE, null);
+            end.run();
+        }).start();
+    }
     static float dpf(float v) { return v * scale; }
 
     // ------------------------------------------------------------------ Archivo

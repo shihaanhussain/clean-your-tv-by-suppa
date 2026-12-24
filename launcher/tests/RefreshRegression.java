@@ -13423,9 +13423,13 @@ public final class RefreshRegression {
         truth(details.contains("Finish.art(0.24f)") && details.contains("private float artAlpha()"), "the card's picture stays as quiet as it was");
         // Both movements are one picture that moves (a TV's graphics chip redraws little else in time)
         String moreCode = cut(details, "private void more(boolean on) {", "\n    }\n"), shrink = cut(home, "private void shrink(final float[] at, int ms) {", "\n    }\n");
-        truth(moreCode.contains(".withLayer()") && moreCode.contains("castShade.animate().alpha(") && !moreCode.contains("bottom}) v.animate()"), "the cast comes up as one picture");
-        truth(shrink.contains(".withLayer()") && !shrink.contains("fadeUi(true)"), "Home gets smaller as one picture, its own things already on it");
-        truth(ordered(shrink, "r.animate().cancel();", "final Runnable end = () -> {", "hold(false);", "hold(true);", "r.animate().scaleX(scale)"),
+        truth(moreCode.contains("V.asPicture(titlePage, titlePage.animate()") && moreCode.contains("castShade.animate().alpha(") && !moreCode.contains("bottom}) v.animate()"), "the cast comes up as one picture");
+        truth(shrink.contains("V.asPicture(r, r.animate()") && !shrink.contains("fadeUi(true)"), "Home gets smaller as one picture, its own things already on it");
+        String asPicture = cut(readSource("V.java"), "static void asPicture(View v, ViewPropertyAnimator a, Runnable end) {", "\n    }\n");
+        truth(ordered(asPicture, "LAYER_TYPE_HARDWARE", "setStartDelay(moves ? PICTURE_MS : 0)", "v.setLayerType(View.LAYER_TYPE_NONE, null);", "end.run();") && !code(asPicture).contains("withLayer()") && !asPicture.contains("buildLayer"),
+                "painted first, moved after, and nothing waits for the chip: it stumbled at the start");
+        truth(cut(code(readSource("SettingsActivity.java")), "private void updateSmall() {", "\n    }\n").contains("V.asPicture(sheet, sheet.animate().translationX("), "the panel beside it the same way, at the same moment");
+        truth(ordered(shrink, "r.animate().cancel();", "final Runnable end = () -> {", "hold(false);", "hold(true);", "V.asPicture(r, r.animate()"),
                 "nothing on that picture moves meanwhile, or it would be painted anew for every frame");
         String holdCode = cut(home, "private void hold(boolean still) {", "\n    }\n");
         truth(holdCode.contains("atmosphere.hold(still);") && holdCode.contains("wall.pause();") && holdCode.contains("Glass.stop();")

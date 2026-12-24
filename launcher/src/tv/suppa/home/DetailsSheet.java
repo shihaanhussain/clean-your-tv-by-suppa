@@ -454,7 +454,7 @@ final class DetailsSheet {
             bottom.setAlpha(0f);
             // The cast waits under the screen's edge: the page is moved down by as much as it takes, whatever comes in
             bottom.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (!more) { titlePage.animate().cancel(); titlePage.setTranslationY(hidden()); }
+                if (!more) { titlePage.animate().cancel(); titlePage.setLayerType(View.LAYER_TYPE_NONE, null); titlePage.setTranslationY(hidden()); }
                 downHint.setVisibility(!isPerson() && (castCol.getVisibility() == View.VISIBLE || simCol.getVisibility() == View.VISIBLE) ? View.VISIBLE : View.GONE);
             });
         }
@@ -618,8 +618,8 @@ final class DetailsSheet {
         int ms = U.prefs(act).getBoolean(U.P_REDUCED_MOTION, false) ? 0 : 300;
         // The page moves as one picture: nothing in it changes on the way, only the shade behind it
         if (on) { div.setAlpha(1f); bottom.setAlpha(1f); }
-        titlePage.animate().translationY(on ? 0 : hidden()).setDuration(ms).setInterpolator(new DecelerateInterpolator(1.6f)).withLayer()
-                .withEndAction(() -> { if (!more) { div.setAlpha(0f); bottom.setAlpha(0f); } }).start();
+        V.asPicture(titlePage, titlePage.animate().translationY(on ? 0 : hidden()).setDuration(ms).setInterpolator(new DecelerateInterpolator(1.6f)),
+                () -> { if (!more) { div.setAlpha(0f); bottom.setAlpha(0f); } });
         downHint.animate().alpha(on ? 0f : 1f).setDuration(ms / 2).start();
         castShade.animate().alpha(on ? 1f : 0f).setDuration(ms).start();
     }
