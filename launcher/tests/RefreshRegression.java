@@ -6013,6 +6013,18 @@ public final class RefreshRegression {
                 "the screensaver comes under Customize after the four steps, and not where Amazon's always shows");
         equal("Film artwork and the time when nobody\u2019s using the TV", Tr.s(R.string.check_saver_help), "it says what you'd see");
         equal(4, count(cut(settings, "private int setupDoneCount() {", "private void buildSetupChecklist() {"), "n++;"), "still four steps to finish");
+        // the owner's pictures are the owner's: everybody else says what they want behind their apps
+        truth(SettingsActivity.asksPictures(false, 0), "a new TV asks once");
+        truth(!SettingsActivity.asksPictures(true, 0) && !SettingsActivity.asksPictures(false, 3), "not after a choice, nor with pictures on the TV");
+        truth(settings.contains("} else if (\"setup\".equals(page) && asksPictures(prefs.contains(Wallpapers.P_MODE), Wallpapers.count(this))) {\n            root.post(this::askPictures);"),
+                "asked when Settings opens on the checklist, not when you only pass it");
+        truth(ordered(list, "R.string.check_pictures)", "this::backdropLabel, this::askPictures);", "R.string.check_hide"), "and it's a row there, to answer later");
+        String ask = cut(settings, "private void askPictures() {", "\n    }");
+        truth(ordered(ask, "if (!prefs.contains(Wallpapers.P_MODE))", "R.string.check_pictures_ask", "R.string.check_pictures_films", "R.string.check_pictures_own", "setBackdrop(which == 1)"), "Back leaves film artwork, and it won't ask again");
+        String set = cut(settings, "private void setBackdrop(boolean photos) {", "\n    }");
+        truth(set.contains("if (photos ? Wallpapers.count(this) == 0 : TextUtils.isEmpty(prefs.getString(\"tmdb_key\", \"\"))) {") && set.contains("showPhoneSetup();"),
+                "what's missing for the choice, photos or the key, is what comes next");
+        truth(!Tr.s(R.string.look_backdrop_help_for, "x").contains("30 minutes"), "how often pictures change is a choice now");
         truth(SettingsIndex.AMBIENT.help().contains("OK opens the title"), "Ambient mode after says what OK does");
     }
 

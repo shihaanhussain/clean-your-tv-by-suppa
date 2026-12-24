@@ -1240,8 +1240,8 @@
     <!-- en: Optional weather and seasonal effects drifting behind your Home artwork -->
     <string name="atmo_help">Optionele weer- en seizoenseffecten die achter de afbeeldingen van je startscherm zweven</string>
 
-    <!-- en: What fills the screen behind Home for %s: the film or series in focus, or your own wallpapers (a new one every 30 minutes) -->
-    <string name="look_backdrop_help_for">Wat er voor %s achter het startscherm te zien is: de geselecteerde film of serie, of je eigen wallpapers (elke 30 minuten een andere)</string>
+    <!-- en: What fills the screen behind Home for %s: the film or series in focus, or your own wallpapers -->
+    <string name="look_backdrop_help_for">Wat er voor %s achter het startscherm te zien is: de geselecteerde film of serie, of je eigen wallpapers</string>
 
     <!-- en: Your wallpapers (none yet) -->
     <string name="backdrop_photos_none">Je wallpapers (nog geen)</string>
@@ -1700,6 +1700,24 @@
         <item quantity="one">✓ Toegestaan · %d titel</item>
         <item quantity="other">✓ Toegestaan · %d titels</item>
     </plurals>
+
+    <!-- en: Pictures behind your apps -->
+    <string name="check_pictures">Beelden achter je apps</string>
+
+    <!-- en: Film and show artwork, or your own photos -->
+    <string name="check_pictures_help">Beelden uit films en series, of je eigen foto\'s</string>
+
+    <!-- en: What do you want behind your apps? -->
+    <string name="check_pictures_ask">Wat wil je achter je apps zien?</string>
+
+    <!-- en: Film and show artwork comes from TMDB and needs your own free key. Your own photos come from your phone. Change it any time in Look & feel. -->
+    <string name="check_pictures_text">Beelden uit films en series komen van TMDB en vragen om je eigen gratis sleutel. Je eigen foto\'s komen van je telefoon. Je wijzigt het altijd bij Uiterlijk.</string>
+
+    <!-- en: Film and show artwork -->
+    <string name="check_pictures_films">Beelden uit films en series</string>
+
+    <!-- en: My own photos -->
+    <string name="check_pictures_own">Mijn eigen foto\'s</string>
 
     <!-- en: Film artwork and the time when nobody’s using the TV -->
     <string name="check_saver_help">Filmbeelden en de tijd wanneer niemand de tv gebruikt</string>

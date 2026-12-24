@@ -459,7 +459,7 @@
     <string name="atmo_autumn">Autumn</string>
     <string name="atmo_needs_weather">Turn on Weather under Home &amp; ambient to follow your local forecast</string>
     <string name="atmo_help">Optional weather and seasonal effects drifting behind your Home artwork</string>
-    <string name="look_backdrop_help_for">What fills the screen behind Home for %s: the film or series in focus, or your own wallpapers (a new one every 30 minutes)</string>
+    <string name="look_backdrop_help_for">What fills the screen behind Home for %s: the film or series in focus, or your own wallpapers</string>
     <string name="backdrop_photos_none">Your wallpapers (none yet)</string>
     <string name="wall_help">Up to %d of your own pictures, added with Phone setup (QR). Shared by everyone on this TV</string>
     <string name="wall_add_with_phone">Add your wallpapers with your phone: they show as soon as they\'re on the TV</string>
@@ -630,6 +630,12 @@
         <item quantity="one">✓ Allowed · %d title</item>
         <item quantity="other">✓ Allowed · %d titles</item>
     </plurals>
+    <string name="check_pictures">Pictures behind your apps</string>
+    <string name="check_pictures_help">Film and show artwork, or your own photos</string>
+    <string name="check_pictures_ask">What do you want behind your apps?</string>
+    <string name="check_pictures_text">Film and show artwork comes from TMDB and needs your own free key. Your own photos come from your phone. Change it any time in Look &amp; feel.</string>
+    <string name="check_pictures_films">Film and show artwork</string>
+    <string name="check_pictures_own">My own photos</string>
     <string name="check_saver_help">Film artwork and the time when nobody’s using the TV</string>
     <string name="check_hide">Hide setup checklist</string>
     <string name="check_hide_help">Hides it from the menu and stops opening it by itself. It stays in Backup &amp; updates</string>

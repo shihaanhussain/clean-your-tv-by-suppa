@@ -69,7 +69,7 @@ Open one of their streaming apps to see it still plays. Undo: put both old value
 2. Run `windows/install-suppa.bat` or `mac/install-suppa.command`: they remember the old home screen, install SuppA and give it the Home button. They wait for a key at the end.
 3. Take a screenshot (`adb exec-out screencap -p > home.png`) and look at it. Then press Home from another app and see that SuppA opens.
 4. Ask which apps go in the row, in which order, at most 20: `adb shell am broadcast -n tv.suppa.home/.ConfigReceiver --es dock pkg1,pkg2`.
-5. Film artwork needs the owner's own free TMDB key, typed on the TV or the phone page: **Settings → Setup checklist**.
+5. Ask what they want behind their apps: **film and show artwork** (needs their own free TMDB key, typed on the TV or the phone page) or **their own photos** (added with the phone page). Both are under **Settings → Setup checklist → Pictures behind your apps**. Don't download film stills for them.
 
 Don't promise a home screen on a TV that refuses it. If the install fails with a verification error, the maker blocks it: the cleanup still stands.
 

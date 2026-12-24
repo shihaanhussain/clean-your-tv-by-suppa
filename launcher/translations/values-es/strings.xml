@@ -1240,8 +1240,8 @@
     <!-- en: Optional weather and seasonal effects drifting behind your Home artwork -->
     <string name="atmo_help">Efectos meteorológicos y de temporada opcionales que flotan tras las imágenes de la pantalla de inicio</string>
 
-    <!-- en: What fills the screen behind Home for %s: the film or series in focus, or your own wallpapers (a new one every 30 minutes) -->
-    <string name="look_backdrop_help_for">Lo que se ve tras la pantalla de inicio para %s: la película o serie seleccionada, o tus fondos de pantalla (uno nuevo cada 30 minutos)</string>
+    <!-- en: What fills the screen behind Home for %s: the film or series in focus, or your own wallpapers -->
+    <string name="look_backdrop_help_for">Lo que se ve tras la pantalla de inicio para %s: la película o serie seleccionada, o tus fondos de pantalla</string>
 
     <!-- en: Your wallpapers (none yet) -->
     <string name="backdrop_photos_none">Tus fondos de pantalla (aún ninguno)</string>
@@ -1700,6 +1700,24 @@
         <item quantity="one">✓ Permitido · %d título</item>
         <item quantity="other">✓ Permitido · %d títulos</item>
     </plurals>
+
+    <!-- en: Pictures behind your apps -->
+    <string name="check_pictures">Imágenes tras tus aplicaciones</string>
+
+    <!-- en: Film and show artwork, or your own photos -->
+    <string name="check_pictures_help">Imágenes de películas y series, o tus propias fotos</string>
+
+    <!-- en: What do you want behind your apps? -->
+    <string name="check_pictures_ask">¿Qué quieres ver detrás de tus aplicaciones?</string>
+
+    <!-- en: Film and show artwork comes from TMDB and needs your own free key. Your own photos come from your phone. Change it any time in Look & feel. -->
+    <string name="check_pictures_text">Las imágenes de películas y series vienen de TMDB y necesitan tu propia clave gratuita. Tus fotos llegan desde el móvil. Cámbialo cuando quieras en Aspecto.</string>
+
+    <!-- en: Film and show artwork -->
+    <string name="check_pictures_films">Imágenes de películas y series</string>
+
+    <!-- en: My own photos -->
+    <string name="check_pictures_own">Mis propias fotos</string>
 
     <!-- en: Film artwork and the time when nobody’s using the TV -->
     <string name="check_saver_help">Fotogramas de cine y la hora cuando nadie usa la TV</string>

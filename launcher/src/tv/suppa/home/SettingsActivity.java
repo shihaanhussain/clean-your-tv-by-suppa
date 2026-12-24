@@ -427,6 +427,8 @@ public class SettingsActivity extends Activity {
             root.post(this::showPhoneSetup);
         } else if (autoAddProfile) {
             root.post(this::startAddProfile);
+        } else if ("setup".equals(page) && asksPictures(prefs.contains(Wallpapers.P_MODE), Wallpapers.count(this))) {
+            root.post(this::askPictures);
         } else if (getIntent() != null && getIntent().hasExtra(EXTRA_INSTALL_UPDATE)) {
             long ticket = getIntent().getLongExtra(EXTRA_INSTALL_UPDATE, 0L);
             getIntent().removeExtra(EXTRA_INSTALL_UPDATE); // once: not again when Settings is rebuilt
@@ -1560,17 +1562,33 @@ public class SettingsActivity extends Activity {
         return n == 0 ? Tr.s(R.string.none) : Tr.n(R.plurals.on_this_tv, n);
     }
 
+    /** Whether a new TV is asked what goes behind its apps: once, and never where somebody chose or has pictures on it. */
+    static boolean asksPictures(boolean chosen, int photos) {
+        return !chosen && photos == 0;
+    }
+
+    /** What a new TV shows behind its apps; also a row of the checklist. */
+    private void askPictures() {
+        // asked once: Back leaves film artwork, what Home shows anyway
+        if (!prefs.contains(Wallpapers.P_MODE)) prefs.edit().putString(Wallpapers.P_MODE, Wallpapers.MODE_TITLES).apply();
+        glassMenu.show(Tr.s(R.string.check_pictures_ask), Tr.s(R.string.check_pictures_text),
+                new String[] {Tr.s(R.string.check_pictures_films), Tr.s(R.string.check_pictures_own)}, -1, which -> setBackdrop(which == 1));
+    }
+
+    /** Uses it, and opens the phone page when what it needs isn't here yet: your photos, or your TMDB key. */
+    private void setBackdrop(boolean photos) {
+        prefs.edit().putString(Wallpapers.P_MODE, photos ? Wallpapers.MODE_PHOTOS : Wallpapers.MODE_TITLES).apply();
+        for (Runnable r : refreshers) r.run();
+        if (photos ? Wallpapers.count(this) == 0 : TextUtils.isEmpty(prefs.getString("tmdb_key", ""))) {
+            if (photos) say(Tr.s(R.string.wall_add_with_phone), Toast.LENGTH_LONG);
+            showPhoneSetup();
+        }
+    }
+
     private void pickBackdrop() {
         final boolean photos = photosBackdrop();
         String[] opts = {(photos ? "" : "\u2713  ") + Tr.s(R.string.films_series), (photos ? "\u2713  " : "") + SettingsIndex.WALLPAPERS.title()};
-        glassMenu.show(SettingsIndex.BACKDROP.title(), opts, photos ? 1 : 0, which -> {
-            prefs.edit().putString(Wallpapers.P_MODE, which == 1 ? Wallpapers.MODE_PHOTOS : Wallpapers.MODE_TITLES).apply();
-            for (Runnable r : refreshers) r.run();
-            if (which == 1 && Wallpapers.count(this) == 0) {
-                say(Tr.s(R.string.wall_add_with_phone), Toast.LENGTH_LONG);
-                showPhoneSetup();
-            }
-        });
+        glassMenu.show(SettingsIndex.BACKDROP.title(), opts, photos ? 1 : 0, which -> setBackdrop(which == 1));
     }
 
     private void wallpapersMenu() {
@@ -2242,6 +2260,8 @@ public class SettingsActivity extends Activity {
             section(Tr.s(R.string.sec_customize));
             action(SettingsIndex.SCREENSAVER.title(), Tr.s(R.string.check_saver_help), this::screensaverValue, this::tvScreensaver);
         }
+        section(Tr.s(R.string.sec_backdrop_mood));
+        action(Tr.s(R.string.check_pictures), Tr.s(R.string.check_pictures_help), this::backdropLabel, this::askPictures);
         // GitHub #5 (1.6.1): done with it, or don't need every step? Off by default; the rail entry stays while you're
         // here, and the steps keep their real count.
         section(Tr.s(R.string.sec_when_done));
