@@ -1,6 +1,6 @@
 # SuppA · Help, setup & privacy
 
-Setup options, troubleshooting, privacy details and credits for SuppA 2.1.0. Back to the [README](../README.md), or see [Features & Live TV](features.md) and [Build & tools](build-and-tools.md).
+Setup options, troubleshooting, privacy details and credits for SuppA 2.1.1. Back to the [README](../README.md), or see [Features & Live TV](features.md) and [Build & tools](build-and-tools.md).
 
 ## Install from a computer
 

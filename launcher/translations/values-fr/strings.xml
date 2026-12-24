@@ -374,16 +374,16 @@
     <string name="set_layout_apps_by_use">Applis les plus utilisées en premier</string>
 
     <!-- en: The apps you open most move to the front and Settings stays last. Moving an app yourself turns this off -->
-    <string name="set_layout_apps_by_use_help">Les applis que tu ouvres le plus passent devant et Paramètres reste à la fin. Déplacer une appli toi-même désactive cette option</string>
+    <string name="set_layout_apps_by_use_help">Les applis que vous ouvrez le plus passent devant et Paramètres reste à la fin. Déplacer une appli vous-même désactive cette option</string>
 
     <!-- en: sort order rearrange automatic often used favourites -->
     <string name="set_layout_apps_by_use_words">trier ordre automatique souvent utilisées favorites</string>
 
     <!-- en: App row style -->
-    <string name="set_layout_row_look">Style de la rangée d’apps</string>
+    <string name="set_layout_row_look">Style de la rangée d’applis</string>
 
     <!-- en: Dark tiles behind your apps, or only their logos on the picture. The app you are on keeps its tile -->
-    <string name="set_layout_row_look_help">Des vignettes sombres derrière vos apps, ou seulement leurs logos sur l’image. L’app sélectionnée garde sa vignette</string>
+    <string name="set_layout_row_look_help">Des vignettes sombres derrière vos applis, ou seulement leurs logos sur l’image. L’appli sélectionnée garde sa vignette</string>
 
     <!-- en: logos only dark tiles transparent background outline quiet row -->
     <string name="set_layout_row_look_words">logos seuls vignettes sombres transparent fond contour</string>
@@ -503,7 +503,7 @@
     <string name="set_start_opens">S\'ouvre à l\'allumage</string>
 
     <!-- en: Home, or an app you pick, when the TV turns on -->
-    <string name="set_start_opens_help">L\'accueil, ou une app de votre choix, quand la TV s\'allume</string>
+    <string name="set_start_opens_help">L\'accueil, ou une appli de votre choix, quand la TV s\'allume</string>
 
     <!-- en: power on start boot launch app autostart turn on open -->
     <string name="set_start_opens_words">allumer démarrage app lancement ouvrir</string>
@@ -518,13 +518,13 @@
     <string name="set_kid_pin">Code du verrou enfant</string>
 
     <!-- en: Four digits for the apps you lock and for TV time -->
-    <string name="set_kid_pin_help">Quatre chiffres pour les apps verrouillées et le temps de télé</string>
+    <string name="set_kid_pin_help">Quatre chiffres pour les applis verrouillées et le temps de télé</string>
 
     <!-- en: child kids parental control pin password lock children family -->
     <string name="set_kid_pin_words">enfants contrôle parental code pin mot de passe verrou famille</string>
 
     <!-- en: Locked apps -->
-    <string name="set_kid_apps">Apps verrouillées</string>
+    <string name="set_kid_apps">Applis verrouillées</string>
 
     <!-- en: These ask for the PIN every time they open -->
     <string name="set_kid_apps_help">Elles demandent le code à chaque ouverture</string>
@@ -536,7 +536,7 @@
     <string name="set_kid_limit">Temps de télé par jour</string>
 
     <!-- en: When it runs out, apps ask for the PIN. Home stays open -->
-    <string name="set_kid_limit_help">Une fois écoulé, les apps demandent le code. L\'accueil reste ouvert</string>
+    <string name="set_kid_limit_help">Une fois écoulé, les applis demandent le code. L\'accueil reste ouvert</string>
 
     <!-- en: screen time limit kids daily hours parental -->
     <string name="set_kid_limit_words">temps d\'écran limite enfants quotidien heures</string>
@@ -606,7 +606,7 @@
     <string name="kh_max">Cela fait 12, il n\'y a plus de place</string>
 
     <!-- en: Child lock is on. Now choose the apps to lock, or a TV time -->
-    <string name="kl_is_on">Le verrou enfant est activé. Choisissez maintenant les apps à verrouiller ou un temps de télé</string>
+    <string name="kl_is_on">Le verrou enfant est activé. Choisissez maintenant les applis à verrouiller ou un temps de télé</string>
 
     <!-- en: Change the PIN -->
     <string name="kl_change">Changer le code</string>
@@ -618,7 +618,7 @@
     <string name="kl_service_title">Le verrou enfant a besoin du service du bouton Accueil</string>
 
     <!-- en: SuppA sees which app opens through its Home button service. Turn that on first. -->
-    <string name="kl_service_text">SuppA voit quelle app s\'ouvre grâce à son service du bouton Accueil. Activez-le d\'abord.</string>
+    <string name="kl_service_text">SuppA voit quelle appli s\'ouvre grâce à son service du bouton Accueil. Activez-le d\'abord.</string>
 
     <!-- en: Choose a PIN -->
     <string name="kl_new">Choisissez un code</string>
@@ -2875,7 +2875,7 @@
     <string name="fo_rename">Renommer</string>
 
     <!-- en: Add an app -->
-    <string name="fo_add">Ajouter une app</string>
+    <string name="fo_add">Ajouter une appli</string>
 
     <!-- en: Take the folder apart -->
     <string name="fo_apart">Défaire le dossier</string>
@@ -2884,7 +2884,7 @@
     <string name="fo_out">Sortir du dossier</string>
 
     <!-- en: A folder holds up to %1$d apps -->
-    <string name="fo_full">Un dossier contient jusqu’à %1$d apps</string>
+    <string name="fo_full">Un dossier contient jusqu’à %1$d applis</string>
 
     <!-- en: The dock is full: remove an app first -->
     <string name="hm_dock_full">Le dock est plein : retirez d\'abord une application</string>

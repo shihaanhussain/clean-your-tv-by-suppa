@@ -2930,7 +2930,8 @@ public class SettingsActivity extends Activity {
             return;
         }
         final List<String> opts = new ArrayList<>();
-        for (Profiles.Profile p : kids) opts.add(p.name);
+        boolean timed = KidLock.limit(this) > 0;
+        for (Profiles.Profile p : kids) opts.add(timed ? Tr.s(R.string.kl_used, p.name, Nuvio.duration(KidLock.used(this, p.id))) : p.name);
         if (Profiles.list(this).size() < Profiles.MAX_PROFILES) opts.add(Tr.s(R.string.set_profiles_add_tag));
         glassMenu.show(SettingsIndex.KID_PROFILE.title(), opts.toArray(new String[0]), which -> {
             if (which == kids.size()) addChild();
@@ -2939,8 +2940,10 @@ public class SettingsActivity extends Activity {
     }
 
     private void addChild() {
-        promptProfileName(Tr.s(R.string.prof_new_name), Tr.s(R.string.kc_name), name -> {
-            Profiles.Profile p = Profiles.add(this, name, 0, "icon:panda");
+        List<String> taken = new ArrayList<>();
+        for (Profiles.Profile p : Profiles.list(this)) taken.add(p.name);
+        promptProfileName(Tr.s(R.string.prof_new_name), KidLock.nextName(Tr.s(R.string.kc_name), taken), name -> {
+            Profiles.Profile p = Profiles.add(this, name, 0, KidLock.animal(KidLock.children(this, true).size()));
             if (p == null) {
                 say(Tr.s(R.string.prof_max, Profiles.MAX_PROFILES), Toast.LENGTH_SHORT);
                 return;
@@ -2968,7 +2971,10 @@ public class SettingsActivity extends Activity {
         final android.content.Context app = getApplicationContext();
         U.IO.execute(() -> {
             final List<String[]> apps = new ArrayList<>(); // {name, package}
-            for (Apps.App a : Apps.load(app)) if (!kids || KidLock.forKids(a.pkg, a.label)) apps.add(new String[] {a.label, a.pkg});
+            for (Apps.App a : Apps.load(app)) {
+                boolean fits = KidLock.forKids(a.pkg, a.label) && (!Apps.cameWithTv(app, a.pkg) || !KidLock.tvsOwn(a.pkg, android.os.Build.MANUFACTURER));
+                if (!kids || fits) apps.add(new String[] {a.label, a.pkg});
+            }
             Collections.sort(apps, (x, y) -> x[0].compareToIgnoreCase(y[0]));
             U.MAIN.post(() -> { if (!isFinishing() && !isDestroyed()) showKidApps(apps, 0, kids, child); });
         });
@@ -2999,7 +3005,10 @@ public class SettingsActivity extends Activity {
 
     private CharSequence kidLimitLabel() {
         int min = KidLock.limit(this);
-        return min == 0 ? Tr.s(R.string.off) : Tr.s(R.string.kl_used, kidSpan(min), Nuvio.duration(KidLock.used(this)));
+        if (min == 0) return Tr.s(R.string.off);
+        List<Profiles.Profile> kids = KidLock.children(this, true);
+        if (kids.size() > 1) return kidSpan(min); // each child's minutes are in kidProfiles()
+        return Tr.s(R.string.kl_used, kidSpan(min), Nuvio.duration(KidLock.used(this, kids.isEmpty() ? null : kids.get(0).id)));
     }
 
     private static String kidSpan(int min) {

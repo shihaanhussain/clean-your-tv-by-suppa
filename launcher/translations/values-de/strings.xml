@@ -563,7 +563,7 @@
     <string name="set_kid_profile">Kinderprofil</string>
 
     <!-- en: Opens the kids\' home with its own apps. The other profiles then ask for the PIN when the TV starts -->
-    <string name="set_kid_profile_help">Öffnet das Zuhause für Kinder mit eigenen Apps. Die anderen Profile fragen dann beim Einschalten nach der PIN</string>
+    <string name="set_kid_profile_help">Öffnet den Startbildschirm für Kinder mit eigenen Apps. Die anderen Profile fragen dann beim Einschalten nach der PIN</string>
 
     <!-- en: child kids profile person family account pin who is watching -->
     <string name="set_kid_profile_words">kind kinder profil person familie konto pin wer schaut</string>

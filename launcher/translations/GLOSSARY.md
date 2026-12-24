@@ -19,7 +19,7 @@ language's `strings.xml` (and say so in the commit). Add a row before using a ne
 
 ## Names that stay as they are
 
-SuppA, SuppA, Ambient (SuppA's screensaver and ambient mode), Cinema Dock, Art-Frame, Frost, Crystal and
+SuppA, Ambient (SuppA's screensaver and ambient mode), Cinema Dock, Art-Frame, Frost, Crystal and
 Basalt (the finishes), Fire TV, Google TV,
 Android TV, Android, Shield, NVIDIA, Amazon, Amazon's Ambient Experience, Netflix, Nuvio, Stremio, TMDB, IMDb,
 ADB, QR, OK, m3u. Buttons Android names itself ("Media play pause") stay English.

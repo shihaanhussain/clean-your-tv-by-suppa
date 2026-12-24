@@ -13407,6 +13407,21 @@ public final class RefreshRegression {
         truth(ordered(cut(home, "private final Runnable wakePicker = () -> {", "\n    };\n"), "if (asksWho()) KidLock.setAsking(this, KidLock.anyChild(this));", "Opening.due("), "asked from the moment the TV starts: not only once the welcome has lifted");
         truth(ordered(cut(settings, "private void kidsRow(", "\n    }\n"), "KidLock.children(this, true)", "if (kids.size() > 1) kidProfiles();", "else plain.run();"), "with a child's profile the two rows under it are that child's, not a second kids' home beside it");
         truth(cut(readSource("KidsHome.java"), "private void build(", "\n    }\n").contains("page.setClickable(true);\n        page.setFocusable(false); //"), "the highlight is a tile's, never the page's own: after the profile list no button did anything");
+        truth(KidLock.tvsOwn("com.epson.projector.update", "EPSON") && KidLock.tvsOwn("com.sony.dtv.calibrationmonitor", "Sony") && KidLock.tvsOwn("com.mediatek.tv.systemupdater", "Sony") && KidLock.tvsOwn("com.android.vending", "Sony"), "the TV maker's tools and the shop aren't for a child");
+        truth(!KidLock.tvsOwn("com.netflix.ninja", "Sony") && !KidLock.tvsOwn("com.sonyliv", "Sony") && !KidLock.tvsOwn("com.mediatek.wwtv.mediaplayer", "EPSON") && !KidLock.tvsOwn("com.nvidia.geforcenow", "NVIDIA") && !KidLock.tvsOwn("com.disney.disneyplus", "") && !KidLock.tvsOwn("com.disney.disneyplus", null), "what a maker put on the TV to watch, hear or play stays");
+        truth(cut(settings, "private void pickApps(", "\n    }\n").contains("(!Apps.cameWithTv(app, a.pkg) || !KidLock.tvsOwn(a.pkg, android.os.Build.MANUFACTURER))"), "one somebody installed themselves is theirs to choose");
+        equal("used", KidLock.timeKey("used", null), "without a child's profile the TV has one count");
+        equal("used_b7", KidLock.timeKey("used", "b7"), "each child has their own minutes");
+        truth(KidLock.ofTheDay("used") && KidLock.ofTheDay("more") && KidLock.ofTheDay("used_b7") && KidLock.ofTheDay("more_b7") && !KidLock.ofTheDay("limit") && !KidLock.ofTheDay("child_b7") && !KidLock.ofTheDay("pin"), "a new day starts every child's minutes again, and nothing else");
+        String kidLock = readSource("KidLock.java");
+        truth(cut(kidLock, "private static void turnDay(", "\n    }\n").contains("if (ofTheDay(k)) e.remove(k);"), "all of them, not only the one who's watching");
+        truth(cut(kidLock, "static void grownUp(", "\n    }\n").contains(".remove(timeKey(USED, id)).remove(timeKey(MORE, id))"), "their minutes go with the profile");
+        equal("Kids", KidLock.nextName("Kids", java.util.Arrays.asList("Me")), "the first child's name");
+        equal("Kids 2", KidLock.nextName("Kids", java.util.Arrays.asList("Me", "kids")), "the second isn't called the same");
+        equal("Kids 3", KidLock.nextName("Kids", java.util.Arrays.asList("Kids", "Kids 2")), "nor the third");
+        truth(!KidLock.animal(0).equals(KidLock.animal(1)) && KidLock.animal(0).equals("icon:panda") && KidLock.animal(99).startsWith("icon:"), "each child gets another animal");
+        truth(cut(settings, "private void kidProfiles(", "\n    }\n").contains("Tr.s(R.string.kl_used, p.name, Nuvio.duration(KidLock.used(this, p.id)))"), "how long each child watched stands in the list of children: in the row three didn't fit");
+        truth(cut(settings, "private CharSequence kidLimitLabel(", "\n    }\n").contains("if (kids.size() > 1) return kidSpan(min);"), "the row then has the limit alone");
         truth(cut(settings, "private void openProfileActions(", "\n    }\n").contains("if (!isActive && !child)"), "you can't make the profile you're in a child's: there is always a way back");
     }
 

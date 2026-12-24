@@ -58,6 +58,21 @@ final class Apps {
     /** Never listed; a projector's factory tool neither, whose name ends in its model (2.1.0). */
     static boolean hidden(String pkg) { return HIDDEN.contains(pkg) || pkg.startsWith("com.sdmc.keyburn"); }
 
+    /** One known as something to watch, play or listen to. */
+    static boolean watchPlayOrListen(String pkg) {
+        String k = KNOWN.get(pkg);
+        return k != null && !TOOLS.equals(k);
+    }
+
+    /** It was on the TV from the start, updated since or not. */
+    static boolean cameWithTv(Context c, String pkg) {
+        try {
+            return (c.getPackageManager().getApplicationInfo(pkg, 0).flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false; // gone meanwhile
+        }
+    }
+
     /** Default order before the launcher has learned what you use. */
     static final String[] SEED = {
             "com.nuvio.tv.test", "com.nuvio.tv", "com.nuvio.tv.ke", "com.nuvio.enhanced", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom",

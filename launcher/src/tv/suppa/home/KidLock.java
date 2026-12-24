@@ -134,8 +134,7 @@ final class KidLock {
 
     /** The apps on the kids' home as it is now: the child's own, in a child's profile. */
     static Set<String> kids(Context c) {
-        String id = Profiles.activeId(c);
-        return kids(c, child(c, id) ? id : null);
+        return kids(c, watching(c));
     }
 
     /** {@code child}: that profile's; null: the kids' home without one. */
@@ -166,7 +165,41 @@ final class KidLock {
     }
 
     /** No child's profile, or not any more. */
-    static void grownUp(Context c, String id) { prefs(c).edit().remove(CHILD + id).apply(); }
+    static void grownUp(Context c, String id) {
+        prefs(c).edit().remove(CHILD + id).remove(timeKey(USED, id)).remove(timeKey(MORE, id)).apply();
+    }
+
+    private static final String[] ANIMALS = {"panda", "bunny", "penguin", "bear", "cat", "fox"};
+
+    /** The avatar of the {@code n}th child, from 0. */
+    static String animal(int n) { return "icon:" + ANIMALS[n % ANIMALS.length]; }
+
+    /** {@code name}, or "Kids 2" when there's one already. */
+    static String nextName(String name, List<String> taken) {
+        String out = name;
+        for (int n = 2; has(taken, out); n++) out = name + " " + n;
+        return out;
+    }
+
+    private static boolean has(List<String> names, String name) {
+        for (String s : names) if (s.trim().equalsIgnoreCase(name)) return true;
+        return false;
+    }
+
+    // Each child's minutes are their own (2.1.1); without a child's profile in use the TV has one count.
+
+    static String timeKey(String what, String child) { return child == null ? what : what + "_" + child; }
+
+    /** Counted from midnight: every child's minutes, and the time added. */
+    static boolean ofTheDay(String key) {
+        return key.equals(USED) || key.equals(MORE) || key.startsWith(USED + "_") || key.startsWith(MORE + "_");
+    }
+
+    /** The child whose profile is in use, or null. */
+    private static String watching(Context c) {
+        String id = Profiles.activeId(c);
+        return child(c, id) ? id : null;
+    }
 
     /** "Who's watching?" waits for an answer that needs the PIN. Written down: Android may restart SuppA meanwhile. */
     static void setAsking(Context c, boolean on) { if (prefs(c).getBoolean(ASKING, false) != on) prefs(c).edit().putBoolean(ASKING, on).commit(); }
@@ -187,6 +220,17 @@ final class KidLock {
 
     /** One you can choose for them: it has a name of its own, and isn't the TV's settings. */
     static boolean forKids(String pkg, String name) { return !name.matches("[a-z]\\w*(\\.\\w+){2,}") && !pkg.endsWith(".settings"); }
+
+    /**
+     * The shop, or a tool of the TV's {@code maker} or its chip's: updates, calibration, notices. What plays something
+     * (the player for a USB stick, a maker's own game app) isn't one. Pure.
+     */
+    static boolean tvsOwn(String pkg, String maker) {
+        if (pkg.equals("com.android.vending")) return true;
+        if (Apps.watchPlayOrListen(pkg) || pkg.matches(".*(player|photo|album|gallery|video|music|game).*")) return false;
+        List<String> parts = Arrays.asList(pkg.split("\\."));
+        return parts.contains("mediatek") || parts.contains("sdmc") || maker != null && parts.contains(maker.toLowerCase(java.util.Locale.ROOT));
+    }
 
     /** Google's own home, and the side panel that is a part of it. */
     static boolean googles(String pkg) { return "com.google.android.apps.tv.launcherx".equals(pkg) || "com.google.android.tvlauncher".equals(pkg); }
@@ -236,7 +280,9 @@ final class KidLock {
     static int limit(Context c) { return prefs(c).getInt(LIMIT, 0); }
 
     static void setLimit(Context c, int min) {
-        prefs(c).edit().putInt(LIMIT, min).remove(MORE).apply(); // a new limit is the limit
+        SharedPreferences.Editor e = prefs(c).edit().putInt(LIMIT, min);
+        for (String k : prefs(c).getAll().keySet()) if (k.equals(MORE) || k.startsWith(MORE + "_")) e.remove(k); // a new limit is the limit
+        e.apply();
         HomeButtonService.kidChanged();
     }
 
@@ -247,29 +293,34 @@ final class KidLock {
 
     private static void turnDay(SharedPreferences p) {
         int t = today();
-        if (newDay(p.getInt(DAY, 0), t)) p.edit().putInt(DAY, t).remove(USED).remove(MORE).apply();
+        if (!newDay(p.getInt(DAY, 0), t)) return;
+        SharedPreferences.Editor e = p.edit().putInt(DAY, t);
+        for (String k : p.getAll().keySet()) if (ofTheDay(k)) e.remove(k);
+        e.apply();
     }
 
-    static long used(Context c) {
+    static long used(Context c) { return used(c, watching(c)); }
+
+    static long used(Context c, String child) {
         turnDay(prefs(c));
-        return prefs(c).getLong(USED, 0);
+        return prefs(c).getLong(timeKey(USED, child), 0);
     }
 
     static long allowed(Context c) {
         SharedPreferences p = prefs(c);
         turnDay(p);
-        return allowed(p.getInt(LIMIT, 0), p.getLong(MORE, 0));
+        return allowed(p.getInt(LIMIT, 0), p.getLong(timeKey(MORE, watching(c)), 0));
     }
 
     static void count(Context c, long ms) { setUsed(c, used(c) + ms); }
 
     static void setUsed(Context c, long ms) {
         turnDay(prefs(c));
-        prefs(c).edit().putLong(USED, ms).apply();
+        prefs(c).edit().putLong(timeKey(USED, watching(c)), ms).apply();
     }
 
     /** More time, counted from now; {@code min} 0 = the rest of today. */
-    static void give(Context c, int min) { prefs(c).edit().putLong(MORE, min == 0 ? Long.MAX_VALUE - 1 : used(c) + min * 60_000L).apply(); }
+    static void give(Context c, int min) { prefs(c).edit().putLong(timeKey(MORE, watching(c)), min == 0 ? Long.MAX_VALUE - 1 : used(c) + min * 60_000L).apply(); }
 
     static int check(Context c, String pkg, String open) {
         if (!on(c)) return OPEN;

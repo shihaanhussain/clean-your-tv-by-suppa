@@ -4,6 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.1.1](#v211) | 24 Dec 2026 | Each child has their own TV time, and no TV tools among the kids' apps |
 | [v2.1.0](#v210) | 24 Dec 2026 | The film fills its page, Pick for me asks two questions, a kids' home and a child's own profile, true black, your Home beside its settings |
 | [v2.0.3](#v203) | 24 Dec 2026 | Seven small fixes, among them no erotic titles in For you |
 | [v2.0.2](#v202) | 24 Dec 2026 | The update messages lead to SuppA |
@@ -35,6 +36,15 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+## v2.1.1
+
+*24 December 2026.*
+
+- **TV time a day:** with more than one child's profile, each child has their own minutes. The list under **Child's profile** shows how much each has watched today
+- **Child's profile:** a second child gets another name and animal to start from, not the same ones
+- **Apps for the kids** no longer lists the Play Store or the TV maker's own tools, such as updates and calibration. A player for USB sticks stays
+- **French and German:** the same words for the same things throughout
 
 ## v2.1.0
 
