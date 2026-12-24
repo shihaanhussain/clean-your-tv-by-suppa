@@ -90,15 +90,25 @@ final class WideShade extends View {
 
     private static int black(float a) { return Math.round(255 * a) << 24; }
 
+    /**
+     * How dark it gets going down, and where (parts of the height). On true black (2.1.0) it is all black from where the
+     * apps stand; otherwise a little of the picture is left even there.
+     */
+    static float[][] fall(int page, boolean bare, boolean black) {
+        if (page == AppPage.WIDE) return new float[][] {{0, black ? .70f : .62f, black ? 1f : .93f}, {.34f, black ? .58f : .60f, black ? .80f : .88f}};
+        if (black) return new float[][] {{0, bare ? .72f : .6f, 1f}, {bare ? .42f : .46f, .62f, .74f}};
+        return new float[][] {{0, bare ? .72f : .5f, bare ? .92f : .88f}, {bare ? .44f : .48f, .74f, .96f}};
+    }
+
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
         if (w == 0 || h == 0) return;
         final Shader.TileMode end = Shader.TileMode.CLAMP;
+        final float[][] f = fall(page, bare, V.black);
+        down.setShader(new LinearGradient(0, 0, 0, h, new int[] {black(f[0][0]), black(f[0][1]), black(f[0][2])}, f[1], end));
         if (page == AppPage.WIDE) {
-            down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(.62f), black(.93f)}, new float[] {.34f, .60f, .88f}, end));
             corner.setShader(new RadialGradient(w, 0, w * .34f, black(.72f), 0, end));
         } else {
-            down.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, black(bare ? .72f : .5f), black(bare ? .92f : .88f)}, new float[] {bare ? .44f : .48f, .74f, .96f}, end));
-            side.setShader(new LinearGradient(0, 0, w, 0, new int[] {black(.93f), black(.86f), black(.6f), black(.24f), 0}, new float[] {0, .18f, .32f, .46f, .60f}, end));
+            side.setShader(new LinearGradient(0, 0, w, 0, new int[] {black(V.black ? 1f : .93f), black(.86f), black(.6f), black(.24f), 0}, new float[] {0, .18f, .32f, .46f, .60f}, end));
         }
     }
 

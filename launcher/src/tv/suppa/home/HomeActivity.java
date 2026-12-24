@@ -417,7 +417,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 || (whatsNew != null && whatsNew.isOpen())
                 || (glassMenu != null && glassMenu.isOpen())
                 || (detailsSheet != null && detailsSheet.isOpen())
-                || (searchSheet != null && searchSheet.isOpen());
+                || (pickSheet != null && pickSheet.isOpen())
+                || (searchSheet != null && searchSheet.isOpen())
+                || kidsUp();
     }
 
     /**
@@ -677,6 +679,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else {
             refreshProfileChip();
         }
+        shrink(null, 260); // back from Settings
+        kidsHome();
         homeAsked = false;
         resumed = true;
         inFront = true;
@@ -718,6 +722,66 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         U.MAIN.postDelayed(settingsDidntOpen, 1500);
+    }
+
+    /** Home is the small screen beside Settings (2.1.0): this very page, only smaller, so every change is seen as it is. */
+    private boolean small;
+
+    static boolean isSmall() {
+        HomeActivity h = startedCopy == null ? null : startedCopy.get();
+        return h != null && h.small;
+    }
+
+    /** {@code at}: {@link SettingsActivity#small}, null: the whole screen again. False: Home isn't behind Settings. */
+    static boolean showSmall(float[] at, int ms) {
+        HomeActivity h = startedCopy == null ? null : startedCopy.get();
+        if (h == null || !h.started || h.isFinishing() || h.root == null) return false;
+        h.shrink(at, ms);
+        return true;
+    }
+
+    private void shrink(final float[] at, int ms) {
+        if (at == null && !small) return;
+        if (reducedMotion) ms = 0;
+        final View r = root;
+        r.animate().cancel();
+        if (at != null) {
+            if (!small) { // round it, something behind it, and its own things back on it
+                Bitmap b = Glass.latestBlurred();
+                android.graphics.drawable.Drawable behind = b == null ? new android.graphics.drawable.ColorDrawable(0xFF000000 | V.BG)
+                        : new android.graphics.drawable.BitmapDrawable(getResources(), b);
+                behind.setColorFilter(new android.graphics.PorterDuffColorFilter(V.under(0xA6), android.graphics.PorterDuff.Mode.SRC_ATOP));
+                getWindow().setBackgroundDrawable(behind);
+                final float round = V.dpf(15) / at[0];
+                r.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), round); }
+                });
+                r.setClipToOutline(true);
+            }
+            small = true;
+            ui.animate().cancel();
+            ui.setAlpha(1f); // at once: Home then gets smaller as one picture
+        }
+        r.setPivotX(0);
+        r.setPivotY(0);
+        final float scale = at == null ? 1f : at[0], x = at == null ? 0 : at[1], y = at == null ? 0 : at[2];
+        final Runnable end = () -> {
+            if (at != null || small) return;
+            if (settingsOver) fadeUi(false);
+            r.setClipToOutline(false);
+            r.setOutlineProvider(null);
+            getWindow().setBackgroundDrawable(null);
+        };
+        if (at == null) small = false;
+        if (ms <= 0) { r.setScaleX(scale); r.setScaleY(scale); r.setTranslationX(x); r.setTranslationY(y); end.run(); return; }
+        r.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y).setDuration(ms).withLayer()
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).withEndAction(end).start();
+    }
+
+    /** The picture behind Home's apps now, for Settings' sample of the show page. */
+    static Bitmap picture() {
+        HomeActivity h = startedCopy == null ? null : startedCopy.get();
+        return h == null || h.wall == null ? null : h.wall.current();
     }
 
     /** Home's own layer (clock, buttons, spotlight text, dock, shelves) in or out; the backdrop stays. */
@@ -906,6 +970,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (glassMenu != null && glassMenu.isOpen()) glassMenu.dismiss(false);
         if (searchSheet != null && searchSheet.isOpen()) searchSheet.dismiss();
         if (detailsSheet != null && detailsSheet.isOpen()) detailsSheet.dismiss();
+        if (pickSheet != null) pickSheet.dismiss(false);
         if (ambient) exitAmbient(true);
         if (cinemaDock && shelvesOpen) setShelvesOpen(false, false);
         focusDefault();
@@ -922,11 +987,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     @Override public void onBackPressed() {
+        if (kidsUp()) return;
         if (whatsNew != null && whatsNew.handleBack()) return;
         if (profileOverlay != null && profileOverlay.handleBack()) return;
         if (glassMenu != null && glassMenu.handleBack()) return;
         // Details opens on top of Search (a result, a person), so it closes first and Search stays with its results.
         if (detailsSheet != null && detailsSheet.handleBack()) return;
+        if (pickSheet != null && pickSheet.handleBack()) { updateAtmospherePause(); return; }
         if (searchSheet != null && searchSheet.handleBack()) return;
         if (ambient) { exitAmbient(true); return; }
         if (cinemaDock && shelvesOpen) { setShelvesOpen(false, true); return; }
@@ -946,6 +1013,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (e.getAction() == KeyEvent.ACTION_DOWN) intro.skip();
             return true;
         }
+        if (kidsUp()) return kids.key(e); // the kids' home: its tiles, and nothing of Home's
         if (backdrop != null && e.getAction() == KeyEvent.ACTION_DOWN) backdrop.stir();
         okHeld = okHeldAfter(okHeld, e.getAction(), e.getKeyCode()); // past the welcome's own: the Spotlight holds a change while OK is down (1.9.0)
         // A repeat of the Up/Down that's waiting for its rows' layout: that press moves once, when they're laid out
@@ -1193,7 +1261,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || "theme".equals(key) || "art_colours".equals(key)
-                || U.P_ONE_SHELF.equals(key) || U.P_PAGE.equals(key) || U.P_BARE.equals(key)
+                || U.P_ONE_SHELF.equals(key) || U.P_PAGE.equals(key) || U.P_BARE.equals(key) || U.P_BLACK.equals(key) || U.P_SHOW_PAGE.equals(key)
                 || U.P_APPS_FIRST.equals(key) || U.P_CINEMA_DOCK.equals(key) || U.P_HDMI_BUTTON.equals(key)) {
             V.loadTheme(this);
             build(true);
@@ -1338,7 +1406,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Secrets and setup values are handled only by the DUMP-protected ConfigReceiver.
         if (i.getBooleanExtra(EXTRA_ALL_APPS, false)) {
             i.removeExtra(EXTRA_ALL_APPS); // once: not again when Home is recreated with this intent
-            startActivity(new Intent(this, AllAppsActivity.class));
+            if (!KidLock.kidsHome(this)) startActivity(new Intent(this, AllAppsActivity.class));
         }
         if (i.getBooleanExtra(EXTRA_WAKE_PICKER, false)) {
             i.removeExtra(EXTRA_WAKE_PICKER);
@@ -1477,7 +1545,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
 
         ui = new FrameLayout(this);
-        if (settingsOver) ui.setAlpha(0f); // rebuilt behind Settings (a theme or layout change): stays out of its way
+        if (settingsOver && !small) ui.setAlpha(0f); // rebuilt behind Settings (a theme or layout change): stays out of its way
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         if (wideShade != null) backdrop.removeView(wideShade);
         wideShade = null;
@@ -1601,6 +1669,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (target != null) target.post(target::requestFocus);
             }
         });
+        pickSheet = new PickSheet(this, root, (kind, mood) -> { pickNow(kind, mood); updateAtmospherePause(); });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
         profileOverlay = new ProfileOverlay(this, root, new ProfileOverlay.Listener() {
             @Override public void onSelected(Profiles.Profile profile, boolean changed) {
@@ -1650,6 +1719,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadWeather();
         if (barFocus >= 0 && barFocus < topBarBtns.size()) topBarBtns.get(barFocus).requestFocus();
         if (reopenWhatsNew) openWhatsNew();
+        if (kidsUp()) { kids.close(); kidsHome(); } // built again: over the new page
     }
 
     /** Where focus goes when Details closes: the tile it was opened from. If Continue watching or the Watchlist was
@@ -1675,7 +1745,39 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object lastDetailsTag;
     private int lastDetailsIndex;
 
-    private void openDetails(Nuvio.Item item) {
+    private KidsHome kids; // the kids' home, over everything (2.1.0)
+
+    private boolean kidsUp() { return kids != null && kids.isOpen(); }
+
+    /** The kids' home comes up when it's on, and goes when it isn't; its tiles and the time follow. */
+    private void kidsHome() {
+        if (kids == null) kids = new KidsHome(this, root);
+        if (!KidLock.kidsHome(this)) { kids.close(); return; }
+        if (!kidsUp()) { // whatever is open on Home closes under it
+            if (whatsNew != null && whatsNew.isOpen()) whatsNew.dismiss();
+            if (profileOverlay != null && profileOverlay.isOpen()) profileOverlay.dismiss();
+            if (glassMenu != null && glassMenu.isOpen()) glassMenu.dismiss(false);
+            if (detailsSheet != null && detailsSheet.isOpen()) detailsSheet.dismiss();
+            if (pickSheet != null) pickSheet.dismiss(false);
+            if (searchSheet != null && searchSheet.isOpen()) searchSheet.dismiss();
+            if (ambient) exitAmbient(false);
+        }
+        kids.show(apps, wall == null ? null : wall.current());
+    }
+
+    /** The PIN was right. */
+    void leaveKidsHome() {
+        KidLock.setKidsHome(this, false);
+        if (kids != null) kids.close();
+        focusDefault();
+    }
+
+    private PickSheet pickSheet; // Pick for me's two questions (2.1.0)
+
+    private void openDetails(Nuvio.Item item) { openDetails(item, null); }
+
+    /** {@code another}: it was picked for you, and there may be another one. */
+    private void openDetails(Nuvio.Item item, Runnable another) {
         if (item == null || detailsSheet == null) return;
         searchUnderDetails = false;
         View f = getCurrentFocus();
@@ -1683,7 +1785,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         lastDetailsRow = f != null && f.getParent() instanceof ViewGroup ? (ViewGroup) f.getParent() : null;
         lastDetailsTag = f == null ? null : f.getTag();
         lastDetailsIndex = lastDetailsRow == null ? -1 : lastDetailsRow.indexOfChild(f);
-        detailsSheet.show(item);
+        if (another == null) detailsSheet.show(item);
+        else detailsSheet.showPick(item, another);
         updateAtmospherePause();
     }
 
@@ -1714,6 +1817,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 || (profileOverlay != null && profileOverlay.isOpen())
                 || (whatsNew != null && whatsNew.isOpen())
                 || (detailsSheet != null && detailsSheet.isOpen())
+                || (pickSheet != null && pickSheet.isOpen())
                 || (searchSheet != null && searchSheet.isOpen());
         atmosphere.setPaused(pause, started);
     }
@@ -2071,7 +2175,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void maybeShowWhatsNew() {
         if (whatsNewChecked || !resumed || isFinishing() || isDestroyed() || root == null || ambient) return;
         if (wakeAt != 0 || introUp() || (profileOverlay != null && profileOverlay.isOpen()) || (glassMenu != null && glassMenu.isOpen())
-                || (detailsSheet != null && detailsSheet.isOpen()) || (searchSheet != null && searchSheet.isOpen())) return;
+                || (detailsSheet != null && detailsSheet.isOpen()) || (searchSheet != null && searchSheet.isOpen())
+                || (pickSheet != null && pickSheet.isOpen()) || kidsUp()) return;
         whatsNewChecked = true;
         if (!WhatsNew.due(this)) return;
         WhatsNew.markSeen(this); // once: also when Home is left while it's open
@@ -2135,6 +2240,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wakeAt = 0;
         introAt = 0;
         if (introUp()) return; // the same start told twice (the screen, then the helper): the welcome asks when it lifts
+        if (kidsUp()) return; // the kids' home is on: no welcome, no profiles
         if (!fresh || !screenOn()) return; // started in the dark (an update at night): the screen coming on asks
         startAt = introStart;
         if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;
@@ -6433,7 +6539,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 appsSig = sig;
                 apps = list;
                 fillRows();
-                if (!firstKeyDone) focusDefault(); // a start: your first app is only there now
+                if (kidsUp()) kidsHome();
+                else if (!firstKeyDone) focusDefault(); // a start: your first app is only there now
                 if (searchSheet != null) searchSheet.appsChanged(); // a search on screen follows the new list (F3)
             });
         });
@@ -7348,18 +7455,38 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private int leftOf(View v) {
         v.getLocationInWindow(locA);
-        return locA[0];
+        // on the page itself, whatever size it stands at (small beside Settings)
+        return Math.round((locA[0] - root.getTranslationX()) / root.getScaleX());
     }
 
-    /** Pick for me: a title from your own lists, on its own page; nothing there yet: how to get some. */
+    /** Pick for me: two questions, then a title from your own lists on its own page; nothing there yet: how to get some. */
     private void pickForMe() {
-        Nuvio.Item it = PickForMe.next(Watchlist.load(this), prefs.getBoolean(U.P_FY_ON, true) ? fyItems : null, lastPick, new java.util.Random());
-        if (it == null) {
+        if (PickForMe.next(Watchlist.load(this), prefs.getBoolean(U.P_FY_ON, true) ? fyItems : null, lastPick, new java.util.Random()) == null) {
             Toast.makeText(this, Tr.s(R.string.hm_pick_empty), Toast.LENGTH_LONG).show();
             return;
         }
+        pickSheet.show();
+        updateAtmospherePause();
+    }
+
+    /** One for those answers (2.1.0). Nothing like it on your lists: it says so, and picks from all of them. */
+    private void pickNow(final int kind, final int mood) {
+        final List<Nuvio.Item> mine = Watchlist.load(this), suggested = prefs.getBoolean(U.P_FY_ON, true) ? fyItems : null;
+        final java.util.Random dice = new java.util.Random();
+        Nuvio.Item it = PickForMe.next(mine, suggested, lastPick, dice, kind, mood);
+        if (it == null) {
+            Toast.makeText(this, Tr.s(R.string.hm_pick_none), Toast.LENGTH_LONG).show();
+            it = PickForMe.next(mine, suggested, lastPick, dice, PickForMe.ANY, PickForMe.ANY);
+        }
+        if (it == null) return;
+        if (detailsSheet.isOpen() && trendKey(it).equals(lastPick)) { // asked for another one, and there is none
+            Toast.makeText(this, Tr.s(R.string.hm_pick_last), Toast.LENGTH_LONG).show();
+            return;
+        }
         lastPick = trendKey(it);
-        openDetails(it);
+        final Runnable another = () -> pickNow(kind, mood);
+        if (detailsSheet.isOpen()) detailsSheet.showPick(it, another);
+        else openDetails(it, another);
     }
 
     /** Under a show's name on the page: the episode, what's left, and when it would end by the TV's clock. */
@@ -7371,6 +7498,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** The wide page's shade takes on the picture's own dark tone, leaning to the theme's; the line under the time its ink. */
     private void toneShade(final Bitmap picture) {
+        if (kidsUp()) kids.picture(picture);
         final WideShade w = wideShade;
         if (w == null) return;
         final int theme = 0xFF000000 | V.BG;
@@ -7378,7 +7506,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.ART.execute(() -> {
             int tone = theme, ink = DepthImage.LIGHT;
             try {
-                tone = AppArt.mix(WideShade.tone(picture), theme, 0.4f);
+                if (!V.black) tone = AppArt.mix(WideShade.tone(picture), theme, 0.4f);
                 int pw = picture.getWidth(), ph = picture.getHeight();
                 if (page == AppPage.WIDE) ink = DepthImage.inkFor(Wallpapers.luma(picture, new android.graphics.Rect(pw / 24, ph * 300 / 1080, pw * 2 / 5, ph * 370 / 1080)));
             } catch (Throwable ignored) {} // the picture went meanwhile
@@ -7735,7 +7863,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     };
 
     private void enterAmbient() {
-        if (ambient) return;
+        if (ambient || kidsUp()) return;
         stopLivePreview();
         ambient = true;
         Glass.stop();
@@ -8018,7 +8146,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (wall != null && suppa()) wall.homeTime();
         int d = animate ? 420 : 0;
         ui.animate().cancel();
-        ui.animate().alpha(settingsOver ? 0f : 1f).setDuration(d).withLayer().start(); // still out of Settings' way
+        ui.animate().alpha(settingsOver && !small ? 0f : 1f).setDuration(d).withLayer().start(); // still out of Settings' way
         hero.setAlpha(1f);
         shade.animate().alpha(shadeLevel).setDuration(d).start();
         if (heroScrim != null) heroScrim.animate().alpha(heroScrimAlpha()).setDuration(d).start();
@@ -8037,6 +8165,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 : AmPm.half(DateFormat.format("h:mm a", now).toString());
         clock.setText(tm);
         if (strip != null) strip.refresh();
+        if (kidsUp()) kids.time();
         syncWideLine();
         if (wall != null) {
             boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);

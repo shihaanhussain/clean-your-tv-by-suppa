@@ -64,7 +64,7 @@ final class V {
     static Integer artAccent;
 
     /** A card or menu on the control panel: the theme's one colour, a touch lighter so it stands off it. */
-    static int raised() { return U.mix(0xFF000000 | BG, 0xFFFFFFFF, 0.05f); }
+    static int raised() { return black ? 0xFF000000 : U.mix(0xFF000000 | BG, 0xFFFFFFFF, 0.05f); }
 
     /** The theme's colour at {@code a} (0 to 255), over a film's picture on its page. */
     static int over(int a) { return a << 24 | BG & 0xFFFFFF; }
@@ -141,10 +141,17 @@ final class V {
         return m >= set + 30 || m < rise;
     }
 
+    /** True black (2.1.0): every dark surface is off on an OLED screen; the theme keeps its accent. */
+    static boolean black;
+
+    /** A theme's ground: its own colour, or black. */
+    static int ground(String hex, boolean black) { return black ? 0xFF000000 : 0xFF000000 | Integer.parseInt(hex.substring(1), 16); }
+
     static void loadTheme(Context c) {
         Finish.load(c);
+        black = U.black(c);
         String id = U.prefs(c).getString("theme", HOUSE);
-        for (String[] t : THEMES) if (t[0].equals(id)) { BG = Color.parseColor(t[2]); themeAccent = Color.parseColor(t[3]); return; }
+        for (String[] t : THEMES) if (t[0].equals(id)) { BG = ground(t[2], black); themeAccent = Color.parseColor(t[3]); return; }
     }
 
     /** Px per dp: at the interface size chosen in Settings, and at Normal. */

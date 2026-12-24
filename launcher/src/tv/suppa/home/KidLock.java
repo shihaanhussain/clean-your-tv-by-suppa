@@ -125,6 +125,50 @@ final class KidLock {
         return false;
     }
 
+    // ---- the kids' home (2.1.0): on until the PIN turns it off, and which apps it has
+
+    static final int KIDS_MAX = 12;
+    private static final String KIDS = "kids_apps", KIDS_ON = "kids_home";
+
+    static Set<String> kids(Context c) { return apps(prefs(c).getString(KIDS, "")); }
+
+    static void setKids(Context c, Set<String> apps) { prefs(c).edit().putString(KIDS, text(apps)).apply(); }
+
+    /** Only with a PIN: without one nobody could be kept in, or get out. */
+    static boolean kidsHome(Context c) { return on(c) && prefs(c).getBoolean(KIDS_ON, false); }
+
+    static void setKidsHome(Context c, boolean on) { prefs(c).edit().putBoolean(KIDS_ON, on).commit(); } // written: it must hold after the plug is pulled
+
+    /** One you can choose for them: it has a name of its own, and isn't the TV's settings. */
+    static boolean forKids(String pkg, String name) { return !name.matches("[a-z]\\w*(\\.\\w+){2,}") && !pkg.endsWith(".settings"); }
+
+    /** Google's own home, and the side panel that is a part of it. */
+    static boolean googles(String pkg) { return "com.google.android.apps.tv.launcherx".equals(pkg) || "com.google.android.tvlauncher".equals(pkg); }
+
+    /** Buttons that lead out of the kids' home: Google's side panel, the last apps, all apps, another person's profile. */
+    static boolean held(int key) {
+        return key == android.view.KeyEvent.KEYCODE_SETTINGS || key == android.view.KeyEvent.KEYCODE_APP_SWITCH
+                || key == android.view.KeyEvent.KEYCODE_ALL_APPS || key == 288; // KEYCODE_PROFILE_SWITCH, since Android 10
+    }
+
+    /** An app that isn't theirs. {@code opens}: it's one a person can open, not a part of the TV itself. */
+    static boolean outside(String pkg, boolean kidsHome, Set<String> kids, boolean opens) {
+        return kidsHome && opens && !kids.contains(pkg);
+    }
+
+    /** Whole minutes of today's time that are left, a started one counts; -1: no limit. */
+    static int minutesLeft(long allowedMs, long usedMs) {
+        return allowedMs >= Long.MAX_VALUE - 1 ? -1 : (int) Math.max(0, (allowedMs - usedMs + 59_999) / 60_000);
+    }
+
+    /** One a person can open: it has an entry among the apps, or is the TV's settings. Not a home screen: SuppA is over that at once. */
+    private static boolean opens(Context c, String pkg) {
+        if (pkg.endsWith(".tv.settings") || pkg.equals("com.android.settings")) return true;
+        if (system(pkg)) return false;
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        return pm.getLeanbackLaunchIntentForPackage(pkg) != null || pm.getLaunchIntentForPackage(pkg) != null;
+    }
+
     static Set<String> apps(Context c) { return apps(prefs(c).getString(APPS, "")); }
 
     static void setApps(Context c, Set<String> apps) { prefs(c).edit().putString(APPS, text(apps)).apply(); }
@@ -168,6 +212,8 @@ final class KidLock {
     static void give(Context c, int min) { prefs(c).edit().putLong(MORE, min == 0 ? Long.MAX_VALUE - 1 : used(c) + min * 60_000L).apply(); }
 
     static int check(Context c, String pkg, String open) {
-        return on(c) ? verdict(pkg, apps(c), open, allowed(c), used(c)) : OPEN;
+        if (!on(c)) return OPEN;
+        int v = verdict(pkg, apps(c), open, allowed(c), used(c));
+        return v == OPEN && !pkg.equals(open) && kidsHome(c) && outside(pkg, true, kids(c), opens(c, pkg)) ? APP : v;
     }
 }

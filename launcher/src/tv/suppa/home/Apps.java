@@ -54,6 +54,10 @@ final class Apps {
 
     private static final Map<String, String> KNOWN = new HashMap<>();
     static final Set<String> HIDDEN = new HashSet<>(); // never listed (SuppA itself, system helpers)
+
+    /** Never listed; a projector's factory tool neither, whose name ends in its model (2.1.0). */
+    static boolean hidden(String pkg) { return HIDDEN.contains(pkg) || pkg.startsWith("com.sdmc.keyburn"); }
+
     /** Default order before the launcher has learned what you use. */
     static final String[] SEED = {
             "com.nuvio.tv.test", "com.nuvio.tv", "com.nuvio.tv.ke", "com.nuvio.enhanced", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom",
@@ -177,7 +181,7 @@ final class Apps {
     private static void add(Context c, PackageManager pm, SharedPreferences prefs, Map<String, App> map, ResolveInfo ri) {
         if (ri.activityInfo == null) return;
         String pkg = ri.activityInfo.packageName;
-        if (map.containsKey(pkg) || HIDDEN.contains(pkg) || prefs.getBoolean("hide_" + pkg, false)) return;
+        if (map.containsKey(pkg) || hidden(pkg) || prefs.getBoolean("hide_" + pkg, false)) return;
         App a = new App();
         a.pkg = pkg;
         a.component = new ComponentName(pkg, ri.activityInfo.name);
@@ -499,14 +503,17 @@ final class Apps {
                 .putInt("count_" + pkg, p.getInt("count_" + pkg, 0) + 1).apply();
     }
 
-    static boolean launch(Context c, App a) {
+    static boolean launch(Context c, App a) { return launch(c, a, true); }
+
+    /** {@code count}: it's one of your openings, which Most used first goes by (the kids' aren't). */
+    static boolean launch(Context c, App a, boolean count) {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.setComponent(a.component);
         i.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
             c.startActivity(i);
-            noteLaunch(c, a.pkg);
+            if (count) noteLaunch(c, a.pkg);
             return true;
         } catch (Throwable t) {
             Intent li = c.getPackageManager().getLeanbackLaunchIntentForPackage(a.pkg);
@@ -515,7 +522,7 @@ final class Apps {
                 try {
                     li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     c.startActivity(li);
-                    noteLaunch(c, a.pkg);
+                    if (count) noteLaunch(c, a.pkg);
                     return true;
                 } catch (Throwable ignored) {}
             }

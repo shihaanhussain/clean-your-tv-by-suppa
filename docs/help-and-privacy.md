@@ -1,6 +1,6 @@
 # SuppA · Help, setup & privacy
 
-Setup options, troubleshooting, privacy details and credits for SuppA 2.0.3. Back to the [README](../README.md), or see [Features & Live TV](features.md) and [Build & tools](build-and-tools.md).
+Setup options, troubleshooting, privacy details and credits for SuppA 2.1.0. Back to the [README](../README.md), or see [Features & Live TV](features.md) and [Build & tools](build-and-tools.md).
 
 ## Install from a computer
 
@@ -81,7 +81,7 @@ No SuppA account, no analytics, no crash reporting. Every network request SuppA 
 - **Continue watching** reads from Android's local Watch Next provider on the TV (populated by Nuvio, VesperTV, Jellyfin apps, etc.).
 - **Phone setup** runs a temporary local web server on your Wi-Fi only while the QR dialog is open, protected by a fresh random token and shut down when you press Done. Your phone talks only to the TV; the TV then validates keys/cities/add-ons directly with their services. Backups and restores transfer directly between phone and TV.
 - **Phone remote** (off until you turn it on) keeps a small web server open on your Wi-Fi while it is on. Its address holds a long random code, and nothing answers without it. Your phone talks only to the TV, over plain HTTP like phone setup, so don't type passwords on a network you share with strangers. While it is on, Android lets **SuppA button** type into the text box you're in; SuppA never reads or keeps what is there.
-- **Child lock** keeps its PIN scrambled on the TV, never in a backup.
+- **Child lock** keeps its PIN scrambled on the TV, never in a backup. The kids' home and its apps aren't in one either.
 - **Backups & secrets:** TMDB keys, NextDNS IDs and keys, private playlist URLs, and add-on URLs stay out of backups unless you explicitly opt in (and can be encrypted with an AES-256 passphrase). Wallpapers and the TV-only **Hide setup checklist** toggle aren't backed up.
 
 <a id="unlock-the-home-button-with-your-phone"></a>
@@ -117,7 +117,7 @@ SuppA unlocks and enables the Home button service, then turns Wireless debugging
 - **Continue watching is empty:** Make sure **Continue watching access** is enabled under **Settings → Backup & updates → Setup checklist** (still works even if the checklist is hidden). This lets SuppA read Nuvio, VesperTV, Jellyfin apps, and other Watch Next apps (Stremio doesn't publish Watch Next as of v1.14). On Nuvio Arc, the row follows Nuvio's active profile within a few seconds of switching.
 - **VesperTV missing under Open with… or Player app:** Opening titles requires [VesperTV 1.0.77](https://github.com/NoXqc/VesperTV/releases/tag/1.0.77) or newer ([setup steps](../README.md#with-vespertv)).
 - **Plain recovery screen ("SuppA kept stopping"):** If Home crashes 3 times in 5 minutes, SuppA shows a plain fallback list of your apps plus **Android settings**, **SuppA settings**, and **Try SuppA again**. **Try SuppA again** gives you one attempt. Installing a newer build brings Home back (check **SuppA settings → Backup & updates → About & updates** or undo your last settings change). The bottom line prints a local error summary you can include in a bug report (nothing is sent automatically).
-- **Forgot the child lock PIN:** from a computer, run `adb shell am broadcast -n tv.suppa.home/.ConfigReceiver --es kid_pin clear`. That turns the child lock off.
+- **Forgot the child lock PIN:** from a computer, run `adb shell am broadcast -n tv.suppa.home/.ConfigReceiver --es kid_pin clear`. That turns the child lock off, and the kids' home with it.
 - **Home button opens Google TV after an update:** On Android 13+, installing an update can switch off and lock **SuppA button**. [Unlock it with your phone](#unlock-the-home-button-with-your-phone), or run `windows/use-suppa-home.bat` or `mac/use-suppa-home.command`.
 - **Home button stops working after force-stop:** Force-stopping SuppA disables its Accessibility service. Re-enable **SuppA button** under **Settings → Device & remote → Home screen & button**, or run `mac/use-suppa-home.command` / `windows/use-suppa-home.bat`.
 - **Home button won't switch to SuppA at all:**

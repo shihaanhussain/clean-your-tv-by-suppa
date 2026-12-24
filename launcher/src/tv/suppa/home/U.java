@@ -66,6 +66,10 @@ final class U {
     static final String P_ONE_SHELF = "one_shelf";
     /** Over the Cinema Dock: how SuppA's page shows your apps, or the row of icons instead of it (2.0.0): {@link AppPage}. A number, TV-wide. */
     static final String P_PAGE = "page_layout";
+    /** Every dark surface pure black (2.1.0), for an OLED screen. TV-wide: it is about the screen. */
+    static final String P_BLACK = "true_black";
+    /** How a film or series opens (2.1.0): {@link DetailsSheet#BIG} or {@link DetailsSheet#CARD}. TV-wide. */
+    static final String P_SHOW_PAGE = "show_page";
     /** Over the quiet row: only the apps' logos, a tile just on the one you're on (2.0.0). TV-wide. */
     static final String P_BARE = "row_bare";
     /** Over the quiet row: where the time stands and how large (2.0.0): {@link DepthImage}. Numbers, TV-wide. */
@@ -407,6 +411,8 @@ final class U {
 
     /** The page's layout as chosen: {@link AppPage}. */
     static int page(Context c) { return AppPage.of(prefs(c).getInt(P_PAGE, AppPage.QUIET)); }
+
+    static boolean black(Context c) { return prefs(c).getBoolean(P_BLACK, false); }
 
     static boolean bare(Context c) { return page(c) == AppPage.QUIET && prefs(c).getBoolean(P_BARE, false); }
 

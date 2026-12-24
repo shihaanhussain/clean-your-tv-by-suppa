@@ -156,6 +156,17 @@ public class SettingsActivity extends Activity {
         return setupChecklistExtra || (!setupHidden && setupDoneCount < 4);
     }
 
+    /** The pages where Home stands small beside the list (2.1.0): a change to its looks is seen at once. */
+    static boolean showsSmall(String page, boolean homeBehind) {
+        return homeBehind && ("look".equals(page) || "layout".equals(page));
+    }
+
+    /** Home's size and place (scale, x, y) in what's left of a {@code w} by {@code h} screen, right of {@code panelEnd}. */
+    static float[] small(int w, int h, int panelEnd, int gap) {
+        float s = (w - panelEnd - 2f * gap) / w;
+        return new float[] {s, panelEnd + gap, (h - h * s) / 2};
+    }
+
     static boolean isPeekCategory(String catId) {
         return "look".equals(catId);
     }
@@ -220,6 +231,7 @@ public class SettingsActivity extends Activity {
         prefs = U.prefs(this);
         builtSize = V.size(this);
         builtFinish = Finish.kind;
+        builtBlack = V.black;
         accent = V.themeAccent;
         registerValueGlyphs();
 
@@ -399,6 +411,13 @@ public class SettingsActivity extends Activity {
 
         sheet.addView(detailCol, new LinearLayout.LayoutParams(0, U.MATCH, 1));
 
+        smallBox = new FrameLayout(this);
+        smallBox.setClipChildren(false);
+        smallBox.setVisibility(View.INVISIBLE);
+        smallCaption = V.caps(this, Tr.s(R.string.pv_home), 8.5f, accent);
+        root.addView(smallBox, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> root.post(this::updateSmall));
+
         glassMenu = new GlassMenu(this, root);
         setContentView(root);
 
@@ -549,6 +568,7 @@ public class SettingsActivity extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
+        if (KidLock.kidsHome(this)) { finish(); return; } // the kids' home is on: only its own button leads out
         if (phoneSetup != null) phoneSetup.onTv = true;
     }
 
@@ -608,13 +628,15 @@ public class SettingsActivity extends Activity {
 
     /** The interface size and finish this screen was built with (1.8.0), and the row to come back to once it's built again. */
     private int builtSize, builtFinish;
+    private boolean builtBlack;
     private static String reopenOn;
 
     /** Builds Settings again when it's no longer at the chosen size or finish; true when it does. Not under the phone setup card. */
     private boolean rebuilt() {
-        if ((builtSize == V.size(this) && builtFinish == Finish.of(this)) || phoneOverlay != null || isFinishing() || isDestroyed()) return false;
+        if ((builtSize == V.size(this) && builtFinish == Finish.of(this) && builtBlack == U.black(this)) || phoneOverlay != null || isFinishing() || isDestroyed()) return false;
         builtSize = V.size(this);
         builtFinish = Finish.of(this);
+        builtBlack = U.black(this);
         View f = getCurrentFocus();
         if (isInDetail(f) && f.getTag() instanceof String) reopenOn = (String) f.getTag();
         Intent i = getIntent();
@@ -1194,6 +1216,74 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    private FrameLayout smallBox;
+    private TextView smallCaption;
+    private boolean smallOn, sampleOn;
+    private View sample;
+
+    /** On a page about looks, once you're on its rows: the list moves aside and Home stands beside it, small. */
+    private void updateSmall() {
+        if (isFinishing() || isDestroyed() || sheet == null || sheet.getWidth() == 0 || rebuilding) return;
+        final View f = getCurrentFocus();
+        if (f == null || glassMenu.isOpen()) return; // a picker over the list: as it was
+        final boolean want = showsSmall(page, HomeActivity.onScreen()) && isInDetail(f) && phoneOverlay == null && avatarOverlay == null;
+        final boolean still = prefs.getBoolean(U.P_REDUCED_MOTION, false);
+        final int w = rootView.getWidth(), h = rootView.getHeight(), end = Math.round(w * 0.625f);
+        if (want != smallOn) {
+            final int ms = still || want && HomeActivity.isSmall() ? 0 : 300; // built again while it stood there: it still does
+            final float[] at = small(w, h, end, V.dp(V.still(16)));
+            if (want && !HomeActivity.showSmall(at, ms)) return;
+            smallOn = want;
+            if (!want) HomeActivity.showSmall(null, ms);
+            sheet.animate().translationX(want ? end - sheet.getRight() : 0).setDuration(ms).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).withLayer()
+                    .withEndAction(() -> { if (smallOn) railCol.setAlpha(0f); }).start();
+            if (!want) railCol.setAlpha(1f);
+            peekBadge.setVisibility(!want && isPeekCategory(page) ? View.VISIBLE : View.GONE);
+            behind.preview(want || isPeekCategory(page), true);
+            if (want) frame(at);
+            smallBox.animate().cancel();
+            if (want) smallBox.setVisibility(View.VISIBLE);
+            smallBox.setAlpha(want ? 0f : 1f);
+            smallBox.animate().alpha(want ? 1f : 0f).setDuration(ms / 2).setStartDelay(want ? ms * 2 / 3 : 0)
+                    .withEndAction(() -> { if (!smallOn) smallBox.setVisibility(View.INVISIBLE); }).start();
+        }
+        final boolean show = smallOn && SettingsIndex.SHOW_PAGE.title().equals(f.getTag());
+        if (show != sampleOn) {
+            sampleOn = show;
+            smallCaption.setText(show ? Tr.s(R.string.pv_show) : Tr.s(R.string.pv_home));
+            sample.animate().alpha(show ? 1f : 0f).setDuration(still ? 0 : 200).start();
+        }
+        if (show) sample.invalidate();
+    }
+
+    /** The line round the small screen, its caption, and the sample that can cover it. */
+    private void frame(float[] at) {
+        smallBox.removeAllViews();
+        final int w = Math.round(rootView.getWidth() * at[0]), h = Math.round(rootView.getHeight() * at[0]), line = Math.max(1, V.dp(1));
+        sample = new ShowSample(this, V.dpf(15));
+        sample.setAlpha(0f);
+        sampleOn = false;
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, h);
+        p.leftMargin = Math.round(at[1]);
+        p.topMargin = Math.round(at[2]);
+        smallBox.addView(sample, p);
+        View edge = new View(this);
+        GradientDrawable rim = V.shape(0, 15, 0);
+        rim.setStroke(line, 0x66FFFFFF);
+        edge.setBackground(rim);
+        p = new FrameLayout.LayoutParams(w + 2 * line, h + 2 * line);
+        p.leftMargin = Math.round(at[1]) - line;
+        p.topMargin = Math.round(at[2]) - line;
+        smallBox.addView(edge, p);
+        smallCaption.setText(Tr.s(R.string.pv_home));
+        smallCaption.setTextColor(accent);
+        smallCaption.setShadowLayer(V.dpf(6), 0, V.dpf(1), 0xB3000000);
+        p = new FrameLayout.LayoutParams(U.WRAP, U.WRAP);
+        p.leftMargin = Math.round(at[1]) + V.dp(3);
+        p.topMargin = Math.round(at[2]) - V.dp(22);
+        smallBox.addView(smallCaption, p);
+    }
+
     private void updatePeekMode() {
         boolean wantPeek = isPeekCategory(page);
         peekActive = wantPeek;
@@ -1542,6 +1632,7 @@ public class SettingsActivity extends Activity {
         });
         action(SettingsIndex.WALLPAPERS.title(), Tr.s(R.string.wall_help, Wallpapers.MAX),
                 this::wallpapersLabel, this::wallpapersMenu);
+        toggle(SettingsIndex.BLACK, U.P_BLACK, false);
         toggle(SettingsIndex.ART_COLOURS, "art_colours", true);
         toggle(SettingsIndex.EVENING, "evening", true);
         toggle(SettingsIndex.BRIGHT, U.P_BRIGHT_SVC, false);
@@ -1686,6 +1777,8 @@ public class SettingsActivity extends Activity {
         choice(SettingsIndex.UI_SIZE, V.P_SIZE, V.NORMAL, V.sizes(dock), dock
                 ? new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal), Tr.s(R.string.size_large)}
                 : new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal)});
+        choice(SettingsIndex.SHOW_PAGE, U.P_SHOW_PAGE, DetailsSheet.BIG, new int[] {DetailsSheet.BIG, DetailsSheet.CARD},
+                new String[] {Tr.s(R.string.show_big), Tr.s(R.string.show_card)}); // 2.1.0
         choice(SettingsIndex.POSTER_LABELS, U.P_POSTER_LABELS, U.posterLabels(this, dock && U.page(this) != AppPage.ICONS),
                 new int[] {0, 1, 2}, new String[] {Tr.s(R.string.off), Tr.s(R.string.labels_focused), Tr.s(R.string.labels_always)});
         choice(SettingsIndex.EDGE, "edge", 64, new int[] {48, 64, 80, 96},
@@ -2050,8 +2143,13 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.KID_APPS, () -> {
             int n = KidLock.apps(this).size();
             return n == 0 ? Tr.s(R.string.none) : String.valueOf(n);
-        }, () -> withPin(this::pickKidApps));
+        }, () -> withPin(() -> pickApps(false)));
         action(SettingsIndex.KID_LIMIT, this::kidLimitLabel, () -> withPin(this::pickKidLimit));
+        action(SettingsIndex.KIDS_HOME, () -> Tr.s(R.string.off), () -> withPin(this::openKidsHome)); // 2.1.0
+        action(SettingsIndex.KIDS_APPS, () -> {
+            int n = KidLock.kids(this).size();
+            return n == 0 ? Tr.s(R.string.none) : String.valueOf(n);
+        }, () -> withPin(() -> pickApps(true)));
 
         buildStorageSection();
 
@@ -2796,28 +2894,48 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void pickKidApps() {
+    /** The kids' home (2.1.0): Home shows it from here on; its own button and the PIN lead out. */
+    private void openKidsHome() {
+        if (KidLock.kids(this).isEmpty()) {
+            say(Tr.s(R.string.kh_choose), Toast.LENGTH_LONG);
+            pickApps(true);
+            return;
+        }
+        KidLock.setKidsHome(this, true);
+        startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        finish();
+    }
+
+    /** {@code kids}: the apps on the kids' home; else the locked ones. */
+    private void pickApps(final boolean kids) {
         final android.content.Context app = getApplicationContext();
         U.IO.execute(() -> {
             final List<String[]> apps = new ArrayList<>(); // {name, package}
-            for (Apps.App a : Apps.load(app)) apps.add(new String[] {a.label, a.pkg});
+            for (Apps.App a : Apps.load(app)) if (!kids || KidLock.forKids(a.pkg, a.label)) apps.add(new String[] {a.label, a.pkg});
             Collections.sort(apps, (x, y) -> x[0].compareToIgnoreCase(y[0]));
-            U.MAIN.post(() -> { if (!isFinishing() && !isDestroyed()) showKidApps(apps, 0); });
+            U.MAIN.post(() -> { if (!isFinishing() && !isDestroyed()) showKidApps(apps, 0, kids); });
         });
     }
 
-    private void showKidApps(final List<String[]> apps, int focus) {
-        final java.util.Set<String> locked = KidLock.apps(this);
+    private void showKidApps(final List<String[]> apps, int focus, final boolean kids) {
+        final java.util.Set<String> locked = kids ? KidLock.kids(this) : KidLock.apps(this);
+        final java.util.Set<String> listed = new java.util.HashSet<>();
+        for (String[] a : apps) listed.add(a[1]);
+        if (kids) locked.retainAll(listed); // an app that's gone takes no place
         String[] opts = new String[apps.size() + 1];
         for (int i = 0; i < apps.size(); i++) opts[i] = (locked.contains(apps.get(i)[1]) ? "\u2713  " : "") + apps.get(i)[0];
         opts[apps.size()] = Tr.s(R.string.done);
-        glassMenu.show(SettingsIndex.KID_APPS.title(), opts, Math.min(focus, opts.length - 1), which -> {
+        glassMenu.show((kids ? SettingsIndex.KIDS_APPS : SettingsIndex.KID_APPS).title(), opts, Math.min(focus, opts.length - 1), which -> {
             if (which < 0 || which >= apps.size()) return;
             String pkg = apps.get(which)[1];
-            if (!locked.remove(pkg)) locked.add(pkg);
-            KidLock.setApps(this, locked);
+            if (!locked.remove(pkg)) {
+                if (kids && locked.size() >= KidLock.KIDS_MAX) say(Tr.s(R.string.kh_max), Toast.LENGTH_SHORT);
+                else locked.add(pkg);
+            }
+            if (kids) KidLock.setKids(this, locked);
+            else KidLock.setApps(this, locked);
             refreshAll();
-            showKidApps(apps, which); // stays open for the next one
+            showKidApps(apps, which, kids); // stays open for the next one
         });
     }
 
@@ -4045,6 +4163,7 @@ public class SettingsActivity extends Activity {
         return switchRow(title, subtitle, () -> prefs.getBoolean(key, def), () -> {
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
             if ("art_colours".equals(key)) takeAccent();
+            else if (U.P_BLACK.equals(key)) refreshAll(); // the panel itself is another colour now
             else for (Runnable r : refreshers) r.run();
         }, personal);
     }

@@ -183,6 +183,8 @@ final class SettingsIndex {
             R.string.set_look_theme_help, R.string.set_look_theme_words, null, 0, null));
     static final Def FINISH = add(new Def("look.finish", "look", R.string.set_look_finish, new int[] {R.string.set_look_finish_tag},
             R.string.set_look_finish_help, R.string.set_look_finish_words, null, 0, null));
+    static final Def BLACK = def("look.black", "look", R.string.set_look_black,
+            R.string.set_look_black_help, R.string.set_look_black_words);
     static final Def ATMOSPHERE = add(new Def("look.atmosphere", "look", R.string.set_look_atmosphere, new int[] {R.string.set_look_atmosphere_tag},
             R.string.set_look_atmosphere_help, R.string.set_look_atmosphere_words, null, 0, null));
     static final Def BACKDROP = def("look.backdrop", "look", R.string.set_look_backdrop,
@@ -220,6 +222,8 @@ final class SettingsIndex {
             R.string.set_layout_apps_first_help, R.string.set_layout_apps_first_words, "layout.dock", R.string.set_needs_layout_dock, null));
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,
             R.string.set_layout_ui_size_help, R.string.set_layout_ui_size_words);
+    static final Def SHOW_PAGE = def("layout.show_page", "layout", R.string.set_show_page,
+            R.string.set_show_page_help, R.string.set_show_page_words);
     static final Def POSTER_LABELS = def("layout.poster_labels", "layout", R.string.set_layout_poster_labels,
             R.string.set_layout_poster_labels_help, R.string.set_layout_poster_labels_words);
     static final Def EDGE = def("layout.edge", "layout", R.string.set_layout_edge, 0, R.string.set_layout_edge_words);
@@ -319,6 +323,10 @@ final class SettingsIndex {
             R.string.set_kid_apps_help, R.string.set_kid_apps_words);
     static final Def KID_LIMIT = def("device.kid_limit", "device", R.string.set_kid_limit,
             R.string.set_kid_limit_help, R.string.set_kid_limit_words);
+    static final Def KIDS_HOME = def("device.kids_home", "device", R.string.set_kids_home,
+            R.string.set_kids_home_help, R.string.set_kids_home_words);
+    static final Def KIDS_APPS = def("device.kids_apps", "device", R.string.set_kids_apps,
+            R.string.set_kids_apps_help, R.string.set_kids_apps_words);
     static final Def CACHES = def("device.caches", "device", R.string.set_device_caches,
             R.string.set_device_caches_help, R.string.set_device_caches_words);
     static final Def BIGGEST = def("device.biggest", "device", R.string.set_device_biggest,

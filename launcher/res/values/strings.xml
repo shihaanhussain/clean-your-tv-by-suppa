@@ -69,6 +69,9 @@
     <string name="set_look_finish_help">Buttons and panels in dark glass (Frost), clear glass (Crystal) or dark stone (Basalt)</string>
     <string name="set_look_finish_tag" translatable="false">Finish:</string>
     <string name="set_look_finish_words">glass clear transparent liquid stone obsidian dark matte material texture surface style</string>
+    <string name="set_look_black">True black</string>
+    <string name="set_look_black_help">Panels and shades are pure black, so an OLED screen switches those dots off. Your theme keeps its colour</string>
+    <string name="set_look_black_words">oled amoled dark background contrast pure black</string>
     <string name="set_look_atmosphere">Atmosphere</string>
     <string name="set_look_atmosphere_tag" translatable="false">Atmosphere:</string>
     <string name="set_look_atmosphere_help">Off, Live Weather, Special Days, Christmas, Storm, Cosy, Cinema Night or Autumn</string>
@@ -129,6 +132,11 @@
     <string name="set_layout_page">App layout</string>
     <string name="set_layout_page_help">How Home shows your apps. The first two also switch with a button at the top of Home</string>
     <string name="set_layout_page_words">suppa quiet row names list wide panels big apps page icons style</string>
+    <string name="set_show_page">Film and series page</string>
+    <string name="set_show_page_help">Its picture across the whole screen, or a card over Home</string>
+    <string name="set_show_page_words">details show page card big picture synopsis title</string>
+    <string name="show_big">Big picture</string>
+    <string name="show_card">Card</string>
     <!-- The four layouts, in Settings and on the button at the top of Home that switches between the first two -->
     <string name="page_quiet">One quiet row</string>
     <string name="page_names">Just names</string>
@@ -193,6 +201,21 @@
     <string name="set_kid_limit">TV time a day</string>
     <string name="set_kid_limit_help">When it runs out, apps ask for the PIN. Home stays open</string>
     <string name="set_kid_limit_words">screen time limit kids daily hours parental</string>
+    <string name="set_kids_home">Kids\' home</string>
+    <string name="set_kids_home_help">A home with large tiles of only the apps you choose. Leaving it needs the PIN</string>
+    <string name="set_kids_home_words">child children mode profile safe lock big tiles</string>
+    <string name="set_kids_apps">Apps for the kids</string>
+    <string name="set_kids_apps_help">Up to 12. SuppA can\'t see inside an app: YouTube and Netflix need their own kids\' profile</string>
+    <string name="set_kids_apps_words">choose apps child kids tiles</string>
+    <string name="kh_title">What shall we watch?</string>
+    <plurals name="kh_left">
+        <item quantity="one">%d minute left today</item>
+        <item quantity="other">%d minutes left today</item>
+    </plurals>
+    <string name="kh_up">TV time is up for today</string>
+    <string name="kh_out">Grown-ups</string>
+    <string name="kh_choose">First choose the apps for the kids</string>
+    <string name="kh_max">That\'s 12, as many as fit</string>
     <string name="kl_is_on">Child lock is on. Now choose the apps to lock, or a TV time</string>
     <string name="kl_change">Change the PIN</string>
     <string name="kl_turn_off">Turn child lock off</string>
@@ -515,6 +538,8 @@
     <string name="rail_system_help">%s. Also: hold OK on the gear on Home</string>
     <string name="rail_badge_add">Add</string>
     <string name="peek_badge">Live backdrop preview</string>
+    <string name="pv_home">Your Home, right now</string>
+    <string name="pv_show">How a film opens</string>
     <string name="close_settings">Close settings</string>
     <!-- What the remote's keys do here, at the bottom of the help panel: a key, then what it does. Settings shows two side by side ("OK Apply · Back Categories") -->
     <string name="hint_edit">→ Edit</string>
@@ -950,6 +975,22 @@
     <string name="hm_page_to">Switch to: %s</string>
     <string name="hm_pick">Pick for me</string>
     <string name="hm_pick_empty">Nothing to pick from yet. Add titles to your Watchlist first</string>
+    <string name="hm_pick_none">Nothing like that on your lists. How about this one?</string>
+    <string name="hm_pick_last">That\'s the only one like it on your lists</string>
+    <string name="pk_step">Pick for me · %1$d of %2$d</string>
+    <string name="pk_what">Film or series?</string>
+    <string name="pk_either">Either</string>
+    <string name="pk_either_sub">no preference</string>
+    <string name="pk_film_sub">one evening</string>
+    <string name="pk_series_sub">something to follow</string>
+    <string name="pk_mood">What are you in the mood for?</string>
+    <string name="pk_any">Anything</string>
+    <string name="pk_any_sub">surprise me</string>
+    <string name="pk_light">Something light</string>
+    <string name="pk_light_sub">comedy, family</string>
+    <string name="pk_grip">Something gripping</string>
+    <string name="pk_grip_sub">thriller, action</string>
+    <string name="pk_hint">OK twice picks anything</string>
     <string name="hm_fy_extra">picked from what you save and watch</string>
     <!-- %s: the add-on a list comes from -->
     <string name="hm_from_addon">from %s</string>
@@ -1563,6 +1604,9 @@
     <string name="wl_saved">✓ Saved</string>
     <!-- Details buttons: Open starts the title in the player app; what a screen reader says for it; Watch Trailer plays it on YouTube -->
     <string name="ds_open">Open</string>
+    <string name="ds_another">Another one</string>
+    <string name="ds_your_pick">Your pick</string>
+    <string name="ds_down_hint">Down: cast and more like this</string>
     <string name="ds_open_hold">Open (hold to choose app)</string>
     <string name="ds_trailer">Watch Trailer</string>
     <!-- The last button closes Details, or goes back a page: %s is the title or person before (cut to 18 characters) -->
@@ -1708,21 +1752,15 @@
     <!-- The card's button, and the line under it. %s: where the card is in Settings, like Settings › Backup & updates -->
     <string name="wn_continue">Continue</string>
     <string name="wn_find_again">Find this again under %s</string>
-    <!-- 2.0.0's highlights: SuppA's own page. At most 30 letters for a title, 120 for its line, in every language -->
-    <string name="wn_page_title">Your apps, two calm ways</string>
-    <string name="wn_page">One quiet row, or just their names. Press Up for the button that switches. More under App layout in Settings.</string>
-
-    <string name="wn_time_title">Time and weather</string>
-    <string name="wn_time">The time stands in your picture, with the weather and the date under it.</string>
-
-    <string name="wn_shows_title">Carry on watching</string>
-    <string name="wn_shows">Press Down (or Right beside the names) for the shows you haven’t finished, and when you’d be done.</string>
+    <!-- 2.1.0's highlights (their titles are the settings' own names). At most 30 letters for a title, 120 for its line, in every language -->
 
     <string name="wn_pick_title">Pick for me</string>
-    <string name="wn_pick">Can’t choose? The new button at the top opens a title from your own lists.</string>
+    <string name="wn_film">Its picture now fills the screen. Press Down for the cast and similar titles. The card is still in Settings.</string>
+    <string name="wn_pick">It now asks two quick things first: film or series, and your mood. OK twice picks anything.</string>
+    <string name="wn_small">Change the look in Settings and your real Home stands beside the list, small, so you see it at once.</string>
+    <string name="wn_kids">Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock.</string>
+    <string name="wn_black">For OLED screens: panels and shades turn pure black. Under Look &amp; feel in Settings.</string>
 
-    <string name="wn_looks_title">Your look, everywhere</string>
-    <string name="wn_looks">Themes, finishes and the atmosphere now colour the whole page. Snow lies on your apps when it snows.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
     <!-- Under the All apps title: two hints, shown side by side -->
     <string name="aa_ok_open">OK to open</string>

@@ -70,6 +70,19 @@ final class DetailsSheet {
     private final ImageView cardArt;
     private final GlassMenu playerMenu;
 
+    /** The show page (2.1.0): the film's picture across the whole screen, or the card over Home. */
+    static final int BIG = 0, CARD = 1;
+    static boolean fills(int style) { return style != CARD; }
+    private final boolean big;
+    /** The big picture's shade, darker once the cast is up; and the line that says there is more. */
+    private final BigShade bigShade;
+    private final View castShade;
+    private final TextView downHint;
+    private boolean more;
+    /** Pick for me chose it: another one, please. */
+    private Runnable another;
+    private final LinearLayout anotherBtn;
+
     // Expandable full-text reader layer inside card (for long synopses & actor bios)
     private final LinearLayout textOverlay;
     private final TextView textOverlayTitle, textOverlayBody;
@@ -126,9 +139,11 @@ final class DetailsSheet {
         this.host = host;
         this.useHomeBlur = useHomeBlur;
         this.onDismiss = onDismiss;
+        big = fills(U.prefs(a).getInt(U.P_SHOW_PAGE, BIG));
+        final int side = big ? 48 : 28;
 
         overlay = new FrameLayout(a);
-        overlay.setBackgroundColor(V.under(0xC2));
+        if (!big) overlay.setBackgroundColor(V.under(0xC2)); // big: the page itself covers all
         overlay.setClickable(true);
         overlay.setFocusable(false);
         overlay.setAlpha(0f);
@@ -137,22 +152,34 @@ final class DetailsSheet {
         // Centered floating Liquid Glass card (408dp tall, balanced margins all around)
         card = new FrameLayout(a);
         card.setClipChildren(true);
-        card.setClipToOutline(true);
-        V.round(card, 22);
         GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[] {V.raised(), 0xFF000000 | V.BG});
-        cardBg.setCornerRadius(V.dpf(22));
-        card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
+        if (big) {
+            card.setBackgroundColor(0xFF000000 | V.BG);
+        } else {
+            card.setClipToOutline(true);
+            V.round(card, 22);
+            cardBg.setCornerRadius(V.dpf(22));
+            card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
+        }
 
         cardArt = new ImageView(a);
         cardArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        cardArt.setAlpha(Finish.art(0.24f));
+        cardArt.setAlpha(artAlpha());
         card.addView(cardArt, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         View veil = new View(a);
         veil.setBackground(Finish.veil(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {V.over(0x70), V.over(0xB8), V.over(0xE0)}));
-        card.addView(veil, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        if (!big) card.addView(veil, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        bigShade = big ? new BigShade(a) : null;
+        if (big) card.addView(bigShade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        castShade = big ? new View(a) { @Override public boolean hasOverlappingRendering() { return false; } } : null;
+        if (big) {
+            castShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[] {V.under(0xF4), V.under(0xD8), V.under(0x50)}));
+            castShade.setAlpha(0f);
+            card.addView(castShade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        }
 
         View rim = new View(a);
         GradientDrawable rimBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -160,11 +187,18 @@ final class DetailsSheet {
         rimBg.setCornerRadius(V.dpf(22));
         rimBg.setStroke(Math.max(1, V.dp(1)), 0x45FFFFFF);
         rim.setBackground(Finish.rim(rim, V.dpf(22), rimBg));
-        card.addView(rim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        if (!big) card.addView(rim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         // ------------------------------------------------------------ TITLE VIEW
-        titlePage = U.col(a);
-        titlePage.setPadding(V.dp(28), V.dp(22), V.dp(28), V.dp(20));
+        final View[] below = new View[1]; // the cast and the similar titles
+        titlePage = new LinearLayout(a) {
+            @Override public void requestChildFocus(View child, View focused) {
+                super.requestChildFocus(child, focused);
+                if (big) more(child == below[0]);
+            }
+        };
+        titlePage.setOrientation(LinearLayout.VERTICAL);
+        titlePage.setPadding(V.dp(side), V.dp(big ? 30 : 22), V.dp(side), V.dp(big ? 40 : 20));
         titlePage.setClipChildren(false);
         titlePage.setClipToPadding(false);
 
@@ -179,7 +213,7 @@ final class DetailsSheet {
         LinearLayout eyeRow = U.row(a);
         eyeRow.setGravity(Gravity.CENTER_VERTICAL);
         eyeRow.setClipChildren(false);
-        eyebrow = V.caps(a, "", 9.5f, V.accent());
+        eyebrow = V.caps(a, "", big ? 11f : 9.5f, V.accent());
         eyebrow.setShadowLayer(V.dpf(6), 0, V.dpf(1), 0xB3000000);
         eyeRow.addView(eyebrow);
 
@@ -217,10 +251,10 @@ final class DetailsSheet {
 
         logoView = V.image(a, ImageView.ScaleType.FIT_START);
         logoView.setAdjustViewBounds(true);
-        logoView.setMaxHeight(V.dp(50));
-        logoView.setMaxWidth(V.dp(340));
+        logoView.setMaxHeight(V.dp(big ? 92 : 50));
+        logoView.setMaxWidth(V.dp(logoWidth()));
         logoView.setVisibility(View.GONE);
-        info.addView(logoView, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        info.addView(logoView, lp(U.WRAP, U.WRAP, 0, big ? 12 : 6, 0, big ? 6 : 0));
 
         titleText = V.text(a, "", 28, 800, V.TEXT);
         titleText.setLetterSpacing(-0.02f);
@@ -230,12 +264,13 @@ final class DetailsSheet {
         titleText.setShadowLayer(V.dpf(10), 0, V.dpf(2), 0xB3000000);
         info.addView(titleText, lp(U.WRAP, U.WRAP, 0, 5, 0, 0));
 
-        metaText = V.text(a, "", 12, 500, U.alpha(V.TEXT, 0.86f));
-        metaText.setSingleLine(true);
+        metaText = V.text(a, "", big ? 13.5f : 12, 500, U.alpha(V.TEXT, 0.86f));
+        if (big) metaText.setMaxLines(2);
+        else metaText.setSingleLine(true);
         metaText.setEllipsize(TextUtils.TruncateAt.END);
         info.addView(metaText, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
 
-        synopsis = V.text(a, "", 11.5f, 400, U.alpha(V.TEXT, 0.78f));
+        synopsis = V.text(a, "", big ? 13.5f : 11.5f, 400, U.alpha(V.TEXT, big ? 0.86f : 0.78f));
         synopsis.setMaxLines(3);
         synopsis.setEllipsize(TextUtils.TruncateAt.END);
         synopsis.setLineSpacing(V.dpf(2), 1f);
@@ -250,7 +285,8 @@ final class DetailsSheet {
         });
         info.addView(synopsis, lp(U.MATCH, U.WRAP, -6, 4, 0, 0));
 
-        top.addView(info, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        // big: the words keep to the left, where the shade is; the score is among them
+        top.addView(info, big ? new LinearLayout.LayoutParams(V.dp(V.still(470)), U.WRAP) : new LinearLayout.LayoutParams(0, U.WRAP, 1f));
 
         // TMDB Score Glass Badge
         scoreBox = U.col(a);
@@ -265,8 +301,9 @@ final class DetailsSheet {
         scoreSub = V.text(a, "", 8.5f, 500, U.alpha(V.TEXT, 0.55f));
         scoreBox.addView(scoreSub, lp(U.WRAP, U.WRAP, 0, 1, 0, 0));
         scoreBox.setVisibility(View.GONE);
-        top.addView(scoreBox, lp(U.WRAP, U.WRAP, 18, 0, 0, 0));
+        if (!big) top.addView(scoreBox, lp(U.WRAP, U.WRAP, 18, 0, 0, 0));
 
+        if (big) titlePage.addView(new View(a), new LinearLayout.LayoutParams(U.MATCH, 0, 1f)); // everything stands at the bottom
         titlePage.addView(top, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
         // Action Pills Row
@@ -292,6 +329,10 @@ final class DetailsSheet {
         playBtnText = playRef[0];
         actionsRow.addView(playBtn, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
         stayAt(playBtn, true);
+
+        anotherBtn = pill(false, -1, Tr.s(R.string.ds_another), null, v -> { if (another != null) another.run(); });
+        anotherBtn.setVisibility(View.GONE);
+        actionsRow.addView(anotherBtn, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
 
         trailerBtn = pill(false, Icon.PLAY, Tr.s(R.string.ds_trailer), null, v -> {
             if (!TextUtils.isEmpty(currentTrailer)) Streaming.openTrailer(act, currentTrailer);
@@ -326,18 +367,20 @@ final class DetailsSheet {
         closeBtn = pill(false, -1, Tr.s(R.string.close), closeRef, v -> handleBack());
         closeBtnText = closeRef[0];
         actionsRow.addView(closeBtn, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
-        stayAt(closeBtn, false);
-        titlePage.addView(actionsRow, lp(U.MATCH, U.WRAP, 0, 13, 0, 0));
+        stayAt(big ? saveBtn : closeBtn, false);
+        if (big) closeBtn.setVisibility(View.GONE); // Back does that
+        titlePage.addView(actionsRow, lp(U.MATCH, U.WRAP, 0, big ? 18 : 13, 0, 0));
 
         // The card keeps one height (it doesn't jump when cast and similar titles arrive); room a short title
         // doesn't use goes here, so Top Cast and More Like This sit at the bottom instead of over an empty band.
-        titlePage.addView(new View(a), new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
-        View div = new View(a);
+        if (!big) titlePage.addView(new View(a), new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
+        final View div = new View(a);
         div.setBackgroundColor(0x22FFFFFF);
         titlePage.addView(div, lp(U.MATCH, Math.max(1, V.dp(1)), 0, 14, 0, 12));
 
         // Bottom: Clickable Top Cast (left) + Clickable More Like This (right)
-        LinearLayout bottom = U.row(a);
+        final LinearLayout bottom = U.row(a);
+        below[0] = bottom;
         bottom.setGravity(Gravity.TOP);
         bottom.setClipChildren(false);
 
@@ -398,10 +441,27 @@ final class DetailsSheet {
 
         titlePage.addView(bottom, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         card.addView(titlePage, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        downHint = V.text(a, Tr.s(R.string.ds_down_hint), 12, 400, U.alpha(V.TEXT, 0.72f));
+        if (big) {
+            downHint.setVisibility(View.GONE);
+            downHint.setShadowLayer(V.dpf(6), 0, V.dpf(1), 0x99000000);
+            FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.END);
+            hp.setMargins(0, 0, V.dp(side), V.dp(49));
+            card.addView(downHint, hp);
+            this.div = div;
+            this.bottom = bottom;
+            div.setAlpha(0f);
+            bottom.setAlpha(0f);
+            // The cast waits under the screen's edge: the page is moved down by as much as it takes, whatever comes in
+            bottom.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (!more) { titlePage.animate().cancel(); titlePage.setTranslationY(hidden()); }
+                downHint.setVisibility(!isPerson() && (castCol.getVisibility() == View.VISIBLE || simCol.getVisibility() == View.VISIBLE) ? View.VISIBLE : View.GONE);
+            });
+        }
 
         // ------------------------------------------------------------ PERSON VIEW (Actor / Director)
         personPage = U.col(a);
-        personPage.setPadding(V.dp(28), V.dp(24), V.dp(28), V.dp(20));
+        personPage.setPadding(V.dp(side), V.dp(big ? 40 : 24), V.dp(side), V.dp(big ? 34 : 20));
         personPage.setClipChildren(false);
         personPage.setClipToPadding(false);
         personPage.setVisibility(View.GONE);
@@ -499,7 +559,7 @@ final class DetailsSheet {
 
         // ------------------------------------------------------------ FULL-TEXT READER OVERLAY
         textOverlay = U.col(a);
-        textOverlay.setPadding(V.dp(28), V.dp(24), V.dp(28), V.dp(22));
+        textOverlay.setPadding(V.dp(big ? 150 : 28), V.dp(big ? 56 : 24), V.dp(big ? 150 : 28), V.dp(big ? 56 : 22));
         textOverlay.setBackgroundColor(V.over(0xF4));
         textOverlay.setVisibility(View.GONE);
         LinearLayout th = U.row(a);
@@ -532,10 +592,67 @@ final class DetailsSheet {
         ((LinearLayout.LayoutParams) tsv.getLayoutParams()).weight = 1f;
         card.addView(textOverlay, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
-        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(V.panel(960 * 0.82f), V.panelTall(438), Gravity.CENTER);
+        FrameLayout.LayoutParams cp = big ? new FrameLayout.LayoutParams(U.MATCH, U.MATCH)
+                : new FrameLayout.LayoutParams(V.panel(960 * 0.82f), V.panelTall(438), Gravity.CENTER);
         overlay.addView(card, cp);
         V.unclip(titlePage);
         V.unclip(personPage);
+    }
+
+    private View div, bottom; // big: what comes up on Down
+
+    /** The card keeps its picture faint, for the words all over it; big, the picture is the page. */
+    private float artAlpha() { return big ? 1f : Finish.art(0.24f); }
+
+    private float logoWidth() { return big ? 420 : 340; }
+
+    private boolean isPerson() { return current != null && current.isPerson(); }
+
+    /** How far the page is moved down while the cast is out of sight. */
+    private float hidden() { return div == null ? 0 : titlePage.getHeight() - titlePage.getPaddingBottom() - div.getTop() + V.dp(14); }
+
+    /** Big: the cast and the similar titles come up, or go. */
+    private void more(boolean on) {
+        if (on == more) return;
+        more = on;
+        int ms = U.prefs(act).getBoolean(U.P_REDUCED_MOTION, false) ? 0 : 300;
+        // The page moves as one picture: nothing in it changes on the way, only the shade behind it
+        if (on) { div.setAlpha(1f); bottom.setAlpha(1f); }
+        titlePage.animate().translationY(on ? 0 : hidden()).setDuration(ms).setInterpolator(new DecelerateInterpolator(1.6f)).withLayer()
+                .withEndAction(() -> { if (!more) { div.setAlpha(0f); bottom.setAlpha(0f); } }).start();
+        downHint.animate().alpha(on ? 0f : 1f).setDuration(ms / 2).start();
+        castShade.animate().alpha(on ? 1f : 0f).setDuration(ms).start();
+    }
+
+    /** "Film", or "Your pick · Film" when Pick for me chose it. */
+    private String kindLabel(Nuvio.Item it) {
+        String kind = "series".equals(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film);
+        return picked() ? Tr.s(R.string.ds_your_pick) + "  \u00b7  " + kind : kind;
+    }
+
+    private boolean picked() { return another != null && history.isEmpty(); }
+
+    /** Dark where the words are: the left and the bottom, everywhere for a person. */
+    static final class BigShade extends View {
+        private final android.graphics.Paint left = new android.graphics.Paint(), low = new android.graphics.Paint();
+        private boolean person;
+
+        BigShade(android.content.Context c) { super(c); }
+
+        void person(boolean on) { if (on != person) { person = on; invalidate(); } }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            final android.graphics.Shader.TileMode end = android.graphics.Shader.TileMode.CLAMP;
+            left.setShader(new android.graphics.LinearGradient(0, 0, w, 0, new int[] {V.under(0xE8), V.under(0xB4), V.under(0)}, new float[] {0, .36f, .70f}, end));
+            low.setShader(new android.graphics.LinearGradient(0, h, 0, 0, new int[] {V.under(0xF0), V.under(0)}, new float[] {0, .46f}, end));
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (person) { c.drawColor(V.under(0xD8)); return; }
+            c.drawRect(0, 0, w * .70f, h, left);
+            c.drawRect(0, h * .54f, w, h, low);
+        }
     }
 
     private void styleTextFocus(TextView tv, boolean has) {
@@ -546,7 +663,7 @@ final class DetailsSheet {
             tv.setTextColor(V.TEXT);
         } else {
             tv.setBackground(null);
-            tv.setTextColor(U.alpha(V.TEXT, 0.78f));
+            tv.setTextColor(U.alpha(V.TEXT, big && tv == synopsis ? 0.86f : 0.78f));
         }
     }
 
@@ -600,11 +717,22 @@ final class DetailsSheet {
 
     void show(Nuvio.Item item) {
         if (item == null) return;
+        another = null;
         openWith(new NavNode(item));
+    }
+
+    /** Pick for me's title (2.1.0): it says so, and has a button for another one, which keeps the highlight. */
+    void showPick(Nuvio.Item item, Runnable next) {
+        if (item == null) return;
+        final boolean again = open && anotherBtn.hasFocus();
+        another = next;
+        openWith(new NavNode(item));
+        if (again) anotherBtn.post(anotherBtn::requestFocus);
     }
 
     void showPerson(long personId, String name, String photoUrl, String role) {
         if (personId <= 0) return;
+        another = null;
         openWith(new NavNode(personId, name, photoUrl, role));
     }
 
@@ -636,8 +764,8 @@ final class DetailsSheet {
             overlay.animate().cancel();
             card.animate().cancel();
             overlay.setAlpha(0f);
-            card.setScaleX(0.95f);
-            card.setScaleY(0.95f);
+            card.setScaleX(big ? 1.03f : 0.95f);
+            card.setScaleY(big ? 1.03f : 0.95f);
             overlay.animate().alpha(1f).setDuration(220).start();
             card.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         }
@@ -725,7 +853,7 @@ final class DetailsSheet {
                 if (onDismiss != null) onDismiss.run();
             }
         }).start();
-        card.animate().scaleX(0.96f).scaleY(0.96f).setDuration(180).start();
+        if (!big) card.animate().scaleX(0.96f).scaleY(0.96f).setDuration(180).start();
     }
 
     private String backLabel() {
@@ -748,6 +876,11 @@ final class DetailsSheet {
 
     private void bindNode(NavNode node) {
         current = node;
+        if (big) {
+            more(false);
+            bigShade.person(node.isPerson());
+            downHint.setVisibility(View.GONE);
+        }
         if (node.isPerson()) {
             titlePage.setVisibility(View.GONE);
             personPage.setVisibility(View.VISIBLE);
@@ -761,6 +894,12 @@ final class DetailsSheet {
 
     // ---------------------------------------------------------------- TITLE VIEW
 
+    /** A title without a logo, in letters: as large as its length allows (2 lines at most). */
+    static float titleSize(int length, boolean big) {
+        if (!big) return length > 28 ? 23f : 28f;
+        return length > 34 ? 30f : length > 20 ? 38f : 50f;
+    }
+
     private void bindTitle(final Nuvio.Item it) {
         currentTrailer = null;
         currentCreditId = 0;
@@ -769,12 +908,13 @@ final class DetailsSheet {
         Img.cancel(this); // the previous title's pictures that hadn't come yet
 
         eyebrow.setTextColor(V.accent());
-        eyebrow.setText("series".equals(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film));
+        eyebrow.setText(kindLabel(it));
+        anotherBtn.setVisibility(picked() ? View.VISIBLE : View.GONE);
         creditPill.setVisibility(View.GONE);
         if (closeBtnText != null) closeBtnText.setText(backLabel());
 
         int tLen = it.title == null ? 0 : it.title.length();
-        titleText.setTextSize(TypedValue.COMPLEX_UNIT_PX, V.dpf(tLen > 28 ? 23f : 28f));
+        titleText.setTextSize(TypedValue.COMPLEX_UNIT_PX, V.dpf(titleSize(tLen, big)));
         titleText.setText(it.title == null ? "" : it.title);
         titleText.setVisibility(View.VISIBLE);
         logoView.setVisibility(View.GONE);
@@ -799,23 +939,28 @@ final class DetailsSheet {
 
         if (useHomeBlur) {
             Bitmap blurred = Glass.latestBlurred();
-            if (blurred != null) { cardArt.setImageBitmap(blurred); cardArt.setAlpha(Finish.art(0.24f)); }
+            if (big) { // the sharp picture comes up over the blurred one
+                if (blurred != null) card.setBackground(new android.graphics.drawable.BitmapDrawable(act.getResources(), blurred));
+                cardArt.setImageDrawable(null);
+            } else if (blurred != null) { cardArt.setImageBitmap(blurred); cardArt.setAlpha(artAlpha()); }
         } else {
             cardArt.setImageDrawable(null);
             cardArt.setAlpha(0f);
         }
         String art = it.art();
         if (!TextUtils.isEmpty(art)) {
-            Img.load(act, Img.sized(art, "w780"), V.dp(720), Img.Lane.HERO, this, null, bm -> {
+            Img.load(act, Img.sized(art, big ? HomeActivity.tmdbWallSize() : "w780"), big ? HomeActivity.WALL_W : V.dp(720), Img.Lane.HERO, this, null, bm -> {
                 if (token == loadToken && bm != null) {
                     cardArt.setImageBitmap(bm);
-                    cardArt.animate().alpha(Finish.art(0.24f)).setDuration(240).start();
+                    if (big) cardArt.setAlpha(0f);
+                    cardArt.animate().alpha(artAlpha()).setDuration(big ? 340 : 240)
+                            .withEndAction(() -> { if (big && token == loadToken) card.setBackgroundColor(0xFF000000 | V.BG); }).start(); // the blurred one is covered
                 }
             });
         }
 
         if (!TextUtils.isEmpty(it.logo)) {
-            Img.load(act, it.logo, V.dp(340), Img.Lane.HERO, this, null, bm -> {
+            Img.load(act, it.logo, V.dp(logoWidth()), Img.Lane.HERO, this, null, bm -> {
                 if (token == loadToken && bm != null) {
                     logoView.setImageBitmap(AppLogo.onDark(bm));
                     logoView.setVisibility(View.VISIBLE);
@@ -847,7 +992,7 @@ final class DetailsSheet {
                     it.logo = l;
                     U.MAIN.post(() -> {
                         if (token != loadToken || !open) return;
-                        Img.load(act, l, V.dp(340), Img.Lane.HERO, this, null, bm -> {
+                        Img.load(act, l, V.dp(logoWidth()), Img.Lane.HERO, this, null, bm -> {
                             if (token == loadToken && bm != null) {
                                 logoView.setImageBitmap(AppLogo.onDark(bm));
                                 logoView.setVisibility(View.VISIBLE);
@@ -970,7 +1115,7 @@ final class DetailsSheet {
     }
 
     private void applyDetails(Nuvio.Item it, Streaming.Details d, Streaming.Collection col, final int token) {
-        String baseType = "series".equals(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film);
+        String baseType = kindLabel(it);
         eyebrow.setText(baseType);
         if (!TextUtils.isEmpty(d.credit)) {
             currentCreditId = d.creditId;
@@ -990,6 +1135,7 @@ final class DetailsSheet {
         if (!TextUtils.isEmpty(d.ageRating)) parts.add(d.ageRating); // the content region's, else the US one
         if (!TextUtils.isEmpty(d.runtimeText)) parts.add(d.runtimeText);
         if (!TextUtils.isEmpty(d.genres)) parts.add(d.genres);
+        if (big && !TextUtils.isEmpty(d.voteText)) parts.add(d.voteText);
         if (!parts.isEmpty()) metaText.setText(TextUtils.join("  \u00b7  ", parts));
 
         if (!TextUtils.isEmpty(d.overview)) {

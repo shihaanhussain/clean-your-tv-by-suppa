@@ -157,6 +157,15 @@
     <!-- en: glass clear transparent liquid stone obsidian dark matte material texture surface style -->
     <string name="set_look_finish_words">cristal transparente claro líquido piedra obsidiana oscuro mate material textura superficie estilo</string>
 
+    <!-- en: True black -->
+    <string name="set_look_black">Negro puro</string>
+
+    <!-- en: Panels and shades are pure black, so an OLED screen switches those dots off. Your theme keeps its colour -->
+    <string name="set_look_black_help">Los paneles y las sombras son negro puro: una pantalla OLED apaga esos puntos. El tema conserva su color</string>
+
+    <!-- en: oled amoled dark background contrast pure black -->
+    <string name="set_look_black_words">oled oscuro fondo contraste negro</string>
+
     <!-- en: Atmosphere -->
     <string name="set_look_atmosphere">Atmósfera</string>
 
@@ -330,6 +339,21 @@
 
     <!-- en: suppa quiet row names list wide panels big apps page icons style -->
     <string name="set_layout_page_words">suppa fila tranquila nombres lista paneles anchos apps grandes página iconos estilo</string>
+
+    <!-- en: Film and series page -->
+    <string name="set_show_page">Página de películas y series</string>
+
+    <!-- en: Its picture across the whole screen, or a card over Home -->
+    <string name="set_show_page_help">Su imagen a pantalla completa o una tarjeta sobre la pantalla de inicio</string>
+
+    <!-- en: details show page card big picture synopsis title -->
+    <string name="set_show_page_words">detalles página tarjeta imagen grande sinopsis título</string>
+
+    <!-- en: Big picture -->
+    <string name="show_big">Imagen grande</string>
+
+    <!-- en: Card -->
+    <string name="show_card">Tarjeta</string>
 
     <!-- en: One quiet row -->
     <string name="page_quiet">Una fila tranquila</string>
@@ -516,6 +540,46 @@
 
     <!-- en: screen time limit kids daily hours parental -->
     <string name="set_kid_limit_words">tiempo de pantalla límite niños diario horas</string>
+
+    <!-- en: Kids\' home -->
+    <string name="set_kids_home">Pantalla de inicio para niños</string>
+
+    <!-- en: A home with large tiles of only the apps you choose. Leaving it needs the PIN -->
+    <string name="set_kids_home_help">Una pantalla con mosaicos grandes, solo de las apps que elijas. Para salir hace falta el PIN</string>
+
+    <!-- en: child children mode profile safe lock big tiles -->
+    <string name="set_kids_home_words">niño niños modo perfil seguro bloqueo</string>
+
+    <!-- en: Apps for the kids -->
+    <string name="set_kids_apps">Apps para los niños</string>
+
+    <!-- en: Up to 12. SuppA can\'t see inside an app: YouTube and Netflix need their own kids\' profile -->
+    <string name="set_kids_apps_help">Hasta 12. SuppA no ve dentro de una app: YouTube y Netflix necesitan su propio perfil infantil</string>
+
+    <!-- en: choose apps child kids tiles -->
+    <string name="set_kids_apps_words">elegir apps niños</string>
+
+    <!-- en: What shall we watch? -->
+    <string name="kh_title">¿Qué vemos hoy?</string>
+
+    <!-- en one: %d minute left today -->
+    <!-- en other: %d minutes left today -->
+    <plurals name="kh_left">
+        <item quantity="one">Queda %d minuto hoy</item>
+        <item quantity="other">Quedan %d minutos hoy</item>
+    </plurals>
+
+    <!-- en: TV time is up for today -->
+    <string name="kh_up">Se acabó la tele por hoy</string>
+
+    <!-- en: Grown-ups -->
+    <string name="kh_out">Adultos</string>
+
+    <!-- en: First choose the apps for the kids -->
+    <string name="kh_choose">Primero elige las apps para los niños</string>
+
+    <!-- en: That\'s 12, as many as fit -->
+    <string name="kh_max">Ya son 12, no caben más</string>
 
     <!-- en: Child lock is on. Now choose the apps to lock, or a TV time -->
     <string name="kl_is_on">El bloqueo infantil está activado. Elige ahora las apps que quieres bloquear o un tiempo de TV</string>
@@ -1412,6 +1476,12 @@
     <!-- en: Live backdrop preview -->
     <string name="peek_badge">Vista previa del fondo en directo</string>
 
+    <!-- en: Your Home, right now -->
+    <string name="pv_home">Tu pantalla de inicio, ahora</string>
+
+    <!-- en: How a film opens -->
+    <string name="pv_show">Así se abre una película</string>
+
     <!-- en: Close settings -->
     <string name="close_settings">Cerrar ajustes</string>
 
@@ -1523,8 +1593,6 @@
     <!-- en: Add your wallpapers with your phone: they show as soon as they\'re on the TV -->
     <string name="wall_add_with_phone">Añade tus fondos de pantalla con el móvil: aparecen en cuanto llegan a la TV</string>
 
-
-
     <!-- en one: Remove the wallpaper? -->
     <!-- en other: Remove all %d wallpapers? -->
     <plurals name="wall_remove_all_q">
@@ -1537,7 +1605,6 @@
 
     <!-- en: Remove all -->
     <string name="wall_remove_all_yes">Quitar todos</string>
-
 
     <!-- en: Any -->
     <string name="rating_any">Cualquiera</string>
@@ -2551,6 +2618,54 @@
 
     <!-- en: Nothing to pick from yet. Add titles to your Watchlist first -->
     <string name="hm_pick_empty">Aún no hay nada que elegir. Añade primero títulos a tu lista</string>
+
+    <!-- en: Nothing like that on your lists. How about this one? -->
+    <string name="hm_pick_none">No hay nada así en tus listas. ¿Qué tal esta?</string>
+
+    <!-- en: That\'s the only one like it on your lists -->
+    <string name="hm_pick_last">Es la única así en tus listas</string>
+
+    <!-- en: Pick for me · %1$d of %2$d -->
+    <string name="pk_step">Elige por mí · %1$d de %2$d</string>
+
+    <!-- en: Film or series? -->
+    <string name="pk_what">¿Película o serie?</string>
+
+    <!-- en: Either -->
+    <string name="pk_either">Da igual</string>
+
+    <!-- en: no preference -->
+    <string name="pk_either_sub">sin preferencia</string>
+
+    <!-- en: one evening -->
+    <string name="pk_film_sub">una noche</string>
+
+    <!-- en: something to follow -->
+    <string name="pk_series_sub">algo para seguir</string>
+
+    <!-- en: What are you in the mood for? -->
+    <string name="pk_mood">¿Qué te apetece?</string>
+
+    <!-- en: Anything -->
+    <string name="pk_any">Cualquier cosa</string>
+
+    <!-- en: surprise me -->
+    <string name="pk_any_sub">sorpréndeme</string>
+
+    <!-- en: Something light -->
+    <string name="pk_light">Algo ligero</string>
+
+    <!-- en: comedy, family -->
+    <string name="pk_light_sub">comedia, familia</string>
+
+    <!-- en: Something gripping -->
+    <string name="pk_grip">Algo intenso</string>
+
+    <!-- en: thriller, action -->
+    <string name="pk_grip_sub">suspense, acción</string>
+
+    <!-- en: OK twice picks anything -->
+    <string name="pk_hint">Pulsa OK dos veces y elige lo que sea</string>
 
     <!-- en: picked from what you save and watch -->
     <string name="hm_fy_extra">elegidos según lo que guardas y ves</string>
@@ -3968,6 +4083,15 @@
     <!-- en: Open -->
     <string name="ds_open">Abrir</string>
 
+    <!-- en: Another one -->
+    <string name="ds_another">Otra</string>
+
+    <!-- en: Your pick -->
+    <string name="ds_your_pick">Tu elección</string>
+
+    <!-- en: Down: cast and more like this -->
+    <string name="ds_down_hint">Abajo: reparto y similares</string>
+
     <!-- en: Open (hold to choose app) -->
     <string name="ds_open_hold">Abrir (mantén pulsado para elegir la aplicación)</string>
 
@@ -4311,35 +4435,23 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Lo encontrarás de nuevo en %s</string>
 
-    <!-- en: Your apps, two calm ways -->
-    <string name="wn_page_title">Tus apps, con calma</string>
-
-    <!-- en: One quiet row, or just their names. Press Up for the button that switches. More under App layout in Settings. -->
-    <string name="wn_page">Una fila tranquila o solo los nombres. Pulsa Arriba para el botón que cambia. Más en Vista de apps, en Ajustes.</string>
-
-    <!-- en: Time and weather -->
-    <string name="wn_time_title">Hora y tiempo</string>
-
-    <!-- en: The time stands in your picture, with the weather and the date under it. -->
-    <string name="wn_time">La hora está en tu imagen, con el tiempo y la fecha debajo.</string>
-
-    <!-- en: Carry on watching -->
-    <string name="wn_shows_title">Sigue viendo</string>
-
-    <!-- en: Press Down (or Right beside the names) for the shows you haven’t finished, and when you’d be done. -->
-    <string name="wn_shows">Pulsa Abajo (o Derecha junto a los nombres) para ver lo que no has terminado y a qué hora acabarías.</string>
-
     <!-- en: Pick for me -->
     <string name="wn_pick_title">Elige por mí</string>
 
-    <!-- en: Can’t choose? The new button at the top opens a title from your own lists. -->
-    <string name="wn_pick">¿No te decides? El nuevo botón de arriba abre un título de tus propias listas.</string>
+    <!-- en: Its picture now fills the screen. Press Down for the cast and similar titles. The card is still in Settings. -->
+    <string name="wn_film">La imagen ya llena la pantalla. Pulsa Abajo para ver el reparto y similares. La tarjeta sigue en Ajustes.</string>
 
-    <!-- en: Your look, everywhere -->
-    <string name="wn_looks_title">Tu estilo, en todo</string>
+    <!-- en: It now asks two quick things first: film or series, and your mood. OK twice picks anything. -->
+    <string name="wn_pick">Ahora pregunta antes dos cosas: película o serie, y qué te apetece. OK dos veces elige cualquiera.</string>
 
-    <!-- en: Themes, finishes and the atmosphere now colour the whole page. Snow lies on your apps when it snows. -->
-    <string name="wn_looks">Los temas, acabados y la atmósfera colorean toda la página. Si nieva, hay nieve sobre tus apps.</string>
+    <!-- en: Change the look in Settings and your real Home stands beside the list, small, so you see it at once. -->
+    <string name="wn_small">Cambia el aspecto en Ajustes y tu pantalla de inicio real se ve al lado, en pequeño, al momento.</string>
+
+    <!-- en: Large tiles of only the apps you choose. Leaving needs the PIN. In Settings, under Child lock. -->
+    <string name="wn_kids">Mosaicos grandes, solo de las apps que elijas. Para salir hace falta el PIN. En Ajustes, Bloqueo infantil.</string>
+
+    <!-- en: For OLED screens: panels and shades turn pure black. Under Look & feel in Settings. -->
+    <string name="wn_black">Para pantallas OLED: los paneles y las sombras pasan a negro puro. En Ajustes, Aspecto.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK para abrir</string>

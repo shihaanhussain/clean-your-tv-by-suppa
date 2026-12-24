@@ -118,7 +118,7 @@ public class HomeButtonService extends AccessibilityService {
         homeHeld = true;
         homeWaitingSecond = false;
         main.removeCallbacks(pendingHome);
-        openSuppA(true);
+        openSuppA(!KidLock.kidsHome(HomeButtonService.this)); // no list of all apps for the kids
     };
 
     /** Where Home notes whether it is on screen (its own small file, so Home's settings listener never sees it). */
@@ -422,6 +422,7 @@ public class HomeButtonService extends AccessibilityService {
      * you give one a job in Settings); see {@link Remap#decide}.
      */
     private boolean otherKey(KeyEvent e) {
+        if (KidLock.held(e.getKeyCode()) && KidLock.kidsHome(this)) return true; // 2.1.0
         final int code = e.getKeyCode();
         final boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         final KeyAsk a = ask;
@@ -538,6 +539,10 @@ public class HomeButtonService extends AccessibilityService {
                 if (!LockActivity.class.getName().equals(cls)) kidOpen = null;
                 return;
             }
+            if (KidLock.googles(pkg) && KidLock.kidsHome(this)) { // its side panel, or its home (2.1.0)
+                openSuppA();
+                return;
+            }
             int v = KidLock.check(this, pkg, kidOpen);
             if (v != KidLock.OPEN) LockActivity.show(this, v, pkg);
             else if (!KidLock.system(pkg) && !pkg.equals(kidOpen)) kidOpen = null; // you went on to another app
@@ -595,7 +600,7 @@ public class HomeButtonService extends AccessibilityService {
         } else if (homeIsSecond) {
             homeIsSecond = false;
             homeWaitingSecond = false; // a third quick press starts over
-            if (!performGlobalAction(GLOBAL_ACTION_RECENTS)) openSuppA(false);
+            if (KidLock.kidsHome(this) || !performGlobalAction(GLOBAL_ACTION_RECENTS)) openSuppA(false);
         } else {
             homeWaitingSecond = true;
             main.postDelayed(pendingHome, DOUBLE_PRESS_MS);

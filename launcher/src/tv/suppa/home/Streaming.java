@@ -1216,23 +1216,28 @@ final class Streaming {
         return Spot.alternate(a, b);
     }
 
-    private static final int[] GENRE_IDS = {28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752, 37,
-            10759, 10762, 10763, 10764, 10765, 10766, 10767, 10768};
-    /** TMDB's genres in the order of GENRE_IDS. */
-    private static final int[] GENRE_TEXTS = {
-            R.string.st_genre_action, R.string.st_genre_adventure, R.string.st_genre_animation, R.string.st_genre_comedy,
-            R.string.st_genre_crime, R.string.st_genre_documentary, R.string.st_genre_drama, R.string.st_genre_family,
-            R.string.st_genre_fantasy, R.string.st_genre_history, R.string.st_genre_horror, R.string.st_genre_music,
-            R.string.st_genre_mystery, R.string.st_genre_romance, R.string.st_genre_scifi, R.string.st_genre_thriller,
-            R.string.st_genre_war, R.string.st_genre_western,
-            R.string.st_genre_action_adventure, R.string.st_genre_kids, R.string.st_genre_news, R.string.st_genre_reality,
-            R.string.st_genre_scifi_fantasy, R.string.st_genre_soap, R.string.st_genre_talk, R.string.st_genre_war_politics};
+    /** On its own: read before (and without) the rest of this class. */
+    static final class Genre {
+        private static final int[] GENRE_IDS = {28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752, 37,
+                10759, 10762, 10763, 10764, 10765, 10766, 10767, 10768};
+        /** TMDB's genres in the order of GENRE_IDS. */
+        private static final int[] GENRE_TEXTS = {
+                R.string.st_genre_action, R.string.st_genre_adventure, R.string.st_genre_animation, R.string.st_genre_comedy,
+                R.string.st_genre_crime, R.string.st_genre_documentary, R.string.st_genre_drama, R.string.st_genre_family,
+                R.string.st_genre_fantasy, R.string.st_genre_history, R.string.st_genre_horror, R.string.st_genre_music,
+                R.string.st_genre_mystery, R.string.st_genre_romance, R.string.st_genre_scifi, R.string.st_genre_thriller,
+                R.string.st_genre_war, R.string.st_genre_western,
+                R.string.st_genre_action_adventure, R.string.st_genre_kids, R.string.st_genre_news, R.string.st_genre_reality,
+                R.string.st_genre_scifi_fantasy, R.string.st_genre_soap, R.string.st_genre_talk, R.string.st_genre_war_politics};
 
-    /** A genre's name in the TV's language (a title keeps the one it was saved with), or null for one SuppA doesn't know. */
-    static String genreName(int id) {
-        for (int i = 0; i < GENRE_IDS.length; i++) if (GENRE_IDS[i] == id) return Tr.t(GENRE_TEXTS[i]);
-        return null;
+        /** A genre's name in the TV's language (a title keeps the one it was saved with), or null for one SuppA doesn't know. */
+        static String name(int id) {
+            for (int i = 0; i < GENRE_IDS.length; i++) if (GENRE_IDS[i] == id) return Tr.t(GENRE_TEXTS[i]);
+            return null;
+        }
     }
+
+    static String genreName(int id) { return Genre.name(id); }
 
     // ---------------------------------------------------------------- public catalog fallback
 

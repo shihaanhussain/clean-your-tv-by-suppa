@@ -190,23 +190,32 @@ final class AppLogo {
     static boolean fromService(Context app, AppArt art) {
         final String link = art.link;
         if (link == null) return true; // another one of its tiles had it first
-        LogoFit.Art a = LogoFit.load(app, link, w(), h());
-        if (a == null || !a.trimmed) return false;
+        Mark m = service(app, link, w(), h());
+        if (m == null) return false;
+        art.mark = m;
+        art.link = null; // it's there
+        return true;
+    }
+
+    /** Off the main thread: a service's logo for a tile of that size; null: none, or it couldn't be had. */
+    static Mark service(Context app, String link, int tileW, int tileH) {
+        LogoFit.Art a = link == null ? null : LogoFit.load(app, link, tileW, tileH);
+        if (a == null || !a.trimmed) return null;
         int[] px = new int[a.bitmap.getWidth() * a.bitmap.getHeight()];
         a.bitmap.getPixels(px, 0, a.bitmap.getWidth(), 0, 0, a.bitmap.getWidth(), a.bitmap.getHeight());
         int w = a.bitmap.getWidth(), h = a.bitmap.getHeight(), bg = a.bg;
         int[] off = bg == 0 ? null : lift(px, w, h, true); // cut from a cover: without the cover's colour, on the same tile as the rest
         if (off != null) { px = off; bg = 0; }
-        art.mark = new Mark(bg != 0 ? a.bitmap : readable(off == null ? a.bitmap : Bitmap.createBitmap(off, w, h, Bitmap.Config.ARGB_8888), reads(px)), bg);
-        art.link = null; // it's there
-        return true;
+        return new Mark(bg != 0 ? a.bitmap : readable(off == null ? a.bitmap : Bitmap.createBitmap(off, w, h, Bitmap.Config.ARGB_8888), reads(px)), bg);
     }
 
     /** The app's own logo; null: it has none (its first letter then). */
-    static Mark own(AppArt art) {
+    static Mark own(AppArt art) { return own(art, w(), h()); }
+
+    static Mark own(AppArt art, int tileW, int tileH) {
         if (art.logo == null) return null;
         Drawable d = art.logo.getConstantState() == null ? art.logo : art.logo.getConstantState().newDrawable().mutate(); // the same icon may be on screen elsewhere
-        final int n = 432, boxW = Math.round(w() * LogoFit.BOX_W), boxH = Math.round(h() * LogoFit.BOX_H);
+        final int n = 432, boxW = Math.round(tileW * LogoFit.BOX_W), boxH = Math.round(tileH * LogoFit.BOX_H);
         Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
         draw(new Canvas(b), d, n * art.bleed, n / 2f, n / 2f);
         int[] px = new int[n * n];
