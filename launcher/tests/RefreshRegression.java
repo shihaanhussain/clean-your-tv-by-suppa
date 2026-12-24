@@ -13885,6 +13885,12 @@ public final class RefreshRegression {
         equal(148f, AppPage.icon(0, 148), "a drawn one too");
         equal(96f, AppPage.icon(48, 148), "a tiny one stays small, never blurry");
         String row = code(readSource("WideRowView.java"));
+        // Android passes OK only to a view that was laid out: moved by its edges alone, a panel took the highlight and
+        // never opened its app (23 Dec, on every TV since the wide page). And moved one edge at a time, a fast move made it
+        // narrower than nothing for a moment: Android took the highlight off it, and Home from an app far along the row
+        // left it on HDMI.
+        truth(cut(row, "private void show() {", "\n    }\n").contains("v.layout(") && !row.contains(".setLeft(") && !row.contains(".setRight("),
+                "a panel is laid out whole, never moved by its edges");
         truth(row.contains("AppPage.QUIET") && row.contains("ellipsize("), "the quiet row writes the name of the one you're on under it, and never off the screen");
         for (String need : new String[] {"Finish.CRYSTAL", "Finish.BASALT", "made("}) truth(panelSource().contains(need), "every finish in every layout: " + need);
     }

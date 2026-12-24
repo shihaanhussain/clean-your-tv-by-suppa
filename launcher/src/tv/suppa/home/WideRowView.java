@@ -146,10 +146,9 @@ final class WideRowView extends LinearLayout {
         for (int i = 0; i < getChildCount() && 4 * i + 7 < now.length; i++) {
             View v = getChildAt(i);
             float l = now[4 * i], t = now[4 * i + 1], w = now[4 * i + 2], h = now[4 * i + 3];
-            v.setLeft(Math.round(l * z));
-            v.setRight(Math.round((l + w) * z));
-            v.setTop(Math.round(t * z));
-            v.setBottom(Math.round((t + h) * z));
+            // whole, not edge by edge: Android passes OK only to a view that was laid out, and takes the highlight off
+            // one that's narrower than nothing, even for a moment
+            v.layout(Math.round(l * z), Math.round(t * z), Math.round((l + w) * z), Math.round((t + h) * z));
             v.invalidateOutline();
             if (v instanceof WidePanel) ((WidePanel) v).setOpen(AppPage.opened(page, w, h));
         }

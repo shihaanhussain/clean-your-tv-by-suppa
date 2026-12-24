@@ -152,7 +152,7 @@ com.android.printservice.recommendation	off	Printer finder	a TV has no printer
 com.google.android.music	off	Old Google music	Google closed it
 com.google.android.tvtutorials	off	Google tutorials	shown once
 android.tv.demo	off	Shop demo	for TVs on a shop floor
-fusion.android.tv.demo	off	Shop demo	for TVs on a shop floor
+fusion.android.tv.demo	never	Input button	calls itself a shop demo, but on some projectors the remote's Input button goes through it
 com.mediatek.MtkDemo	off	Shop demo	for TVs on a shop floor
 com.mediatek.tv.retaildemo	off	Shop demo	for TVs on a shop floor
 com.mediatek.android.leanbacklauncher.partnercustomizer	off	Maker's row on the home screen	adverts on the old home screen
