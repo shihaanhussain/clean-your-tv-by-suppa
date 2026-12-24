@@ -149,29 +149,37 @@ switch_off() {
   was=$(land)
   homes | grep -qxF "${was:-none}" || die "The Home button doesn't open a home screen even now (in front: ${was:-nothing}). Sort that out first. Nothing was changed."
   tv logcat -b crash -c
+  # if this computer drops out halfway, the TV turns the group back on by itself after two minutes
+  new=; for p in "$@"; do grep -qxF "$p" "$T/off" || new="$new $p"; done
+  guard=$(tv "nohup sh -c 'sleep 120; for p in$new; do pm enable \$p; done' >/dev/null 2>&1 & echo \$!" | grep -E '^[0-9]+$' | tail -1)
+  [ -n "$guard" ] || die "The TV can't keep its own way back, so nothing was changed."
   done_=
   for p in "$@"; do
     grep -qxF "$p" "$T/off" && { echo "  already off  $p"; continue; }
     tv pm disable-user --user 0 "$p" >/dev/null
     if tv pm list packages -d | grep -qxF "package:$p"; then done_="$done_ $p"; echo "$p" >> "$OFF"; echo "  off          $p"; else echo "  this TV refuses to switch off $p"; fi
   done
-  [ -n "$done_" ] || { echo "Nothing changed."; return; }
+  [ -n "$done_" ] || { tv kill "$guard"; echo "Nothing changed."; return; }
   if works "$was" && ! tv logcat -b crash -d | grep -qE 'Process: (com.android.systemui|system_server|com.google.android.gms)'; then
+    tv kill "$guard"; by_hand
     echo "Home still opens and nothing crashed. Try the remote, sound and inputs before the next group."
   else
     echo "Home or the system didn't come through. Turning this group back on."
     for p in $done_; do on "$p" && forget "$p"; done
+    tv kill "$guard"; by_hand
     works "$was" && die "It works again, and these are on as before:$done_"
     die "They're on again:$done_. If Home still doesn't open, pull the TV's plug for ten seconds."
   fi
 }
 
+by_hand() { sort -u "$OFF" 2>/dev/null | sed 's/^/adb shell pm enable /' > "$DIR/undo-by-hand.txt"; } # works from any computer with adb
 forget() { [ -f "$OFF" ] && { grep -vxF "$1" "$OFF" > "$OFF.new"; mv "$OFF.new" "$OFF"; }; }
 
 undo() {
   [ $# -gt 0 ] || { [ -s "$OFF" ] || { echo "This tool has nothing switched off on $TV."; return; }; set -- $(sort -u "$OFF"); }
   bad=0
   for p in "$@"; do if on "$p"; then forget "$p"; echo "  on   $p"; else bad=1; echo "  still off: $p"; fi; done
+  by_hand
   return $bad
 }
 

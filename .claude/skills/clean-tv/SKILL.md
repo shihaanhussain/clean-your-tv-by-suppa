@@ -50,9 +50,9 @@ Be honest about the gain. A TV that is slow because its memory is full gets fast
 Run `backup`. It saves every app and whether it was on, the home screen and the settings in `clean/backup/`. `off` refuses to run without it.
 
 ## 4. Clean
-Groups of up to 6, the clear bloatware first. For each: name them, get the yes, run `off`. It presses Home, looks for crashes, and turns the whole group back on if either goes wrong. If that happens, try them one at a time to find which it was.
+Groups of up to 6, the clear bloatware first. For each: name them, get the yes, run `off`. It presses Home, looks for crashes, and turns the whole group back on if either goes wrong. If the computer drops off the network halfway, the TV turns the group back on by itself after two minutes. If a group comes back, try them one at a time to find which it was.
 
-After each group ask the owner to try the remote, sound and an input. After the last one wait 15 seconds, restart the TV once with their yes, reconnect, and run `check`: some TVs turn apps back on at every start. Say which; don't fight them.
+After each group ask the owner to try the remote, sound and an input. After the last one wait 15 seconds, restart the TV once with their yes, reconnect, and run `check`: some TVs turn apps back on at every start. Say which; don't fight them. A TV that refuses to switch an app off may still keep it quiet: `adb shell appops set NAME RUN_ANY_IN_BACKGROUND ignore` (undo: `default`), with the owner's yes, never for an app the tool protects.
 
 Optional, ask first: an ad-blocking DNS for adverts inside apps, on Android 9 and newer. It doesn't stop YouTube's adverts, and it bypasses a Pi-hole or a router that filters. Read the old values first and keep them for the undo.
 
@@ -76,4 +76,4 @@ Don't promise a home screen on a TV that refuses it. If the install fails with a
 ## 6. Finish
 - `check` once more, and tell the owner: what's off, what stayed and why, and the undo line.
 - Turn **Wireless, USB and Network debugging off** on the TV and revoke the authorisations. Left on, they're an open door on the home network. `adb connect` must then be refused.
-- Keep `clean/backup/`. To put everything back later: debugging on, connect, `undo`; for the home screen, `use-original-home`.
+- Keep `clean/backup/`. To put everything back later: debugging on, connect, `undo`; for the home screen, `use-original-home`. `undo-by-hand.txt` there has the same as plain commands, for any computer with adb.

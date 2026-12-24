@@ -1,5 +1,5 @@
 # package	never, ask or off	name	why. A * at the end means every name that starts like that; the longest match counts.
-# Our own wording and choices, checked against the lists of cleanyourtv and tv-detox (both MIT), and on a Sony BRAVIA 8 and an Epson projector.
+# Our own wording and choices, checked against the lists of cleanyourtv, tv-detox and dumbtv (all MIT), and on a Sony BRAVIA 8 and an Epson projector.
 # The TV needs these: it may not start, or loses its remote, inputs, sound, network or store without them
 android	never	Android itself	the TV needs it to start and run
 com.android.systemui*	never	System UI	the TV needs it to start and run
@@ -97,10 +97,8 @@ sdmc.*	never	Projector board part	HDMI, the tuner or the remote go through it
 com.sdmc.*	never	Projector board part	HDMI, the tuner or the remote go through it
 # Useful to some: ask first
 com.google.android.apps.mediashell	ask	Google Cast	casting from a phone stops working
-com.google.android.katniss	ask	Google search and voice	the voice button and Google's search stop working
 com.google.android.tv.assistant	ask	Google Assistant	the voice button stops working
 com.google.android.marvin.talkback	ask	TalkBack	reads the screen aloud for people who can't see it
-com.google.android.tts	ask	Text to speech	spoken menus and some voice answers stop
 com.google.android.tv.remote.service	ask	Phone as a remote	the remote in the Google Home app stops working
 com.google.android.apps.nbu.smartconnect.tv	ask	Phone pairing	pairing your phone with the TV stops
 com.google.android.sss.authbridge	ask	Set up from a phone	only used while adding accounts from a phone
@@ -140,7 +138,6 @@ com.tcl.miracast	ask	TCL screen mirroring	mirroring a phone or laptop stops
 com.xiaomi.mitv.smartshare	ask	Xiaomi mirroring	mirroring a phone stops
 com.epson.onlinemeetings	ask	Epson meetings	video calls on the projector
 # Adverts, tracking, shop demos and nags: nothing you use goes with them
-com.google.android.tvrecommendations	off	Google TV sponsored row	adverts on Google's home screen
 com.google.android.leanbacklauncher.recommendations	off	Sponsored rows	adverts on Google's home screen
 com.google.android.feedback	off	Google feedback	sends reports to Google
 com.google.android.tv.bugreportsender	off	Bug report sender	sends reports to Google
@@ -151,7 +148,6 @@ com.google.android.adservices.api	off	Android ad services	works out your interes
 com.android.ondevicepersonalization.services	off	Ad personalisation	learns from what you do, for adverts
 com.android.federatedcompute.services	off	Ad learning	learns from what you do, for adverts
 android.autoinstalls.config.*	off	App auto-installer	installs the maker's partner apps by itself
-com.android.printspooler	off	Printing	a TV has no printer
 com.android.printservice.recommendation	off	Printer finder	a TV has no printer
 com.google.android.music	off	Old Google music	Google closed it
 com.google.android.tvtutorials	off	Google tutorials	shown once
@@ -257,7 +253,6 @@ com.amazon.tahoe	ask	Amazon Kids	profiles for children
 com.amazon.audiohome	ask	Alexa home theatre	only with Echo speakers
 org.droidtv.amazonalexa	ask	Alexa on Philips	only with Alexa
 com.apps.wifihotspot	ask	Wi-Fi hotspot	the TV as a Wi-Fi hotspot
-com.android.bips	off	Printing	a TV has no printer
 com.android.healthconnect.controller	off	Health Connect	step counts and heart rates: a TV has none
 com.android.health.connect.backuprestore	off	Health Connect backup	step counts and heart rates: a TV has none
 com.google.android.leanbacklauncher.partnercustomizer	off	Maker's row on the home screen	adverts on the old home screen
@@ -312,7 +307,6 @@ org.droidtv.gel	off	Philips metrics	sends how you use the TV
 org.droidtv.tv.frameworklogger	off	Philips logs	sends logs to Philips
 org.droidtv.nettv.market	off	Philips app shop	a shop window of apps
 com.amazon.tmm.tutorial	off	Amazon tutorial	shown once
-com.amazon.storm.lightning.tutorial	off	Amazon tutorial	shown once
 com.amazon.shoptv.client	off	Amazon shopping	shopping on the TV
 com.amazon.shoptv.firetv.client	off	Amazon shopping	shopping on the TV
 com.amazon.gamehub	off	Amazon games	games and Luna adverts
@@ -326,3 +320,58 @@ com.amazon.tv.easyupgrade	off	Amazon upgrade offers	promotes a new Fire TV
 com.amazon.tv.releasenotes	off	Amazon what's new	shown after updates
 com.amazon.tv.democontent.provider	off	Amazon shop demo	for TVs on a shop floor
 com.amazon.minitv.android.app	off	Amazon miniTV	a stub
+com.google.android.tvrecommendations	ask	Google TV recommendations	feeds the rows on Google's home screen, which may need it; one Sony owner says the TV did not start without it
+com.google.android.katniss	ask	Google search and voice	the voice button and Google's search stop working; one Sony owner says the TV did not start without it
+com.google.android.tts	ask	Text to speech	spoken menus and some voice answers stop; one Sony owner says the TV did not start without it
+com.android.printspooler	ask	Printing	a TV has no printer, but on some the connections page in Settings needs it: open that page afterwards
+com.android.bips	ask	Printing	a TV has no printer, but on some the connections page in Settings needs it: open that page afterwards
+com.onn.updatenotification	off	onn update notices	asks to update again and again
+# Fire TV: its home screen, inputs, tuner, remote and store
+com.amazon.tv.launcher	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.firehomestarter	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.settings.v2	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.settings.core	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.inputpreference.service	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.routing	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.devicecontrol	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.devicecontrolsettings	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.keypolicymanager	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.livetv	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.franktvinput	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tifobserver	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.mediatek.tis	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.mediatek.dtv.tvinput.atsctuner	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.mediatek.livetv	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.settings.mediatek	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.droidlogic	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.droidlogic.tvinput	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.droidlogic.providers.tv	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.settings.amlogic	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.pqsettings	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.vewd.core.fvpplayer	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.vewd.core.opapp	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.vewd.core.service	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.vewd.core.tis	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.vewd.core.tvapp	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.conditionalaccess	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.channelscan	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.arc	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.android.tv.scan	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+uk.co.freeview.signaidl	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.android.networkstack.tethering.droidlogic	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.android.networkstack.tethering.inprocess.droidlogic	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.fireinputdevices	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.autopairservice	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.device.bluetoothpa	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.device.blepa	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.whisperjoin.middleware.np	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.whisperplay.service.install	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.storm.lightning.tutorial	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.oobe	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.tv.ooberesource	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.webview.chromium	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.venezia	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.firebat	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.device.messaging	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.android.systemui	never	Fire TV part	the home screen, inputs, tuner, remote or store of a Fire TV
+com.amazon.vizzini	ask	Alexa	the voice button and Alexa stop working

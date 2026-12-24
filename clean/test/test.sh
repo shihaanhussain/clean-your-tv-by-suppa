@@ -32,6 +32,8 @@ run off 10.0.0.9 tv.samba.ssm "x;reboot"; is "a name that isn't a package name i
 run off 10.0.0.9 not.on.this.tv; is "an app that isn't there is refused" '[ $RC != 0 ]'
 run off 10.0.0.9 tv.samba.ssm com.google.android.feedback com.sony.dtv.promos com.sony.dtv.sonyselect com.tcl.bi com.tcl.logkit com.netflix.ninja; is "seven at once is refused" '[ $RC != 0 ] && ! off tv.samba.ssm'
 run off 10.0.0.9 tv.samba.ssm com.google.android.feedback; is "a small group goes off and Home is checked" '[ $RC = 0 ] && off tv.samba.ssm && off com.google.android.feedback && echo "$OUT" | grep -q "Home still opens"'
+is "the TV itself would put the group back if the computer dropped out" 'n=$(grep -n "nohup.*pm enable" "$FAKE/said" | cut -d: -f1 | head -1); d=$(grep -n "pm disable-user" "$FAKE/said" | cut -d: -f1 | head -1); k=$(grep -n "^kill 4321" "$FAKE/said" | cut -d: -f1 | head -1); [ -n "$n" ] && [ -n "$k" ] && [ "$n" -lt "$d" ] && [ "$d" -lt "$k" ]'
+is "the undo is written down for any computer" 'grep -qx "adb shell pm enable tv.samba.ssm" "$SUPPA_BACKUP/10.0.0.9/undo-by-hand.txt"'
 is "nothing is ever uninstalled" '! grep -qE "uninstall|pm clear" "$FAKE/said"'
 run backup 10.0.0.9; is "a second backup never replaces the first" 'echo "$OUT" | grep -q "first backup is kept"'
 run check 10.0.0.9; is "check lists what the cleanup switched off, not what was off before" '[ $RC = 0 ] && echo "$OUT" | grep -q tv.samba.ssm && ! echo "$OUT" | grep -q demomode'
@@ -51,6 +53,9 @@ run off 10.0.0.9 tv.suppa.home; is "so does the new one" '[ $RC != 0 ] && ! off 
 new stuck; run backup 10.0.0.9; touch "$FAKE/stuck"; run off 10.0.0.9 com.tcl.bi
 is "a Home button that was broken before is said first" '[ $RC != 0 ] && ! off com.tcl.bi && echo "$OUT" | grep -q "even now"'
 new refuse; run backup 10.0.0.9; touch "$FAKE/refuse"; run off 10.0.0.9 com.tcl.bi
+new noguard; run backup 10.0.0.9; touch "$FAKE/noguard"; run off 10.0.0.9 com.tcl.bi
+is "without that guard nothing goes off" '[ $RC != 0 ] && ! off com.tcl.bi'
+new refuse2; run backup 10.0.0.9; touch "$FAKE/refuse"; run off 10.0.0.9 com.tcl.bi
 is "a TV that refuses is told as it is" 'echo "$OUT" | grep -q "refuses" && ! echo "$OUT" | grep -q "Home still opens"'
 new gone; touch "$FAKE/gone"; run scan 10.0.0.9; is "a TV that can't be reached is said plainly" '[ $RC != 0 ] && echo "$OUT" | grep -q "reach"'
 [ $bad = 0 ] && echo "all fine"; exit $bad

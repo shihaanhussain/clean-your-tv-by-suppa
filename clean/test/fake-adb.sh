@@ -29,6 +29,7 @@ case "$c" in
   "input keyevent KEYCODE_HOME") if [ -f "$FAKE/breaks" ] && grep -qxF "$(cat "$FAKE/breaks")" "$FAKE/off"; then echo com.blank/.Nothing > "$FAKE/front"; elif [ -f "$FAKE/hook" ]; then echo tv.suppa.home/.HomeActivity > "$FAKE/front"; elif [ -f "$FAKE/stuck" ]; then echo com.blank/.Nothing > "$FAKE/front"; else cat "$FAKE/home" > "$FAKE/front"; fi ;;
   "logcat -b crash -c") rm -f "$FAKE/crashed" ;;
   "logcat -b crash -d") [ -f "$FAKE/crash" ] && grep -qxF "$(cat "$FAKE/crash")" "$FAKE/off" && echo "E AndroidRuntime: Process: com.android.systemui, PID: 9" ;;
+  nohup*) [ -f "$FAKE/noguard" ] || echo 4321 ;;
   "pm disable-user --user 0 "*) p=${c##* }; [ -f "$FAKE/refuse" ] && { echo "SecurityException"; exit 0; }; echo "$p" >> "$FAKE/off" ;;
   "pm enable "*) p=${c##* }; grep -vxF "$p" "$FAKE/off" > "$FAKE/o"; mv "$FAKE/o" "$FAKE/off" ;;
 esac
