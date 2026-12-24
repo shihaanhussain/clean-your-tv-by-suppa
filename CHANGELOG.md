@@ -44,6 +44,13 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **The shows you haven't finished** are small pictures at the bottom, with what's left and when you'd be done. Down goes to them (Right, beside the names), Down again to the shelves.
 - **Pick for me** at the top opens a title from your Watchlist and For you, never the same one twice running.
 - **Themes, finishes and the atmosphere show on the page:** All apps and the shade take your theme's colour, Frost, Crystal and Basalt each make their own panels, and snow lies on them when it snows.
+- **Most used apps first:** the row can sort itself by what you open, with the TV's Settings always last. Off until you turn it on under **Settings > Home & ambient**.
+- **Clean titles:** a film's name in plain lettering with one quiet line under it, on the same left edge as the time and your apps. The buttons at the top stand on tiles like the streaming services'.
+- **Your pictures or film artwork:** setup asks what you want behind your apps.
+- **Bronze,** a new theme and the one a new TV starts with. Settings and the menus are one solid colour.
+- **A hidden app comes back where it was,** and questions about uninstalling start on Cancel.
+- **OK works on every app again:** on some TVs the small icons didn't open anything.
+- **SuppA TV** is the app's name on the TV.
 - **New lettering:** Archivo, in every screen.
 - **The row of icons is still there:** **Icons with Spotlight**, under **App layout** too.
 

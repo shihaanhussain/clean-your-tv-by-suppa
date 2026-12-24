@@ -4,26 +4,28 @@ A calm, open-source home screen for Android TV and Google TV. Your own pictures 
 
 **[Download SuppA.apk](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest)** · [Install](#install) · [Your own pictures](#pictures) · [Features](docs/features.md) · [Privacy](docs/help-and-privacy.md#privacy) · [Changelog](CHANGELOG.md)
 
-SuppA is built on [Vesper Home](https://github.com/KC900/vesper-home) 1.9.0 and shares most of its features. It is a separate project: the Vesper Home contributors don't make or support it.
+**SuppA TV** (SuppA for short) is built on [Vesper Home](https://github.com/KC900/vesper-home) 1.9.0 and shares most of its features. It is a separate project: the Vesper Home contributors don't make or support it.
 
-## What makes it SuppA
+## What makes it SuppA TV
 - **Depth**: the time is drawn between the picture and a cut-out of the person or object in front of it. A picture without a cut-out shows the time in front.
 - **Apps first, your way**: **One quiet row** of small icons, **Just names** in a list, or **Wide panels** in the colours of each app's icon. A button at the top of Home switches between the first two.
 - **One page**: the time with the weather and the date, your apps, and the shows you haven't finished. Up goes to the buttons, Down to the shows and then the shelves.
+- **Most used apps first** (optional): the row sorts itself by what you open, and the TV's Settings stays last. Your own order comes back when you turn it off.
+- **Your pictures or film artwork**: setup asks what you want behind your apps.
 - **Pick for me**: one button opens a title from your own Watchlist and For you.
 - **Pictures**: turn each one on or off, set how often they change, shuffle, add from a phone. Pictures that are too dark are marked.
 - **Volume on a BRAVIA**: the Home button service only asks for the remote's keys while a button has a job, so holding Volume isn't slowed down.
 - **12-hour clock** by default, and a small shield while a VPN is on.
-- **No update checks**: SuppA never contacts GitHub to look for a new version. You choose when to update.
+- **You choose when to update**: SuppA looks on GitHub for a new version once a day at most, and only installs it when you say so. Turn that off under **Settings → Backup & updates → Check for updates**.
 
 <a id="install"></a>
 <a id="set-up-your-tv"></a>
 ## Install & setup
 
-Tested on one TV so far, a Sony BRAVIA 8 (Google TV 14). SuppA's menus follow your TV's language: English, Dutch, French, German, Italian, Spanish, Portuguese (Brazil) or Polish. Installing it doesn't remove the TV's own home screen.
+Tested on an Epson projector (Google TV 14), and earlier builds on a Sony BRAVIA 8 (Google TV 14). SuppA's menus follow your TV's language: English, Dutch, French, German, Italian, Spanish, Portuguese (Brazil) or Polish. Installing it doesn't remove the TV's own home screen.
 
 1. Get `SuppA.apk` from [the latest release](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest) and install it on the TV, [from a computer](docs/help-and-privacy.md#install-from-a-computer) or with any sideloading app.
-2. Open **SuppA** and pick **Open setup checklist**. Add a free [TMDB API key](https://www.themoviedb.org/settings/api) for film artwork: scan the QR code with a phone on the same Wi-Fi, or type it on the TV.
+2. Open **SuppA TV** and pick **Open setup checklist**. Add a free [TMDB API key](https://www.themoviedb.org/settings/api) for film artwork: scan the QR code with a phone on the same Wi-Fi, or type it on the TV.
 3. From the checklist, turn on **SuppA button**, so the Home button opens SuppA, and allow **Continue watching access**.
 
 **Good to know:**
@@ -58,7 +60,7 @@ Then run `adb shell am broadcast -n tv.suppa.home/.ConfigReceiver --es pictures 
 | The Home button opens SuppA | Yes (Android 13+: unlock **SuppA button** once with your phone if the TV has Wireless debugging and Wi-Fi) | Yes (Android 13+: unlock **SuppA button** once with your phone if the TV has Wireless debugging and Wi-Fi) | No: Amazon keeps the Home button |
 | Remote buttons with a job | Yes | Yes | Not from the TV’s settings (see below) |
 | Turn off, sleep timer and Bedtime | Yes, with **SuppA button** (Android 9+) or Network debugging | Yes, with **SuppA button** on (Google TV 13+ has no Network debugging) | Not from the TV’s settings (see below) |
-| Ambient as the TV’s own screensaver | Yes (pick **SuppA Ambient** in the TV’s screensaver settings) | Yes (**Use SuppA’s Ambient**, needs network debugging or ADB) | No: Amazon’s Ambient Experience shows its own. Ambient still comes on over SuppA’s Home |
+| Ambient as the TV’s own screensaver | Yes (pick **SuppA TV Ambient** in the TV’s screensaver settings) | Yes (**Use SuppA’s Ambient**, needs network debugging or ADB) | No: Amazon’s Ambient Experience shows its own. Ambient still comes on over SuppA’s Home |
 
 **Fire TV, for advanced users:** Fire TV's Accessibility menu doesn't list SuppA's **Home button** service, and Network debugging alone can't power off a Fire TV. You can enable the service over ADB from a computer, which enables **Remote buttons** (the Home button still opens Amazon's launcher). Tested on a Fire TV Stick 4K with Fire OS 8. Turning the TV off uses the same service (Fire OS 7+) and hasn't been tested on a Fire TV yet. A Fire OS update may turn it back off.
 

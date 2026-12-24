@@ -4951,7 +4951,7 @@ public final class RefreshRegression {
                 while (m.find()) {
                     String t = (m.group(1) != null ? m.group(1) : m.group(2)).trim();
                     if (t.isEmpty() || t.startsWith("\u00ab") || t.startsWith("\u2713 \u00ab") || t.equals("\u00b7")) continue;
-                    if (Arrays.asList("SuppA", "API Key", "manifest.json", "Copy link", "my.nextdns.io",
+                    if (Arrays.asList("SuppA", "SuppA TV", "API Key", "manifest.json", "Copy link", "my.nextdns.io",
                             "Settings \u2192 API \u2192 Create \u2192 Developer", "your-worker.workers.dev", "https://\u2026/manifest.json", "123456",
                             "x", "y", "z").contains(t)) continue;
                     english.add(t);
@@ -7529,7 +7529,8 @@ public final class RefreshRegression {
         equal("An app that can't be opened", Remap.actionLabel("app:com.example.player", null), "an app that's gone or turned off");
         equal("All apps", Remap.actionLabel("apps", null), "All apps");
         equal("Live TV", Remap.actionLabel("guide", null), "Live TV");
-        equal("SuppA settings", Remap.actionLabel("settings", null), "SuppA settings");
+        equal("SuppA TV settings", Remap.actionLabel("settings", null), "SuppA TV settings");
+        truth(HostText.read("launcher/res/values/strings.xml").strings.get("hm_welcome").equals("Welcome to SuppA TV"), "its name is SuppA TV where it introduces itself");
         equal("SuppA", Remap.actionLabel("home", null), "SuppA");
         equal("Nothing", Remap.actionLabel("none", null), "Nothing");
         equal("Nothing", Remap.actionLabel(null, null), "no job");

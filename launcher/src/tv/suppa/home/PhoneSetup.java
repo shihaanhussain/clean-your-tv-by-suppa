@@ -808,7 +808,7 @@ final class PhoneSetup {
                 JSONObject obj = new JSONObject();
                 obj.put("pkg", t[0]);
                 obj.put("label", t[1]);
-                obj.put("badge", "SuppA");
+                obj.put("badge", "SuppA TV");
                 obj.put("custom", Apps.hasCustomIcon(app, t[0]));
                 arr.put(obj);
             } catch (Throwable ignored) {}
@@ -959,7 +959,7 @@ final class PhoneSetup {
                 + ".wp{position:relative}.wp img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#1a2030}"
                 + ".wp button{position:absolute;right:6px;top:6px}"
                 + "</style></head><body><div class=wrap>"
-                + "<h1>SuppA</h1><p class=sub>" + html(Tr.s(R.string.ps_sub)) + "</p>"
+                + "<h1>SuppA TV</h1><p class=sub>" + html(Tr.s(R.string.ps_sub)) + "</p>"
                 + (tmdbHint.isEmpty() ? "" : homeCard) // a new TV: the TMDB key first
                 + "<div class=card><h2>" + html(Tr.s(R.string.ps_card_setup)) + "</h2>"
                 + "<label style='margin-top:0'>" + html(Tr.s(R.string.ps_tmdb_label)) + " \u00b7 " + getKey + "</label>"

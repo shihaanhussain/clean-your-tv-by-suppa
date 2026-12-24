@@ -63,7 +63,7 @@
 
     <application
         android:name=".App"
-        android:label="SuppA"
+        android:label="SuppA TV"
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false"
@@ -149,7 +149,7 @@
         <service
             android:name=".AmbientDream"
             android:exported="true"
-            android:label="SuppA Ambient"
+            android:label="SuppA TV Ambient"
             android:icon="@drawable/icon"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
@@ -195,7 +195,7 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:label="SuppA settings"
+            android:label="SuppA TV settings"
             android:theme="@style/Settings"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape"

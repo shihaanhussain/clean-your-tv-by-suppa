@@ -138,8 +138,8 @@
     <!-- en: Live TV -->
     <string name="remote_job_live_tv">Telewizja na żywo</string>
 
-    <!-- en: SuppA settings -->
-    <string name="remote_job_settings">Ustawienia SuppA</string>
+    <!-- en: SuppA TV settings -->
+    <string name="remote_job_settings">Ustawienia SuppA TV</string>
 
     <!-- en: Theme -->
     <string name="set_look_theme">Motyw</string>
@@ -1134,8 +1134,8 @@
     <!-- en: TV tweaks & system -->
     <string name="sec_tv_tweaks">Ustawienia telewizora i system</string>
 
-    <!-- en: SuppA settings -->
-    <string name="rail_brand">Ustawienia SuppA</string>
+    <!-- en: SuppA TV settings -->
+    <string name="rail_brand">Ustawienia SuppA TV</string>
 
     <!-- en: Checking Nuvio… -->
     <string name="rail_checking_nuvio">Sprawdzanie Nuvio…</string>
@@ -2238,11 +2238,11 @@
     <!-- en: %1$s, %2$s -->
     <string name="hm_greeting_name">%1$s, %2$s</string>
 
-    <!-- en: Welcome to SuppA -->
-    <string name="hm_welcome">Witaj w SuppA</string>
+    <!-- en: Welcome to SuppA TV -->
+    <string name="hm_welcome">Witaj w SuppA TV</string>
 
-    <!-- en: Set up SuppA -->
-    <string name="hm_setup_title">Skonfiguruj SuppA</string>
+    <!-- en: Set up SuppA TV -->
+    <string name="hm_setup_title">Skonfiguruj SuppA TV</string>
 
     <!-- en: 4 steps: TMDB key (QR), default home, Home button & Continue watching -->
     <string name="hm_setup_line">4 kroki: klucz TMDB (QR), domyślny ekran główny, przycisk ekranu głównego i Oglądaj dalej</string>
@@ -2253,8 +2253,8 @@
     <!-- en: More info (long-press for Details or Open) -->
     <string name="hm_more_info_desc">Więcej informacji (przytrzymaj: Szczegóły lub Otwórz)</string>
 
-    <!-- en: SuppA settings -->
-    <string name="hm_settings">Ustawienia SuppA</string>
+    <!-- en: SuppA TV settings -->
+    <string name="hm_settings">Ustawienia SuppA TV</string>
 
     <!-- en: Switch profile -->
     <string name="hm_switch_profile">Zmień profil</string>
@@ -2283,8 +2283,8 @@
     <!-- en: Voice search isn\'t available — type in the search box -->
     <string name="hm_voice_missing">Wyszukiwanie głosowe jest niedostępne — wpisz tekst w polu wyszukiwania</string>
 
-    <!-- en: SuppA %s is here -->
-    <string name="hm_update_title">Jest już SuppA %s</string>
+    <!-- en: SuppA TV %s is here -->
+    <string name="hm_update_title">Jest już SuppA TV %s</string>
 
     <!-- en: Install it now, or later from Settings › Backup & updates. Your settings stay as they are. -->
     <string name="hm_update_text">Zainstaluj teraz albo później: Ustawienia › Kopia zapasowa i aktualizacje. Twoje ustawienia pozostaną bez zmian.</string>
@@ -2889,8 +2889,8 @@
     <!-- en: To play this, first install Nuvio, Stremio or VesperTV (1.0.77 or newer) -->
     <string name="st_no_player">Aby to odtworzyć, najpierw zainstaluj Nuvio, Stremio lub VesperTV (wersja 1.0.77 lub nowsza)</string>
 
-    <!-- en: SuppA Setup -->
-    <string name="ps_page_title">Konfiguracja SuppA</string>
+    <!-- en: SuppA TV Setup -->
+    <string name="ps_page_title">Konfiguracja SuppA TV</string>
 
     <!-- en: Phone connected -->
     <string name="ps_phone_connected">Telefon połączony</string>

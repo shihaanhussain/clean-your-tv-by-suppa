@@ -53,7 +53,7 @@ The install scripts send keys directly from your computer to your TV over local 
 
 ## Updating and going back
 
-- **Updating:** SuppA doesn't look for updates. Download the new `SuppA.apk` from [the latest release](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest) and install it over the old one, for example with `windows/update-suppa.bat`. Your settings and pictures stay.
+- **Updating:** With **Check for updates** on (**Settings → Backup & updates**), SuppA looks on GitHub once a day at most and asks before it installs anything. By hand: download the new `SuppA.apk` from [the latest release](https://github.com/shihaanhussain/clean-your-tv-by-suppa/releases/latest) and install it over the old one, for example with `windows/update-suppa.bat`. Your settings and pictures stay.
 - **Returning to your original launcher:** On Google TV or Android TV with Google's launcher, open **Settings → Device & remote → Uninstall SuppA**. SuppA verifies Google Home is re-enabled before opening Android's uninstall screen (if that check fails, follow the on-screen recovery prompt; Network debugging may be needed if Google Home is still disabled). On Fire TV, use **Settings → Device & remote → Uninstall SuppA** or uninstall from the TV's app settings as usual. On other TVs without Google's launcher, make sure another launcher is active first, then uninstall normally. From a computer, you can also run `mac/use-original-home.command` or `windows/use-original-home.bat` (or `uninstall-suppa`).
 
 ## Privacy
