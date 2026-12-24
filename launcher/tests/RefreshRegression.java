@@ -3350,14 +3350,10 @@ public final class RefreshRegression {
         truth(!HomeButtonService.openAfterStart(60_000, 7, 7), "the service restarted in the same start: the app you're in stays");
         truth(!HomeButtonService.openAfterStart(Opening.BOOT_START_MS + 1, 7, 6), "switched on long after the start: nothing is pulled forward");
         truth(!HomeButtonService.openAfterStart(44_000, CrashGuard.UNKNOWN_BOOT, 6), "a TV that hides its count of starts: as before");
-        String connected = cut(readSource("HomeButtonService.java"), "void onServiceConnected()", "void onDestroy()");
-        truth(ordered(connected, "openAfterStart(", "putLong(K_OPENED_BOOT", "openSuppA()"), "noted first, so once per start");
-        truth(ordered(connected, "openAfterStart(", "Cover.up(this)", "openSuppA()"), "a dark cover over Google's home while SuppA loads");
-        String cover = readSourceQuiet("Cover.java");
-        truth(cover.contains("FLAG_NOT_FOCUSABLE") && cover.contains("FLAG_NOT_TOUCHABLE"), "the cover never takes a key");
-        truth(ordered(cover, "wm.addView(", "postDelayed(Cover::lift, MOST_MS)"), "and never stays, whatever happens to Home");
-        truth(cut(readSource("HomeActivity.java"), "void onWindowFocusChanged(", "\n    }\n").contains("if (has) Cover.lift();")
-                && cut(readSource("Opening.java"), "void onWindowFocusChanged(", "\n                    }\n").contains("if (has) Cover.lift();"), "it lifts once Home or the opening is on screen");
+        String service = readSource("HomeButtonService.java"), woke = cut(service, "@Override public void onCreate()", "\n    }\n");
+        truth(ordered(woke, "openAfterStart(", "putLong(K_OPENED_BOOT", "openSuppA()"), "as soon as Android makes the service, noted first so once per start: it connects five seconds later on a busy TV");
+        truth(cut(service, "void onServiceConnected()", "void onDestroy()").contains("if (openedAtStart && !homeSeen) openSuppA();"), "Google's home came after it all the same: once more");
+        truth(cut(service, "static void noteHomeInFront(", "\n    }\n").contains("if (inFront) homeSeen = true;"), "but not over an app opened from Home meanwhile");
         String picker = cut(readSource("HomeActivity.java"), "private final Runnable wakePicker", "private long startAt");
         truth(ordered(picker, "introAt = 0;", "!screenOn()", "showIntro(at)"), "started with the screen off: the opening waits for the screen");
 

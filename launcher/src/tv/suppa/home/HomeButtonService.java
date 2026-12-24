@@ -128,6 +128,7 @@ public class HomeButtonService extends AccessibilityService {
 
     /** Called by Home from onResume (true) and onPause (false). An update stops SuppA without an onPause. */
     static void noteHomeInFront(Context c, boolean inFront) {
+        if (inFront) homeSeen = true;
         c.getSharedPreferences(STATE, Context.MODE_PRIVATE).edit().putBoolean(K_IN_FRONT, inFront).apply();
     }
 
@@ -161,13 +162,18 @@ public class HomeButtonService extends AccessibilityService {
     private static final String K_OPENED_BOOT = "opened_boot";
 
     /**
-     * The TV itself just started (2.0.0): Android puts Google's home in front about a second before this service
-     * listens, so nothing tells it. After an update in the night, with the screen off, Google's home then stayed there
-     * until the TV was switched on (seen on the Epson, 24 Dec). Once per start: Android may start this service again.
+     * The TV itself just started (2.0.0): Android puts Google's home in front before this service listens, so nothing
+     * tells it. After an update in the night, with the screen off, Google's home then stayed there until the TV was
+     * switched on (seen on the Epson, 24 Dec). Done in onCreate: a TV that has just started connects the service five
+     * seconds after making it, and draws Google's home in between. Once per start: Android may start it again.
      */
     static boolean openAfterStart(long elapsed, long boot, long openedBoot) {
         return Opening.bootStart(elapsed) && boot != CrashGuard.UNKNOWN_BOOT && boot != openedBoot;
     }
+
+    private boolean openedAtStart;
+    /** Home has been on screen since this process started. */
+    private static boolean homeSeen;
 
     /** This service while Android runs it; null while it's switched off. */
     private static volatile HomeButtonService live;
@@ -202,6 +208,22 @@ public class HomeButtonService extends AccessibilityService {
     static boolean recents() {
         HomeButtonService s = live;
         return s != null && s.performGlobalAction(GLOBAL_ACTION_RECENTS);
+    }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        try {
+            android.content.SharedPreferences st = getSharedPreferences(STATE, MODE_PRIVATE);
+            long boot = CrashGuard.bootId(this);
+            if (openAfterStart(SystemClock.elapsedRealtime(), boot, st.getLong(K_OPENED_BOOT, CrashGuard.UNKNOWN_BOOT))) {
+                st.edit().putLong(K_OPENED_BOOT, boot).apply();
+                android.util.Log.i(TAG, "the TV started: SuppA over its own home");
+                openedAtStart = true;
+                openSuppA();
+            }
+        } catch (Throwable ignored) {
+            // the stock home stays until the next Home press
+        }
     }
 
     @Override protected void onServiceConnected() {
@@ -248,13 +270,7 @@ public class HomeButtonService extends AccessibilityService {
                         : "updated from SuppA's Install now: back to Home");
                 openSuppA();
             }
-            long boot = CrashGuard.bootId(this);
-            if (openAfterStart(SystemClock.elapsedRealtime(), boot, st.getLong(K_OPENED_BOOT, CrashGuard.UNKNOWN_BOOT))) {
-                st.edit().putLong(K_OPENED_BOOT, boot).apply();
-                android.util.Log.i(TAG, "the TV started: SuppA over its own home");
-                Cover.up(this);
-                openSuppA();
-            }
+            if (openedAtStart && !homeSeen) openSuppA(); // Google's home came after it all the same
         } catch (Throwable ignored) {
             // Never take the service down over this; the next Home press still brings SuppA.
         }
