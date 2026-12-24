@@ -1693,7 +1693,7 @@ public class SettingsActivity extends Activity {
         choice(SettingsIndex.UI_SIZE, V.P_SIZE, V.NORMAL, V.sizes(dock), dock
                 ? new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal), Tr.s(R.string.size_large)}
                 : new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal)});
-        choice(SettingsIndex.POSTER_LABELS, U.P_POSTER_LABELS, 1,
+        choice(SettingsIndex.POSTER_LABELS, U.P_POSTER_LABELS, U.posterLabels(this, dock && U.page(this) != AppPage.ICONS),
                 new int[] {0, 1, 2}, new String[] {Tr.s(R.string.off), Tr.s(R.string.labels_focused), Tr.s(R.string.labels_always)});
         choice(SettingsIndex.EDGE, "edge", 64, new int[] {48, 64, 80, 96},
                 new String[] {Tr.s(R.string.size_small), Tr.s(R.string.size_medium), Tr.s(R.string.size_large), Tr.s(R.string.size_extra_large)});

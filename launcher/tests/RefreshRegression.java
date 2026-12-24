@@ -8660,6 +8660,18 @@ public final class RefreshRegression {
         truth(cut(hm, "private static GradientDrawable topTile(boolean on) {", "}").contains("V.shape(on ? TOP_TILE_ON : TOP_TILE, TILE_R * WideRowView.z() / V.dpf(1), V.HAIRLINE)"), "the same edge as those tiles");
         String tb = cut(hm, "private void buildTopBar() {", "\n    }\n");
         truth(count(tb, "suppa() ? topTile(false) : ") == 2 && tb.contains("final float barH = suppa() ? TILE * WideRowView.z() / V.dpf(1) : 28;"), "the small clock and the sleep timer beside them are the same tile, as high");
+        // the owner: "the title view also make it very clean text, consider yourself a dev at Apple TV"
+        String hb = cut(hm, "private void buildHero(LinearLayout col) {", "\n    }\n");
+        truth(cut(hm, "private void showHeroLogo(", "\n    }\n").contains("if (suppa()) return;") && hm.contains("if (!suppa() && !TextUtils.isEmpty(effectiveLogo)) {")
+                && hm.contains("if (!suppa() && TextUtils.isEmpty(logo) && it.tmdbId > 0) {"), "a title is its name in our type: no film's own logo, and none is fetched");
+        truth(hb.contains("if (suppa()) {") && ordered(cut(hb, "if (suppa()) {", "}"), "heroTitle.setTypeface(V.font(this, 700));", "heroTitle.setLetterSpacing(-0.02f);", "heroLine.setTypeface(V.font(this, 500));", "heroLine.setTextColor(U.alpha(V.TEXT, 0.78f));"),
+                "one bold title, one quiet line under it");
+        String rh = cut(hm, "private TextView rowHead(String title) {", "\n    }\n");
+        truth(rh.contains("suppa() ? V.text(this, title, HEAD_SP, 600, V.TEXT) : V.caps(this, title, 9.5f, U.alpha(V.TEXT, 0.85f))") && count(hm, "h.addView(rowHead(") == 2, "a row's heading is written like the rest, not in spaced capitals");
+        truth(cut(hm, "private void buildOneShelfPlace() {", "\n    }\n").contains("suppa() ? Gravity.START : Gravity.CENTER"), "the line under the row stands on the same left edge");
+        truth(ordered(cut(hm, "private void build(boolean restyle) {", "stopLivePreview();"), "widePage = ", "if (widePage) EDGE = WideRow.LEFT / 2f;"), "one left edge down the page: the clock, the title, the rows and the apps");
+        truth(hm.contains("U.posterLabels(this, suppa())") && readSource("SettingsActivity.java").contains("U.posterLabels(this, ") && cut(readSource("U.java"), "static int posterLabels(", "}").contains("getInt(P_POSTER_LABELS, wide ? 0 : 1)"),
+                "the name isn't written on the card again right under the title, unless you ask for it");
         // measured on the projector: 39 frames a second between two shelves, where moves painted once run at 60
         truth(cut(code(readSource("HomeActivity.java")), "private void showShelf(boolean down, boolean focus) {", "\n    }").contains(".withLayer().start();"),
                 "the next shelf is painted once and glides in, not painted again for every frame");

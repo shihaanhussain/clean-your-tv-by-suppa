@@ -115,6 +115,9 @@ final class U {
     static final String P_LIVE_HOME = "live_home";
     static final String P_ATMOSPHERE = "atmosphere";
     static final String P_POSTER_LABELS = "poster_labels";
+
+    /** Names on the posters: 0 none, 1 on the one you're on, 2 all. The wide page writes the title above the row, so none there unless chosen. */
+    static int posterLabels(Context c, boolean wide) { return prefs(c).getInt(P_POSTER_LABELS, wide ? 0 : 1); }
     static final String P_ICON_REV = "icon_rev";
     static final String P_AUTO_UPD_CHECK = "auto_upd_check";
     static final String P_PROFILES = "profiles_v1";

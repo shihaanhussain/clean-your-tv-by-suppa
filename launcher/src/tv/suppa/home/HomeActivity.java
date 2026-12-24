@@ -755,6 +755,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Puts the spotlight title's logo up in place of its name, and remembers it for {@link #restorePictures}. */
     private void showHeroLogo(String url, int w, Bitmap bm) {
+        if (suppa()) return; // its titles are written out
         heroLogoUrl = url;
         heroLogoW = w;
         if (picturesAway()) return; // restorePictures puts it up when Home is back
@@ -1314,6 +1315,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         EDGE = V.edge(this);
         page = U.page(this);
         widePage = prefs.getBoolean(U.P_CINEMA_DOCK, true) && page != AppPage.ICONS;
+        if (widePage) EDGE = WideRow.LEFT / 2f; // one left edge down the page: the clock, the title, the rows, the apps
         final Object lastApp = restyle && wideRow != null ? wideRow.openTag() : null; // another layout: still on the same app
         stopLivePreview();
         final boolean keep = restyle && !ambient && wall != null && wall.hasImage()
@@ -1455,7 +1457,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         focusPark.setFocusable(false);
         focusPark.setOnFocusChangeListener((v, has) -> { if (!has) v.setFocusable(false); });
         ui.addView(focusPark, U.flp(1, 1, Gravity.TOP | Gravity.START));
-        col.setPadding(0, 0, 0, V.px(22 + (EDGE - 48) / 2));
+        col.setPadding(0, 0, 0, V.px(suppa() ? 30 : 22 + (EDGE - 48) / 2));
         cinemaDock = prefs.getBoolean(U.P_CINEMA_DOCK, true);
         allShelves = cinemaDock && !prefs.getBoolean(U.P_ONE_SHELF, true);
         // Classic: the column stops below the clock, and the hero gets what the rows leave (FitHero)
@@ -2553,6 +2555,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroChips.setVisibility(View.GONE);
         heroLineRow.addView(heroChips, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
         hero.addView(heroLineRow, lp(U.WRAP, U.WRAP, 0, 7, 0, 0));
+        if (suppa()) { // one title, one quiet line under it
+            heroTitle.setTypeface(V.font(this, 700));
+            heroTitle.setLetterSpacing(-0.02f);
+            heroTitle.setShadowLayer(V.dpf(10), 0, V.dpf(1), 0x66000000);
+            heroLine.setTypeface(V.font(this, 500));
+            heroLine.setTextColor(U.alpha(V.TEXT, 0.78f));
+            heroLine.setShadowLayer(V.dpf(6), 0, V.dpf(1), 0x66000000);
+        }
         heroProgRow = U.row(this);
         FrameLayout track = new FrameLayout(this);
         track.setBackground(V.shape(0x40FFFFFF, 2, 0));
@@ -2652,7 +2662,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             String effectiveLogo = logoUrl;
             if (TextUtils.isEmpty(effectiveLogo) && isTrend) effectiveLogo = trendLogo(key);
-            if (!TextUtils.isEmpty(effectiveLogo)) {
+            if (!suppa() && !TextUtils.isEmpty(effectiveLogo)) {
                 final String logoAt = effectiveLogo;
                 Img.load(this, logoAt, V.dp(V.still(440)), Img.Lane.HERO, this, null, bm -> {
                     if (token != heroToken || bm == null) return;
@@ -2966,12 +2976,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      *  to read over bright backdrops. */
     private static final float EXTRA_SP = 10f, EXTRA_ALPHA = 0.78f;
 
+    /** A row's heading on the wide page, in sp. */
+    private static final float HEAD_SP = 11.5f;
+
+    /** A row's heading: on the wide page written like the rest, else in small spaced capitals. */
+    private TextView rowHead(String title) {
+        return suppa() ? V.text(this, title, HEAD_SP, 600, V.TEXT) : V.caps(this, title, 9.5f, U.alpha(V.TEXT, 0.85f));
+    }
+
+    /** The grey text beside a heading, its size on the wide page. */
+    private TextView rowExtra() {
+        return V.text(this, "", suppa() ? HEAD_SP : EXTRA_SP, 500, U.alpha(V.TEXT, suppa() ? 0.62f : EXTRA_ALPHA));
+    }
+
     private TextView header(LinearLayout block, String title) {
         LinearLayout h = U.row(this);
         h.setGravity(Gravity.BOTTOM);
         h.setPadding(V.px(EDGE), 0, V.px(EDGE), 0);
-        h.addView(V.caps(this, title, 9.5f, U.alpha(V.TEXT, 0.85f)));
-        TextView extra = V.text(this, "", EXTRA_SP, 500, U.alpha(V.TEXT, EXTRA_ALPHA));
+        h.addView(rowHead(title));
+        TextView extra = rowExtra();
         h.addView(extra, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
         block.addView(h);
         return extra;
@@ -3132,10 +3155,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout h = U.row(this);
         h.setGravity(Gravity.BOTTOM);
         h.setPadding(V.px(EDGE), 0, V.px(EDGE), 0);
-        h.addView(V.caps(this, Tr.s(R.string.hm_cw), 9.5f, U.alpha(V.TEXT, 0.85f)));
-        cwCount = V.text(this, "", EXTRA_SP, 500, U.alpha(V.TEXT, EXTRA_ALPHA));
+        h.addView(rowHead(Tr.s(R.string.hm_cw)));
+        cwCount = rowExtra();
         h.addView(cwCount, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
-        cwTonight = V.text(this, "", EXTRA_SP, 500, U.alpha(V.TEXT, EXTRA_ALPHA));
+        cwTonight = rowExtra();
         h.addView(cwTonight, lp(U.WRAP, U.WRAP, 7, 0, 0, 0));
         cwBlock.addView(h);
         cwHead = h;
@@ -3322,10 +3345,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         setSpace(wlTail, 0);
         shelvesBox.addView(place, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         shelfCue = V.text(this, "", 9.5f, 500, U.alpha(V.TEXT, 0.78f));
-        shelfCue.setGravity(Gravity.CENTER);
+        shelfCue.setGravity(suppa() ? Gravity.START : Gravity.CENTER);
         V.ellipsize(shelfCue); // an add-on list's name can be long
         shelfCue.setShadowLayer(V.dpf(8), 0, V.dpf(1.5f), 0xB3000000);
-        shelvesBox.addView(shelfCue, lp(U.MATCH, U.WRAP, 120, 6, 120, 0));
+        LinearLayout.LayoutParams cp = lp(U.MATCH, U.WRAP, 120, 6, 120, 0);
+        if (suppa()) cp.leftMargin = V.px(EDGE);
+        shelvesBox.addView(shelfCue, cp);
     }
 
     /** Which shelves have something in them, top to bottom (ShelfStage's order); the wide page has Continue watching itself. */
@@ -4041,7 +4066,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setBackground(V.shape(0xFF151822, 11, 0));
         final ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
         t.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        final int lblMode = prefs.getInt(U.P_POSTER_LABELS, 1);
+        final int lblMode = U.posterLabels(this, suppa());
         final View scrim = new View(this);
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[] {0xCC06080E, 0x0006080E}));
         t.addView(scrim, U.flp(U.MATCH, V.dp(30), Gravity.BOTTOM));
@@ -4840,7 +4865,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cardKey = k;
         if (backBeforeLive(heroKey, pendingHeroKey, k)) heroKey = null; // Live TV's picture may be up: the title comes back whole
         setHero(k, label, it.title, logo, line, it.progress(), remaining, art);
-        if (TextUtils.isEmpty(logo) && it.tmdbId > 0) {
+        if (!suppa() && TextUtils.isEmpty(logo) && it.tmdbId > 0) {
             U.IO.execute(() -> {
                 String l = Streaming.tmdbLogo(getApplicationContext(), it);
                 if (l != null) U.MAIN.post(() -> {
