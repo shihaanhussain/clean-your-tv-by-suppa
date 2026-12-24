@@ -291,6 +291,7 @@ final class DetailsSheet {
         });
         playBtnText = playRef[0];
         actionsRow.addView(playBtn, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+        stayAt(playBtn, true);
 
         trailerBtn = pill(false, Icon.PLAY, Tr.s(R.string.ds_trailer), null, v -> {
             if (!TextUtils.isEmpty(currentTrailer)) Streaming.openTrailer(act, currentTrailer);
@@ -325,6 +326,7 @@ final class DetailsSheet {
         closeBtn = pill(false, -1, Tr.s(R.string.close), closeRef, v -> handleBack());
         closeBtnText = closeRef[0];
         actionsRow.addView(closeBtn, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
+        stayAt(closeBtn, false);
         titlePage.addView(actionsRow, lp(U.MATCH, U.WRAP, 0, 13, 0, 0));
 
         // The card keeps one height (it doesn't jump when cast and similar titles arrive); room a short title
@@ -1372,6 +1374,13 @@ final class DetailsSheet {
         return wrap;
     }
 
+    /** An end of the button row: Left on the first, Right on the last stay there (Android would pick something in the cast below). */
+    private static void stayAt(View v, boolean first) {
+        v.setId(View.generateViewId());
+        if (first) v.setNextFocusLeftId(v.getId());
+        else v.setNextFocusRightId(v.getId());
+    }
+
     private LinearLayout pill(final boolean primary, int iconType, String label, TextView[] labelOut, View.OnClickListener onClick) {
         final LinearLayout p = U.row(act);
         p.setGravity(Gravity.CENTER_VERTICAL);
@@ -1388,7 +1397,8 @@ final class DetailsSheet {
         TextView tv = V.text(act, label, 11, 700, V.TEXT);
         if (labelOut != null && labelOut.length > 0) labelOut[0] = tv;
         p.addView(tv, lp(U.WRAP, U.WRAP, iconType >= 0 ? 7 : 0, 0, 0, 0));
-        V.tint(p, V.TEXT);
+        final int idleText = U.alpha(V.TEXT, 0.80f);
+        V.tint(p, idleText);
         p.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -1399,7 +1409,7 @@ final class DetailsSheet {
                 V.tint(p, V.TEXT);
             } else {
                 p.setBackground(idleBg);
-                V.tint(p, U.alpha(V.TEXT, 0.80f));
+                V.tint(p, idleText);
             }
             p.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
         });

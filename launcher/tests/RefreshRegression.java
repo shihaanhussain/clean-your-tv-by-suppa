@@ -8619,6 +8619,11 @@ public final class RefreshRegression {
         truth(cut(src, "@Override protected void onNewIntent(Intent intent) {", "\n    }\n").contains("homeAt = inputVersion;"), "Home notes when it was pressed");
         String closed = cut(src, "detailsSheet = new DetailsSheet(this, root, true, () -> {", "glassMenu = new GlassMenu(");
         equal(2, closed.split("if \\(homeAt == inputVersion\\) \\{ focusDefault\\(\\); return; \\}", -1).length - 1, "closed by Home, a page and Search both leave the highlight to the first app");
+        // seen on the projector: Left on a film page's first button dropped into the cast, and a button went dimmer once you'd been on it
+        String page = code(readSource("DetailsSheet.java"));
+        truth(page.contains("stayAt(playBtn, true);") && page.contains("stayAt(closeBtn, false);")
+                && page.contains("v.setNextFocusLeftId(v.getId());") && page.contains("v.setNextFocusRightId(v.getId());"), "the ends of the button row are ends");
+        equal(2, cut(page, "private LinearLayout pill(", "\n    }\n").split("V.tint\\(p, idleText\\)", -1).length - 1, "a button at rest looks the same before and after");
         // seen on the projector: "BORN NULL" (TMDB sends null for what it doesn't know, and optString reads that as the word)
         for (String f : new String[] {"Streaming.java", "ForYou.java"}) for (String key : new String[] {"birthday", "place_of_birth", "biography", "overview", "character", "job", "air_date"})
             truth(!code(readSource(f)).contains("optString(\"" + key + "\""), f + ": " + key + " can be null, so it's read with Streaming.said");
