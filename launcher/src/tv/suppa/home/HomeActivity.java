@@ -2291,6 +2291,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (kidsUp()) return; // the kids' home is on: no welcome, no profiles
         if (!fresh || !screenOn()) return; // started in the dark (an update at night): the screen coming on asks
         startAt = introStart;
+        if (asksWho()) KidLock.setAsking(this, KidLock.anyChild(this)); // from now, not only once the welcome has lifted
         if (Opening.due(prefs.getBoolean(U.P_INTRO, true), introStart, now, introLastShown(now)) && showIntro(at)) return;
         if (!askWhosWatching()) openStartApp();
     };
@@ -2317,9 +2318,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return i != null && Apps.start(this, i);
     }
 
+    private boolean asksWho() { return Profiles.isMultiProfile(this) && prefs.getBoolean(U.P_PROFILE_WAKE, false); }
+
     /** "Who's watching?" after a TV start, if this TV asks; false when it doesn't. */
     private boolean askWhosWatching() {
-        if (!Profiles.isMultiProfile(this) || !prefs.getBoolean(U.P_PROFILE_WAKE, false)) return false;
+        if (!asksWho()) return false;
         if (profileOverlay == null || profileOverlay.isOpen()) return profilesUp() && profileOverlay.locked();
         profileOverlay.show(true);
         updateAtmospherePause();

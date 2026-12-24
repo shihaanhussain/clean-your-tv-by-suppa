@@ -2150,11 +2150,15 @@ public class SettingsActivity extends Activity {
             for (Profiles.Profile p : KidLock.children(this, true)) names.append(names.length() == 0 ? "" : ", ").append(p.name);
             return names.length() == 0 ? Tr.s(R.string.none) : names;
         }, () -> withPin(this::kidProfiles));
-        action(SettingsIndex.KIDS_HOME, () -> Tr.s(R.string.off), () -> withPin(this::openKidsHome)); // 2.1.0
+        action(SettingsIndex.KIDS_HOME, () -> Tr.s(R.string.off), () -> withPin(() -> kidsRow(p -> {
+            if (Profiles.switchTo(this, p.id)) toHome();
+        }, this::openKidsHome))); // 2.1.0
         action(SettingsIndex.KIDS_APPS, () -> {
-            int n = KidLock.kids(this, null).size();
+            List<Profiles.Profile> kids = KidLock.children(this, true);
+            if (kids.size() > 1) return "\u203a";
+            int n = KidLock.kids(this, kids.isEmpty() ? null : kids.get(0).id).size();
             return n == 0 ? Tr.s(R.string.none) : String.valueOf(n);
-        }, () -> withPin(() -> pickApps(true, null)));
+        }, () -> withPin(() -> kidsRow(p -> pickApps(true, p.id), () -> pickApps(true, null))));
 
         buildStorageSection();
 
@@ -2908,6 +2912,14 @@ public class SettingsActivity extends Activity {
         }
         KidLock.setKidsHome(this, true);
         toHome();
+    }
+
+    /** Kids' home and its apps: the child's, once a child has a profile; with more than one you choose whose. */
+    private void kidsRow(java.util.function.Consumer<Profiles.Profile> child, Runnable plain) {
+        List<Profiles.Profile> kids = KidLock.children(this, true);
+        if (kids.size() > 1) kidProfiles();
+        else if (kids.size() == 1) child.accept(kids.get(0));
+        else plain.run();
     }
 
     /** The children's profiles, or the first one. */

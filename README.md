@@ -24,7 +24,7 @@ Recorded on an Epson projector. The photos aren't part of SuppA; [who took them]
 - **App folders**, and an app of your choice **at power-on**.
 - **Your phone as the remote and keyboard** (Android 13+): scan a code, no app to install.
 - **Football scores** in one line under the date, on match days only.
-- **Child lock**: a PIN for the apps you pick, a TV time a day, and a **kids' home** with only their apps.
+- **Child lock**: a PIN for the apps you pick, a TV time a day, a **kids' home** with only their apps, and a **child's own profile** that opens straight into it while yours asks for the PIN.
 - **Your pictures or film artwork**: setup asks what you want behind your apps.
 - **Pick for me**: two quick questions, then a title from your own Watchlist and For you, its picture across the whole screen.
 - **See it as you change it**: your real Home stands small beside the look settings. **True black** for OLED screens is one of them.

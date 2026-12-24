@@ -4,7 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
-| [v2.1.0](#v210) | 24 Dec 2026 | The film fills its page, Pick for me asks two questions, a kids' home, true black, your Home beside its settings |
+| [v2.1.0](#v210) | 24 Dec 2026 | The film fills its page, Pick for me asks two questions, a kids' home and a child's own profile, true black, your Home beside its settings |
 | [v2.0.3](#v203) | 24 Dec 2026 | Seven small fixes, among them no erotic titles in For you |
 | [v2.0.2](#v202) | 24 Dec 2026 | The update messages lead to SuppA |
 | [v2.0.1](#v201) | 24 Dec 2026 | Updates from inside SuppA work |
@@ -43,6 +43,9 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **Film and series pages:** the picture fills the screen, with the title, the story and the buttons at the bottom left. **Down** brings up the cast and similar titles. The card from before is still there: **Settings > Home & ambient > Film and series page**
 - **Pick for me** asks two things first: film or series, and what you're in the mood for. **OK** twice picks anything. The page it opens has **Another one**
 - **Kids' home** (off until you turn it on): large tiles of only the apps you choose, up to 12, and what's left of the day's TV time. Leaving it needs the child lock's PIN, and it stays after a restart. **Settings > Device & remote > Kids' home**
+- **Child's profile:** a profile that opens straight into the kids' home with its own apps. When the TV starts it asks who's watching: the child's profile opens at once, the others ask for the PIN. **TV time a day** then counts only what the child watches. **Settings > Device & remote > Child's profile**
+- **Child lock** also notices an app that Android opens without announcing it, and leads back to the kids' home
+- **Smoother:** the slide to Settings and the cast coming up no longer miss frames while they move on a projector's slower chip
 - **True black** (off until you turn it on): panels and shades are pure black, which an OLED screen shows by switching those dots off. Your theme keeps its colour. **Settings > Look & feel > True black**
 - **Settings:** on **Look & feel** and **Home & ambient** your real Home stands small beside the list, so you see each change as you make it
 - **Apps:** the factory tool on some projectors is no longer listed as an app
