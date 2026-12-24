@@ -1822,6 +1822,9 @@
     <!-- en: Sets SuppA as your default home and enables the Home-button service. Google\'s launcher stays enabled in the background so uninstalling SuppA is always safe. -->
     <string name="home_make_text">Macht SuppA zur Standard-Startbildschirm-App und schaltet den Home-Tasten-Dienst ein. Googles Launcher bleibt im Hintergrund aktiv, damit das Deinstallieren von SuppA immer sicher ist.</string>
 
+    <!-- en: On Google TV, this also lets Google\'s home display over other apps. The remote\'s app buttons, such as YouTube and Netflix, need that. -->
+    <string name="home_app_buttons">Auf Google TV darf Googles Startbildschirm damit auch über anderen Apps angezeigt werden. Die App-Tasten der Fernbedienung, etwa YouTube und Netflix, brauchen das.</string>
+
     <!-- en: SuppA (Home button) -->
     <string name="home_label_button">SuppA (Home-Taste)</string>
 

@@ -2272,7 +2272,7 @@ public class SettingsActivity extends Activity {
                             Tr.s(R.string.home_go_back_a11y), Tr.s(R.string.a11y_open), this::accessibilityPage));
         } else {
             confirmRun(Tr.s(R.string.home_make_title),
-                    Tr.s(R.string.home_make_text),
+                    Tr.s(R.string.home_make_text) + " " + Tr.s(R.string.home_app_buttons),
                     () -> {
                         String home = googleHomeHere();
                         return makeHomeCommand(pkg, pkgOf(home), Build.VERSION.SDK_INT >= 33,
@@ -4279,6 +4279,11 @@ public class SettingsActivity extends Activity {
     private static final String TVLAUNCHER = "com.google.android.tvlauncher", TVREC = "com.google.android.tvrecommendations";
     /** Google TV's own home screen (Chromecast with Google TV, onn., Google TV Streamer...); Android TV's is TVLAUNCHER. */
     static final String LAUNCHERX = "com.google.android.apps.tv.launcherx";
+    /**
+     * The remote's app buttons (YouTube, Netflix...) go to Google TV's home, which opens the app. Android blocks that
+     * from the background once SuppA is the home screen, unless the app may display over others ("allow"; "default" undoes it).
+     */
+    static final String APP_BUTTONS = "appops set " + LAUNCHERX + " SYSTEM_ALERT_WINDOW ";
     /** Google's home screens, Android TV's first, each with the screen it opens for Home when Android lists none. */
     private static final String[][] GOOGLE_HOMES = {
             {TVLAUNCHER, TVLAUNCHER + "/.MainActivity"},
@@ -4334,6 +4339,7 @@ public class SettingsActivity extends Activity {
         StringBuilder c = new StringBuilder();
         if (googleHomePkg != null) c.append("pm enable ").append(googleHomePkg).append("; ");
         c.append("cmd package set-home-activity ").append(pkg).append("/.HomeActivity; ");
+        if (LAUNCHERX.equals(googleHomePkg)) c.append(APP_BUTTONS).append("allow; ");
         return c.append(homeButtonCommand(pkg, restrictedSettings, a11yServices)).toString();
     }
 
@@ -4358,6 +4364,7 @@ public class SettingsActivity extends Activity {
         return "pm enable " + homePkg + (enableHome ? "; pm enable " + googleHome : "")
                 + (recommendations ? "; pm enable " + TVREC : "")
                 + "; cmd package set-home-activity " + googleHome + "; "
+                + (LAUNCHERX.equals(homePkg) ? APP_BUTTONS + "default; " : "")
                 + (a11yRemaining.isEmpty()
                         ? "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0"
                         : "settings put secure enabled_accessibility_services " + shellQuote(a11yRemaining));

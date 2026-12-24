@@ -247,7 +247,7 @@ public final class RefreshRegression {
         adb.recs = true; // installed, as the stub
         equal(null, SettingsActivity.restoreGoogleHome(adb, pkg, cls), "Google TV with local ADB: its launcher is back");
         equal(Arrays.asList("pm enable " + gtv + "; cmd package set-home-activity " + gtvHome
-                        + "; settings put secure enabled_accessibility_services '" + other + "'"), adb.ran,
+                        + "; appops set " + gtv + " SYSTEM_ALERT_WINDOW default; settings put secure enabled_accessibility_services '" + other + "'"), adb.ran,
                 "one command: launcherx on and Home, other services kept; no stub switched on");
         truth(!adb.pkgsOn.contains(rec), "the recommendations stub stays off");
         equal(gtvHome, adb.defaultHome(), "Home opens Google TV's launcher");
@@ -604,7 +604,7 @@ public final class RefreshRegression {
      * Google TV has no com.google.android.tvlauncher, and Android 13+ keeps a sideloaded app's accessibility service
      * off as a "restricted setting" until local ADB allows it.
      */
-    private static void v150GoogleTvHomeChecks() {
+    private static void v150GoogleTvHomeChecks() throws Exception {
         String pkg = "tv.suppa.home", tvl = "com.google.android.tvlauncher", gtv = SettingsActivity.LAUNCHERX;
         String rec = "com.google.android.tvrecommendations";
         String svc = pkg + "/" + pkg + ".HomeButtonService", other = "com.example.reader/.Service";
@@ -648,7 +648,21 @@ public final class RefreshRegression {
         truth(allow > 0 && on > allow, "Android 13+: the restricted setting is allowed before the Home button service is switched on");
         truth(gtv14.endsWith("; settings put secure accessibility_enabled 1"
                 + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME -p " + pkg), "then on, and Home opened");
-        truth(!SettingsActivity.makeHomeCommand(pkg, gtv, false, a11y).contains("appops"),
+        // 24 Dec, an Epson on Google TV 14: with SuppA as home, Android blocked Google's home from opening the app of the
+        // remote's YouTube and Netflix buttons ("Background activity launch blocked"). Allowed to display over others, it may.
+        String over = "appops set " + gtv + " SYSTEM_ALERT_WINDOW ";
+        truth(gtv14.contains("; " + over + "allow; ") && gtv14.indexOf(over) < on, "Google TV: the remote's app buttons keep working");
+        truth(SettingsActivity.makeHomeCommand(pkg, gtv, false, a11y).contains("; " + over + "allow; "), "on Android 12 and older too");
+        truth(!SettingsActivity.makeHomeCommand(pkg, null, true, svc).contains("SYSTEM_ALERT_WINDOW"), "a TV without Google TV's home: nothing allowed");
+        truth(HomeUnlock.command(pkg, null).contains("; " + over + "allow >/dev/null 2>&1; "), "from the phone too; quiet on a TV without it");
+        for (String script : new String[] {"mac/_common.sh", "windows/install-suppa.bat", "windows/use-suppa-home.bat"})
+            truth(file(script).contains(over + "allow"), script + " allows it too");
+        for (String script : new String[] {"mac/_common.sh", "windows/use-original-home.bat"})
+            truth(file(script).contains(over + "default"), script + " takes it back");
+        truth(code(readSource("SettingsActivity.java")).contains("Tr.s(R.string.home_make_text) + \" \" + Tr.s(R.string.home_app_buttons)")
+                && code(readSource("PhoneSetup.java")).contains("Tr.s(R.string.ps_home_intro) + \" \" + Tr.s(R.string.home_app_buttons)"),
+                "and both say so before anything is changed");
+        truth(!SettingsActivity.makeHomeCommand(pkg, gtv, false, a11y).contains("ACCESS_RESTRICTED_SETTINGS"),
                 "Android 12 and older (no restricted settings, no such app op): not asked");
         truth(SettingsActivity.makeHomeCommand(pkg, null, false, svc).startsWith("cmd package set-home-activity " + pkg + "/.HomeActivity;"),
                 "a TV without Google's home screens: nothing to switch on");
@@ -666,7 +680,7 @@ public final class RefreshRegression {
                         + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0",
                 SettingsActivity.googleHomeCommand(tvl + "/.MainActivity", false, true, ""), "Android TV, SuppA's the only service: as 1.4");
         equal("pm enable " + gtv + "; cmd package set-home-activity " + gtv + "/.home.HomeActivity"
-                        + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0",
+                        + "; " + over + "default; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0",
                 SettingsActivity.googleHomeCommand(gtv + "/.home.HomeActivity", false, false, ""),
                 "Google TV: back to its own launcher, no recommendations package, the last service gone");
     }
@@ -782,7 +796,7 @@ public final class RefreshRegression {
 
         // the command on its own
         equal("pm enable " + gtv + "; pm enable " + gtvHome + "; cmd package set-home-activity " + gtvHome
-                        + "; settings put secure enabled_accessibility_services '" + other + "'",
+                        + "; appops set " + gtv + " SYSTEM_ALERT_WINDOW default; settings put secure enabled_accessibility_services '" + other + "'",
                 SettingsActivity.googleHomeCommand(gtvHome, true, false, other), "Google TV, screen off: the screen too, other services kept");
     }
 

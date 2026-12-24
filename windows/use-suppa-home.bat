@@ -15,6 +15,8 @@ if not exist "%B%" mkdir "%B%"
 rem -- Android 13+: allow the Home button service, a "restricted setting" for sideloaded apps (older Android: ignored) --
 "%ADB%" -s %IP% shell appops set tv.suppa.home ACCESS_RESTRICTED_SETTINGS allow >nul 2>&1
 "%ADB%" -s %IP% shell "S=tv.suppa.home/tv.suppa.home.HomeButtonService; SH=tv.suppa.home/.HomeButtonService; C=$(settings get secure enabled_accessibility_services | tr -d '\r\n'); OUT=''; IFS=:; for x in $C; do case $x in ''|null|$S|$SH) continue;; esac; OUT=${OUT:+$OUT:}$x; done; settings put secure enabled_accessibility_services ${OUT:+$OUT:}$S; settings put secure accessibility_enabled 1"
+rem -- Google TV: the remote's app buttons (YouTube, Netflix) go through Google's home, which Android blocks once it isn't the home screen (others: ignored) --
+"%ADB%" -s %IP% shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW allow >nul 2>&1
 "%ADB%" -s %IP% shell input keyevent KEYCODE_HOME
 echo SuppA is the home screen again.
 pause

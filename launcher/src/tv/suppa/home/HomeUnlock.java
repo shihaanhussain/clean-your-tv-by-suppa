@@ -89,6 +89,7 @@ final class HomeUnlock {
     /** {@code services}: the accessibility services that are on now; they stay on. */
     static String command(String pkg, String services) {
         return SettingsActivity.homeButtonCommand(pkg, true, SettingsActivity.addAccessibilityService(services, pkg, pkg + ".HomeButtonService"))
+                + "; " + SettingsActivity.APP_BUTTONS + "allow >/dev/null 2>&1" // a TV without Google TV's home: ignored
                 // the very last thing, as it ends this connection too: how the command went shows in the settings
                 + "; " + DEBUGGING_OFF;
     }

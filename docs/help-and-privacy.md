@@ -1,6 +1,6 @@
 # SuppA · Help, setup & privacy
 
-Setup options, troubleshooting, privacy details and credits for SuppA 2.1.1. Back to the [README](../README.md), or see [Features & Live TV](features.md) and [Build & tools](build-and-tools.md).
+Setup options, troubleshooting, privacy details and credits for SuppA 2.1.2. Back to the [README](../README.md), or see [Features & Live TV](features.md) and [Build & tools](build-and-tools.md).
 
 ## Install from a computer
 
@@ -96,7 +96,7 @@ On Android 13+, Android restricts the sideloaded **SuppA button** Accessibility 
 4. Right below that, pick **Pair device with pairing code** and leave the 6-digit code on screen.
 5. Enter the 6 digits on your phone and tap **Set up the Home button**.
 
-SuppA unlocks and enables the Home button service, then turns Wireless debugging back off. It uses a one-time key that isn't saved; you can remove the leftover *SuppA-Home* entry under paired devices if you like. Your other accessibility services stay untouched.
+SuppA unlocks and enables the Home button service, and on Google TV lets Google's home display over other apps, so the remote's app buttons keep working. Then it turns Wireless debugging back off. It uses a one-time key that isn't saved; you can remove the leftover *SuppA-Home* entry under paired devices if you like. Your other accessibility services stay untouched.
 
 - **Stay in SuppA until step 2 finishes.** Leaving SuppA early prevents the phone from opening Developer options (just reopen the QR code if that happens).
 - **Requires Wi-Fi.** Even on Ethernet, connect Wi-Fi temporarily if **Wireless debugging** won't turn on.
@@ -119,6 +119,7 @@ SuppA unlocks and enables the Home button service, then turns Wireless debugging
 - **Plain recovery screen ("SuppA kept stopping"):** If Home crashes 3 times in 5 minutes, SuppA shows a plain fallback list of your apps plus **Android settings**, **SuppA settings**, and **Try SuppA again**. **Try SuppA again** gives you one attempt. Installing a newer build brings Home back (check **SuppA settings → Backup & updates → About & updates** or undo your last settings change). The bottom line prints a local error summary you can include in a bug report (nothing is sent automatically).
 - **Forgot the child lock PIN:** from a computer, run `adb shell am broadcast -n tv.suppa.home/.ConfigReceiver --es kid_pin clear`. That turns the child lock off, and the kids' home with it. A child's profile stays, as an ordinary one.
 - **Home button opens Google TV after an update:** On Android 13+, installing an update can switch off and lock **SuppA button**. [Unlock it with your phone](#unlock-the-home-button-with-your-phone), or run `windows/use-suppa-home.bat` or `mac/use-suppa-home.command`.
+- **The remote's YouTube or Netflix button does nothing (Google TV):** These buttons go through Google's home, and Android blocks it from opening apps once SuppA is your home screen. Run `windows/use-suppa-home.bat` or `mac/use-suppa-home.command`, or `adb shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW allow`. That lets Google's home display over other apps. SuppA 2.1.2 and newer do this when you make SuppA your home screen; updating alone doesn't. To undo it, use the same command with `default` instead of `allow`.
 - **Home button stops working after force-stop:** Force-stopping SuppA disables its Accessibility service. Re-enable **SuppA button** under **Settings → Device & remote → Home screen & button**, or run `mac/use-suppa-home.command` / `windows/use-suppa-home.bat`.
 - **Home button won't switch to SuppA at all:**
   - **Android TV / Google TV (Android 13+):** If **SuppA button** is greyed out as a *restricted setting* or snaps back off, [unlock it with your phone](#unlock-the-home-button-with-your-phone), or over ADB run `adb shell appops set tv.suppa.home ACCESS_RESTRICTED_SETTINGS allow` and enable it in Accessibility (or run `mac/use-suppa-home.command` / `windows/use-suppa-home.bat`). Without Network debugging (which Google TV 13+ doesn't have), **Settings → Device & remote → Home screen & button** takes you to the phone steps, or to Accessibility when going back.

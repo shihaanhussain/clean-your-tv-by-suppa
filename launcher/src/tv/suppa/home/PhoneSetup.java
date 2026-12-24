@@ -880,7 +880,7 @@ final class PhoneSetup {
      */
     static String homeCard(String wireless, String enabled, String pair, String developer, boolean wifi) {
         return "<div class=card id=homecard><h2>" + html(Tr.s(R.string.ps_home_title)) + "</h2>"
-                + "<p class=sub style='margin-bottom:10px'>" + html(Tr.s(R.string.ps_home_intro)) + "</p>"
+                + "<p class=sub style='margin-bottom:10px'>" + html(Tr.s(R.string.ps_home_intro) + " " + Tr.s(R.string.home_app_buttons)) + "</p>"
                 + (wifi ? "" : "<div class='msg warn' style='margin:0 0 10px'>" + html(Tr.s(R.string.ps_home_wifi, MARK1), bold(wireless)) + "</div>")
                 + "<ol class=steps style='font-size:14px'>"
                 + "<li>" + html(Tr.s(R.string.ps_home_step1))

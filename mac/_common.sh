@@ -113,12 +113,16 @@ a11y_enable_suppa() {
   # Android 13+: a sideloaded app's accessibility service is a "restricted setting" Android keeps off (Google TV
   # has no way to allow it in App info). Allow it first; older Android has no such op, so its error is ignored.
   A shell appops set "$SUPPA_PKG" ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1 || true
+  # Google TV: the remote's app buttons (YouTube, Netflix) go through Google's home, which Android blocks once it
+  # isn't the home screen. Other TVs don't have it: ignored.
+  A shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1 || true
   A shell settings put secure enabled_accessibility_services "$next"
   A shell settings put secure accessibility_enabled 1
 }
 
 a11y_disable_suppa() {
   local cur rest prev_en
+  A shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW default >/dev/null 2>&1 || true
   cur=$(A shell settings get secure enabled_accessibility_services | tr -d '\r\n') || { echo "Error: couldn't read accessibility services."; exit 1; }
   rest=$(a11y_without "$cur" "$SUPPA_PKG")
   if [ -n "$rest" ]; then

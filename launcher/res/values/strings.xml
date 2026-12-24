@@ -670,6 +670,7 @@
     <string name="home_go_back_a11y">Switch \"SuppA button\" off in Accessibility. If Home still opens SuppA, choose your TV\'s own home screen as the default home app in the TV\'s settings.</string>
     <string name="home_make_title">Make SuppA your home screen?</string>
     <string name="home_make_text">Sets SuppA as your default home and enables the Home-button service. Google\'s launcher stays enabled in the background so uninstalling SuppA is always safe.</string>
+    <string name="home_app_buttons">On Google TV, this also lets Google\'s home display over other apps. The remote\'s app buttons, such as YouTube and Netflix, need that.</string>
     <string name="home_label_button">SuppA (Home button)</string>
     <string name="home_fail_choose">Android didn\'t make SuppA the home app on this device</string>
     <string name="home_fail_a11y">SuppA is the home app now, but Android kept its Home button (Accessibility) off</string>

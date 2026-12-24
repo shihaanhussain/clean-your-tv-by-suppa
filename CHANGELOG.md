@@ -4,6 +4,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.1.2](#v212) | 24 Dec 2026 | The remote's YouTube and Netflix buttons work with SuppA as your home screen |
 | [v2.1.1](#v211) | 24 Dec 2026 | Each child has their own TV time, and no TV tools among the kids' apps |
 | [v2.1.0](#v210) | 24 Dec 2026 | The film fills its page, Pick for me asks two questions, a kids' home and a child's own profile, true black, your Home beside its settings |
 | [v2.0.3](#v203) | 24 Dec 2026 | Seven small fixes, among them no erotic titles in For you |
@@ -36,6 +37,13 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+## v2.1.2
+
+*24 December 2026.*
+
+- **The remote's app buttons on Google TV:** YouTube, Netflix and the like did nothing once SuppA was the home screen, because Android blocked Google's home from opening them. Making SuppA your home screen, the phone steps and the scripts now allow it, and going back to Google's home takes it back
+- **Already set up?** Updating alone doesn't change it: [one command does](docs/help-and-privacy.md#troubleshooting)
 
 ## v2.1.1
 

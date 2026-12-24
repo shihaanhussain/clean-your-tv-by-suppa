@@ -3,8 +3,8 @@
      Test builds for the TV are 1.7.0-beta.N; the release is 1.7.0. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="tv.suppa.home"
-    android:versionCode="201001"
-    android:versionName="2.1.1">
+    android:versionCode="201002"
+    android:versionName="2.1.2">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
 

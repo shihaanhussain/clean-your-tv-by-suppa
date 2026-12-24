@@ -17,6 +17,7 @@ rem -- undo install-suppa.bat: original launcher, Home button and helper --
 set /p H=<"%B%\home.txt"
 if defined H "%ADB%" -s %IP% shell cmd package set-home-activity %H%
 "%ADB%" -s %IP% shell "S=tv.suppa.home/tv.suppa.home.HomeButtonService; SH=tv.suppa.home/.HomeButtonService; C=$(settings get secure enabled_accessibility_services | tr -d '\r\n'); OUT=''; IFS=:; for x in $C; do case $x in ''|null|$S|$SH) continue;; esac; OUT=${OUT:+$OUT:}$x; done; case $OUT in '') settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0;; *) settings put secure enabled_accessibility_services $OUT;; esac"
+"%ADB%" -s %IP% shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW default >nul 2>&1
 "%ADB%" -s %IP% shell input keyevent KEYCODE_HOME
 echo Back on the original home screen. SuppA is still installed; run use-suppa-home.bat to switch back.
 pause
