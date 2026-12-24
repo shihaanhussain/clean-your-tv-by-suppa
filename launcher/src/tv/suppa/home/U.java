@@ -70,6 +70,8 @@ final class U {
     static final String P_BARE = "row_bare";
     /** Over the quiet row: where the time stands and how large (2.0.0): {@link DepthImage}. Numbers, TV-wide. */
     static final String P_TIME_AT = "time_at", P_TIME_SIZE = "time_size";
+    /** Today's football under the date, and whose ("" = every match): see {@link Football}. */
+    static final String P_FOOTBALL = "football", P_FOOTBALL_TEAM = "football_team";
     /**
      * The song that's playing, in a pill at the top of Home and over Ambient's clock (1.9.0): NowPlaying.OFF (until
      * chosen), WORDS, COVER or COVER_ONLY. A number, TV-wide.

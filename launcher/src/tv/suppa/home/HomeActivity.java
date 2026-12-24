@@ -330,7 +330,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (started && needsTrendBatch()) loadTrending();
     };
     private final Runnable staggerLiveWeather = () -> {
-        if (started) { loadLiveNow(false); loadWeather(); }
+        if (started) { loadLiveNow(false); loadWeather(); loadFootball(); }
     };
 
     private boolean needsTrendBatch() {
@@ -348,6 +348,66 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (weatherOkAt > 0 && now - weatherOkAt < Weather.REFRESH_OK_MS) return false;
         if (weatherAt > 0 && now - weatherAt < Weather.retryDelayMs(weatherFails)) return false;
         return true;
+    }
+
+    private List<Football.Match> matches = java.util.Collections.emptyList();
+    private boolean footballBusy;
+    /** When the scores were read, and when to read them again. */
+    private long footballAt, footballNext;
+
+    private boolean footballDue() {
+        return !footballBusy && prefs != null && page == AppPage.QUIET && prefs.getBoolean(U.P_FOOTBALL, false)
+                && (System.currentTimeMillis() >= footballNext || System.currentTimeMillis() < footballAt); // or the clock was set back
+    }
+
+    /** Midnight here, {@code days} from today. */
+    private static long midnight(int days) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        c.set(java.util.Calendar.MINUTE, 0);
+        c.set(java.util.Calendar.SECOND, 0);
+        c.set(java.util.Calendar.MILLISECOND, 0);
+        c.add(java.util.Calendar.DATE, days);
+        return c.getTimeInMillis();
+    }
+
+    private void loadFootball() {
+        if (!footballDue()) return;
+        footballBusy = true;
+        U.IO.execute(() -> {
+            List<Football.Match> read = null;
+            try {
+                read = Football.read(midnight(0), midnight(1), System.currentTimeMillis());
+            } catch (Throwable offline) {
+                // what was read before stays until it's too old
+            }
+            final List<Football.Match> got = read;
+            U.MAIN.post(() -> {
+                footballBusy = false;
+                final long now = System.currentTimeMillis();
+                if (got != null) {
+                    matches = got;
+                    footballAt = now;
+                }
+                footballNext = now + (got == null ? 2 * 60_000L : Football.nextMs(got, now));
+                if (!isDestroyed()) showScore();
+            });
+        });
+    }
+
+    /** Today's match under the date, or nothing. */
+    private void showScore() {
+        if (wall == null) return;
+        final Football.Match m = !prefs.getBoolean(U.P_FOOTBALL, false) ? null
+                : Football.pick(matches, Football.teamId(prefs.getString(U.P_FOOTBALL_TEAM, "")), System.currentTimeMillis(), midnight(0), midnight(1), footballAt);
+        if (m == null) {
+            wall.setScore("", "", false);
+            return;
+        }
+        final Date at = new Date(m.at);
+        wall.setScore(m.line(), m.phase == Football.HALF ? Tr.s(R.string.fb_half_time) : m.phase == Football.DONE ? Tr.s(R.string.fb_full_time)
+                : m.phase == Football.LIVE ? m.clock : prefs.getBoolean(U.P_CLOCK_24H, false) ? DateFormat.format("HH:mm", at).toString()
+                : AmPm.half(DateFormat.format("h:mm a", at).toString()), m.live());
     }
 
     /** A sheet or card is over Home: profiles, What's new, a menu, Details or search. They sit outside {@code ui}. */
@@ -379,6 +439,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // idle on the clock that never jumps: a TV that sets its clock late doesn't start Ambient while you browse
             if (ambientDue(ambient, reading, resumed, settingsOver, mins, SystemClock.elapsedRealtime() - lastKeyAt)) enterAmbient();
             if (weatherDue()) loadWeather();
+            if (!ambient) loadFootball();
             if (!ambient && needsTrendBatch()) loadTrending();
             if (!ambient && prefs.getBoolean(U.P_FY_ON, true) && fyDayIndex >= 0 && ForYou.currentDayIndex() != fyDayIndex) loadForYou();
             if (!ambient && (!aoLists.isEmpty() || SpotSource.isAddonList(SpotSource.of(prefs)))
@@ -1140,6 +1201,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fillRows();
         } else if (U.P_TIME_AT.equals(key) || U.P_TIME_SIZE.equals(key)) {
             placeTime(); // nothing else on Home changes with it
+        } else if (U.P_FOOTBALL.equals(key) || U.P_FOOTBALL_TEAM.equals(key)) {
+            showScore();
+            loadFootball();
         } else if (U.P_SONG_TOP.equals(key)) {
             songWatch(); // chosen in Settings, over Home (1.9.0)
         } else if (U.P_BRIGHT_SVC.equals(key)) {
@@ -7967,6 +8031,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (wall != null) {
             boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, false);
             wall.setTime(DateFormat.format(h24 ? "HH" : "h", now).toString(), DateFormat.format("mm", now).toString(), h24 ? "" : AmPm.half(DateFormat.format("a", now).toString()));
+            showScore();
         }
         if (ambientClock != null) {
             ambientClock.setText(tm);

@@ -11040,6 +11040,54 @@ public final class RefreshRegression {
         equal("s", Backup.Policy.expectedType("start_opens"), "a backup keeps it");
         for (String q : new String[] {"power on", "autostart"}) equal("layout.start_opens", firstHit(q, ""), "search: " + q);
         for (String q : new String[] {"welcome", "intro", "splash", "boot"}) equal("layout.intro", firstHit(q, ""), "search: " + q);
+        {
+        // football under the date (2.0.0)
+        final long noon = Football.kickoff("2026-12-26T12:00Z"), mi = 60_000L, from = noon - 12 * 60 * mi, to = noon + 12 * 60 * mi;
+        equal(1798286400000L, noon, "the feed's times are UTC");
+        equal(noon, Football.kickoff("2026-12-26T12:00:00Z"), "with seconds too");
+        equal(0L, Football.kickoff("soon"), "not a time");
+        truth(Football.of("post", "STATUS_POSTPONED", false, "0'", noon, "A", "1", 0, "B", "2", 0) == null
+                && Football.of("in", "STATUS_IN_PROGRESS", false, "1'", 0, "A", "1", 0, "B", "2", 0) == null
+                && Football.of("pre", "STATUS_SCHEDULED", false, "0'", noon, "", "1", 0, "B", "2", 0) == null, "postponed, called off or half known: not shown");
+        Football.Match soon = Football.of("pre", "STATUS_SCHEDULED", false, "0'", noon + 3 * 60 * mi, "Everton", "368", 0, "Sunderland", "366", 0);
+        Football.Match late = Football.of("pre", "STATUS_SCHEDULED", false, "0'", noon + 6 * 60 * mi, "Spurs", "367", 0, "Hull", "306", 0);
+        Football.Match live = Football.of("in", "STATUS_SECOND_HALF", false, "67'", noon - 80 * mi, "Aston Villa", "362", 2, "Leeds", "357", 1);
+        Football.Match rest = Football.of("in", "STATUS_HALFTIME", false, "45'+2'", noon - 50 * mi, "Fulham", "370", 0, "Brighton", "331", 0);
+        Football.Match over = Football.of("post", "STATUS_FULL_TIME", true, "90'+4'", noon - 5 * 60 * mi, "Arsenal", "359", 2, "Chelsea", "363", 4);
+        Football.Match tomorrow = Football.of("pre", "STATUS_SCHEDULED", false, "0'", to + 60 * mi, "Arsenal", "359", 0, "Hull", "306", 0);
+        equal("Aston Villa 2 \u2013 1 Leeds", live.line(), "home side first, with the score");
+        equal("Everton \u2013 Sunderland", soon.line(), "no score before it starts");
+        equal("67\u2032", live.clock, "minutes with a prime, not a quote mark");
+        equal(Football.HALF, rest.phase, "half time");
+        java.util.List<Football.Match> day = java.util.Arrays.asList(late, over, soon, tomorrow, live, rest);
+        truth(Football.pick(day, "", noon, from, to, noon) != Football.pick(day, "", noon + mi, from, to, noon + mi)
+                && Football.pick(day, "", noon, from, to, noon).live() && Football.pick(day, "", noon + mi, from, to, noon + mi).live(), "live ones first, a minute each");
+        equal(over, Football.pick(day, "359", noon, from, to, noon), "your team only");
+        truth(Football.pick(day, "1", noon, from, to, noon) == null, "your team isn't playing: nothing");
+        equal(soon, Football.pick(java.util.Arrays.asList(late, over, soon), "", noon, from, to, noon), "nothing live: the next to start");
+        equal(over, Football.pick(java.util.Arrays.asList(over, tomorrow), "", noon, from, to, noon), "then today's results");
+        truth(Football.pick(java.util.Arrays.asList(tomorrow), "", noon, from, to, noon) == null && Football.pick(java.util.Collections.<Football.Match>emptyList(), "", noon, from, to, noon) == null,
+                "no match today: no line");
+        truth(Football.pick(java.util.Arrays.asList(live), "", noon, from, to, noon - 6 * mi) == null && Football.pick(java.util.Arrays.asList(soon), "", soon.at + mi, from, to, noon) == null,
+                "a score read too long ago is worse than none");
+        equal(live, Football.pick(java.util.Arrays.asList(live), "", noon, noon - 10 * mi, to, noon), "still on after midnight: still shown");
+        equal(mi, Football.nextMs(java.util.Arrays.asList(live, soon), noon), "live: every minute");
+        equal(mi, Football.nextMs(java.util.Arrays.asList(soon), soon.at + mi), "should have started: every minute");
+        equal(10 * mi, Football.nextMs(java.util.Arrays.asList(soon), soon.at - 10 * mi), "back at the kick-off");
+        equal(30 * mi, Football.nextMs(java.util.Collections.<Football.Match>emptyList(), noon), "nothing on: half an hour");
+        equal("[20261226]", Football.days(Football.kickoff("2026-12-26T05:00Z"), Football.kickoff("2026-12-27T05:00Z"), noon).toString(), "the feed's days are New York's");
+        equal("[20261225, 20261226]", Football.days(Football.kickoff("2026-12-26T00:00Z"), Football.kickoff("2026-12-27T00:00Z"), noon).toString(), "London's day touches two");
+        equal("", Football.teamId(""), "every match");
+        equal("359", Football.teamId("359|Arsenal"), "a team is kept with its name");
+        equal("Arsenal", Football.teamName("359|Arsenal"), "to show without the network");
+        equal("b", Backup.Policy.expectedType("football"), "in a backup");
+        equal("s", Backup.Policy.expectedType("football_team"), "and the team");
+        for (String q : new String[] {"football", "soccer", "premier league"}) equal("layout.football", firstHit(q, ""), "search: " + q);
+        truth(settings.contains("toggle(SettingsIndex.FOOTBALL, U.P_FOOTBALL, false);"), "off until you switch it on, and off again the same way");
+        String due = cut(home, "private boolean footballDue() {", "\n    }\n");
+        truth(due.contains("prefs.getBoolean(U.P_FOOTBALL, false)") && due.contains("page == AppPage.QUIET"), "off, or no place for it: nothing is asked of the network");
+        truth(cut(home, "private void showScore() {", "\n    }\n").contains("wall.setScore(\"\", \"\", false)"), "switched off: gone at once");
+        }
         // child lock and TV time (2.0.0)
         String kept = KidLock.sealed("1234", "ab12");
         truth(!kept.contains("1234") && KidLock.opens(kept, "1234") && !KidLock.opens(kept, "1235") && !KidLock.opens("", "") && !KidLock.opens(null, "1234") && !KidLock.opens("junk", "1234"),

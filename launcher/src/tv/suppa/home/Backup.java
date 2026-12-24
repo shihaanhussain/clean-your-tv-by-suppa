@@ -112,7 +112,7 @@ final class Backup {
             switch (key) {
                 case "ambient_art": case "ambient_clock": case "apps_by_use": case "apps_first": case "art_colours":
                 case "auto_upd_check": case "bright_svc": case "cinema_dock": case "clock_24h":
-                case "evening": case "fy_on": case "guide_home_v1": case "hero_fill":
+                case "evening": case "football": case "fy_on": case "guide_home_v1": case "hero_fill":
                 case "hdmi_button": case "home_in_front": case "intro_on": case "live_home": case "one_shelf": case "profile_wake": case "quiet_netflix": case "row_bare":
                 case "spot_mix_fy": case "temp_f": case "v41_artframe": case "v4_ambient_off":
                 case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";
@@ -128,7 +128,7 @@ final class Backup {
                 case "addon_shelf_side": case "addon_shelf_v1": case "addons_v1": case "cw_hidden_v1":
                 case "cw_owners_v1": case "apps_order": case "dock_order": case "dock_own": case "fy_cache_v1": case "fy_hidden_v1":
                 case "guide_cc": case "guide_last": case "guide_src": case "guide_srcf":
-                case "fill_off": case "folders_v1": case "icon_pack": case "last_seen_ver": case "live_opens": case "start_opens": case "name": case "nextdns_id":
+                case "fill_off": case "folders_v1": case "football_team": case "icon_pack": case "last_seen_ver": case "live_opens": case "start_opens": case "name": case "nextdns_id":
                 case "nextdns_key": case "nuvio_pkg": case "pl_err": case "pl_fp":
                 case "pl_guide_err": case "pl_guide_fp": case "pl_guide_url": case "pl_prev_cc":
                 case "pl_url": case "player_pkg": case "profile_active": case "profiles_v1":

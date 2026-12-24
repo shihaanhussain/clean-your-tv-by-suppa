@@ -272,6 +272,17 @@
     <string name="set_layout_weather_place">Weather location</string>
     <string name="set_layout_weather_place_help">Set your city manually if automatic IP location isn\'t working, or use Automatic</string>
     <string name="set_layout_weather_place_words">city place town</string>
+    <string name="set_layout_football">Football scores</string>
+    <string name="set_layout_football_help">Today\'s matches under the date, live: Premier League and Champions League</string>
+    <string name="set_layout_football_words">football soccer premier league champions sport match</string>
+    <string name="set_needs_layout_football">Turn on Football scores first</string>
+    <string name="set_layout_football_team">Football team</string>
+    <string name="set_layout_football_team_help">Only this team\'s matches, or every match of the day</string>
+    <string name="set_layout_football_team_words">club side</string>
+    <string name="fb_every">Every match</string>
+    <string name="fb_half_time">HT</string>
+    <string name="fb_full_time">FT</string>
+    <string name="fb_no_teams">Couldn\'t get the teams. Check the TV\'s internet.</string>
     <!-- The song that’s playing, at the top of Home and over Ambient’s clock (1.9.0) -->
     <string name="set_layout_now_playing">Song at the top</string>
     <string name="set_layout_now_playing_help">While music plays, the song shows at the top of Home and over Ambient’s clock</string>

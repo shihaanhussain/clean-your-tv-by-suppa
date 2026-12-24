@@ -753,6 +753,28 @@
 
     <!-- en: city place town -->
     <string name="set_layout_weather_place_words">stad plaats gemeente dorp</string>
+    <!-- en: Football scores -->
+    <string name="set_layout_football">Voetbaluitslagen</string>
+    <!-- en: Today\'s matches under the date, live: Premier League and Champions League -->
+    <string name="set_layout_football_help">De wedstrijden van vandaag onder de datum, live: Premier League en Champions League</string>
+    <!-- en: football soccer premier league champions sport match -->
+    <string name="set_layout_football_words">voetbal premier league champions sport wedstrijd</string>
+    <!-- en: Turn on Football scores first -->
+    <string name="set_needs_layout_football">Zet eerst Voetbaluitslagen aan</string>
+    <!-- en: Football team -->
+    <string name="set_layout_football_team">Voetbalclub</string>
+    <!-- en: Only this team\'s matches, or every match of the day -->
+    <string name="set_layout_football_team_help">Alleen de wedstrijden van deze club, of alle wedstrijden van de dag</string>
+    <!-- en: club side -->
+    <string name="set_layout_football_team_words">club team</string>
+    <!-- en: Every match -->
+    <string name="fb_every">Alle wedstrijden</string>
+    <!-- en: HT -->
+    <string name="fb_half_time">Rust</string>
+    <!-- en: FT -->
+    <string name="fb_full_time">Einde</string>
+    <!-- en: Couldn\'t get the teams. Check the TV\'s internet. -->
+    <string name="fb_no_teams">De clubs konden niet worden geladen. Controleer het internet van de tv.</string>
 
     <!-- en: Song at the top -->
     <string name="set_layout_now_playing">Nummer bovenaan</string>

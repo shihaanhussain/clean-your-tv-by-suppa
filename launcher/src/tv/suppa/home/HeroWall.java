@@ -119,6 +119,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
     void setTime(String h, String m, String half) { for (ImageView v : iv) ((DepthImage) v).setTime(h, m, half); }
 
     void setLine(String line, String temp) { for (ImageView v : iv) ((DepthImage) v).setLine(line, temp); }
+    void setScore(String line, String when, boolean live) { for (ImageView v : iv) ((DepthImage) v).setScore(line, when, live); }
 
     void setClockLevel(float to, int ms) {
         if (clockFade != null) clockFade.cancel();

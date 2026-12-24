@@ -65,6 +65,7 @@ No SuppA account, no analytics, no crash reporting. Every network request SuppA 
 | **TMDB** (your own key) | Always | Artwork, logos, details, search, and service rows. Continue watching titles are also looked up for artwork, sorting, and "Because you watched…" picks. |
 | Third-party fallback catalogue | Only without a TMDB key, or if TMDB returns no rows | Streaming service rows |
 | **Open-Meteo**; **ipapi.co**, **geojs.io**, **ipwho.is** | While Weather is enabled. IP lookups are skipped once you set a city (**Settings → Home & ambient → Weather location**). | Forecast and location |
+| **ESPN** (its open score feed; no key or account) | Only while **Football scores** is on: every minute during a match, else at the next kick-off or every 30 min, while Home is showing; and when you open **Football team** | Scores and team names |
 | Android speech recognition | When using voice search | Your TV's speech provider (Google on Shield) may send audio to its servers |
 | GitHub and Wikimedia | Showing service tiles | Service logos and artwork |
 | Your YouTube app (YouTube, SmartTube, TizenTube Cobalt…) | When opening a trailer | Playing the trailer |

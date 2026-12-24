@@ -236,6 +236,10 @@ final class SettingsIndex {
     static final Def WEATHER_PLACE = add(new Def("layout.weather_place", "layout", R.string.set_layout_weather_place,
             new int[] {R.string.set_layout_weather_place},
             R.string.set_layout_weather_place_help, R.string.set_layout_weather_place_words, "layout.weather", R.string.set_needs_layout_weather, null));
+    static final Def FOOTBALL = quiet("layout.football", R.string.set_layout_football, R.string.set_layout_football_help, R.string.set_layout_football_words);
+    static final Def FOOTBALL_TEAM = add(new Def("layout.football_team", "layout", R.string.set_layout_football_team,
+            new int[] {R.string.set_layout_football_team}, R.string.set_layout_football_team_help, R.string.set_layout_football_team_words,
+            "layout.football", R.string.set_needs_layout_football, null));
     /** 1.9.0 (asked on Reddit): the song that's playing, at the top of Home and in Ambient; needs notification access. */
     static final Def NOW_PLAYING = def("layout.now_playing", "layout", R.string.set_layout_now_playing,
             R.string.set_layout_now_playing_help, R.string.set_layout_now_playing_words);

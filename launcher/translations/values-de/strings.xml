@@ -753,6 +753,28 @@
 
     <!-- en: city place town -->
     <string name="set_layout_weather_place_words">stadt ort wohnort</string>
+    <!-- en: Football scores -->
+    <string name="set_layout_football">Fußballergebnisse</string>
+    <!-- en: Today\'s matches under the date, live: Premier League and Champions League -->
+    <string name="set_layout_football_help">Die Spiele von heute unter dem Datum, live: Premier League und Champions League</string>
+    <!-- en: football soccer premier league champions sport match -->
+    <string name="set_layout_football_words">fußball premier league champions sport spiel</string>
+    <!-- en: Turn on Football scores first -->
+    <string name="set_needs_layout_football">Zuerst Fußballergebnisse einschalten</string>
+    <!-- en: Football team -->
+    <string name="set_layout_football_team">Fußballverein</string>
+    <!-- en: Only this team\'s matches, or every match of the day -->
+    <string name="set_layout_football_team_help">Nur die Spiele dieses Vereins oder alle Spiele des Tages</string>
+    <!-- en: club side -->
+    <string name="set_layout_football_team_words">verein mannschaft</string>
+    <!-- en: Every match -->
+    <string name="fb_every">Alle Spiele</string>
+    <!-- en: HT -->
+    <string name="fb_half_time">HZ</string>
+    <!-- en: FT -->
+    <string name="fb_full_time">Ende</string>
+    <!-- en: Couldn\'t get the teams. Check the TV\'s internet. -->
+    <string name="fb_no_teams">Die Vereine konnten nicht geladen werden. Prüfe das Internet des Fernsehers.</string>
 
     <!-- en: Song at the top -->
     <string name="set_layout_now_playing">Musiktitel oben</string>

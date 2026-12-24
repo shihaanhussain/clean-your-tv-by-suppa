@@ -1717,6 +1717,11 @@ public class SettingsActivity extends Activity {
         toggle(SettingsIndex.WEATHER, "weather", true);
         final View tempUnit = boolChoice(SettingsIndex.TEMP_UNIT, U.P_TEMP_F, false, "\u00b0C", "\u00b0F");
         final View weatherLoc = action(SettingsIndex.WEATHER_PLACE, () -> Weather.locationValue(prefs), this::chooseWeatherLocation);
+        final View football = toggle(SettingsIndex.FOOTBALL, U.P_FOOTBALL, false); // 2.0.0
+        final View footballTeam = action(SettingsIndex.FOOTBALL_TEAM, () -> {
+            String kept = prefs.getString(U.P_FOOTBALL_TEAM, "");
+            return kept.isEmpty() ? Tr.s(R.string.fb_every) : Football.teamName(kept);
+        }, this::pickTeam);
         songTopRow(SettingsIndex.NOW_PLAYING); // 1.9.0
         section(Tr.s(R.string.sec_ambient_saver));
         choice(SettingsIndex.AMBIENT, U.P_AMBIENT_MIN, 0,
@@ -1731,7 +1736,9 @@ public class SettingsActivity extends Activity {
             appsFirst.setVisibility(dockNow ? View.GONE : View.VISIBLE);
             oneShelf.setVisibility(dockNow ? View.VISIBLE : View.GONE);
             look.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            for (View v : new View[] {rowLook, timeAt, timeSize}) v.setVisibility(dockNow && U.page(this) == AppPage.QUIET ? View.VISIBLE : View.GONE);
+            final boolean quietNow = dockNow && U.page(this) == AppPage.QUIET;
+            for (View v : new View[] {rowLook, timeAt, timeSize, football}) v.setVisibility(quietNow ? View.VISIBLE : View.GONE);
+            footballTeam.setVisibility(quietNow && prefs.getBoolean(U.P_FOOTBALL, false) ? View.VISIBLE : View.GONE);
             if (dockNow != dock) U.MAIN.post(() -> { // Large comes or goes
                 // another size first, while the switch still has the focus to come back to
                 if (page.equals("layout") && !isFinishing() && !isDestroyed() && !rebuilt()) build(false);
@@ -2881,6 +2888,40 @@ public class SettingsActivity extends Activity {
             if (which == 0) setOpens(key, "");
             else if (which == opts.size() - 1) pickApp(pkg -> setOpens(key, pkg));
             // the ticked app again: nothing changes
+        });
+    }
+
+    private boolean teamsLoading;
+
+    private void pickTeam() {
+        if (teamsLoading) return; // OK twice: one menu
+        teamsLoading = true;
+        U.IO.execute(() -> {
+            List<String> read = null;
+            try {
+                read = Football.teams();
+            } catch (Throwable offline) {
+                // said below
+            }
+            final List<String> teams = read;
+            U.MAIN.post(() -> {
+                teamsLoading = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (teams == null || teams.isEmpty()) {
+                    say(Tr.s(R.string.fb_no_teams), Toast.LENGTH_LONG);
+                    return;
+                }
+                final String kept = Football.teamId(prefs.getString(U.P_FOOTBALL_TEAM, ""));
+                String[] opts = new String[teams.size() + 1];
+                int now = 0;
+                opts[0] = Tr.s(R.string.fb_every);
+                for (int i = 0; i < teams.size(); i++) {
+                    opts[i + 1] = Football.teamName(teams.get(i));
+                    if (!kept.isEmpty() && kept.equals(Football.teamId(teams.get(i)))) now = i + 1;
+                }
+                opts[now] = "\u2713  " + opts[now];
+                glassMenu.show(SettingsIndex.FOOTBALL_TEAM.title(), opts, now, which -> setOpens(U.P_FOOTBALL_TEAM, which == 0 ? "" : teams.get(which - 1)));
+            });
         });
     }
 

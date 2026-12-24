@@ -160,7 +160,8 @@ final class DepthImage extends ImageView {
     private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF full = new RectF(0, 0, 1920, 1080);
     private Depth depth;
-    private String hours = "", minutes = "", half = "", under = "", warm = "";
+    private String hours = "", minutes = "", half = "", under = "", warm = "", score = "", when = "";
+    private boolean live;
     private float level = 1f, shift;
 
     DepthImage(Context c) {
@@ -205,6 +206,15 @@ final class DepthImage extends ImageView {
         if (line.equals(under) && temp.equals(warm)) return;
         under = line;
         warm = temp;
+        if (depth != null && depth.spec.row) invalidate();
+    }
+
+    /** Under that: today's match, and its minute (with a dot while it's {@code live}), kick-off or "FT". Empty: none. */
+    void setScore(String line, String when, boolean live) {
+        if (line.equals(score) && when.equals(this.when) && live == this.live) return;
+        score = line;
+        this.when = when;
+        this.live = live;
         if (depth != null && depth.spec.row) invalidate();
     }
 
@@ -293,6 +303,10 @@ final class DepthImage extends ImageView {
             if (!half.isEmpty()) time += " " + half;
             if (!warm.isEmpty()) time += "   \u00b7   " + warm;
             c.drawText(time, start(s, text.measureText(time)) + dx, s.y, text);
+            words.setTypeface(plain);
+            if (depth.cut == null) words.setShadowLayer(8, 0, 1, 0x66000000);
+            else words.clearShadowLayer();
+            score(c, s, dx, 28, s.y + 50);
             return;
         }
         words.setColor(text.getColor());
@@ -305,9 +319,32 @@ final class DepthImage extends ImageView {
         final float x = start(s, all) + dx;
         c.drawText(time, x, s.y, text);
         if (!half.isEmpty()) c.drawText(half, x + digits + gap, s.y, words);
-        if (s.line <= 0 || under.isEmpty()) return;
-        words.setTextSize(s.line);
-        words.setAlpha(Math.round(words.getAlpha() * 0.86f));
-        c.drawText(under, start(s, words.measureText(under)) + dx, s.y + s.line * 1.75f, words);
+        if (s.line <= 0) return;
+        if (!under.isEmpty()) {
+            words.setTextSize(s.line);
+            words.setAlpha(Math.round(words.getAlpha() * 0.86f));
+            c.drawText(under, start(s, words.measureText(under)) + dx, s.y + s.line * 1.75f, words);
+        }
+        if (s.row) score(c, s, dx, s.line, s.y + s.line * 3.2f);
+    }
+
+    /** Today's match in one line, its minute in the theme's colour. */
+    private void score(Canvas c, Spec s, float dx, float size, float y) {
+        if (score.isEmpty()) return;
+        words.setTextSize(size);
+        words.setColorFilter(text.getColorFilter());
+        words.setColor(text.getColor());
+        final int alpha = words.getAlpha();
+        final float names = words.measureText(score), gap = size * .5f, dot = live ? size * .62f : 0;
+        final float x = start(s, names + gap + dot + words.measureText(when)) + dx;
+        c.drawText(score, x, y, words);
+        if (live) {
+            words.setColor(V.accent());
+            words.setAlpha(alpha);
+            c.drawCircle(x + names + gap + size * .17f, y - size * .35f, size * .17f, words);
+        } else {
+            words.setAlpha(Math.round(alpha * 0.86f));
+        }
+        c.drawText(when, x + names + gap + dot, y, words);
     }
 }

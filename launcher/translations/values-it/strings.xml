@@ -753,6 +753,28 @@
 
     <!-- en: city place town -->
     <string name="set_layout_weather_place_words">città luogo paese località</string>
+    <!-- en: Football scores -->
+    <string name="set_layout_football">Risultati di calcio</string>
+    <!-- en: Today\'s matches under the date, live: Premier League and Champions League -->
+    <string name="set_layout_football_help">Le partite di oggi sotto la data, in diretta: Premier League e Champions League</string>
+    <!-- en: football soccer premier league champions sport match -->
+    <string name="set_layout_football_words">calcio premier league champions sport partita</string>
+    <!-- en: Turn on Football scores first -->
+    <string name="set_needs_layout_football">Prima attiva Risultati di calcio</string>
+    <!-- en: Football team -->
+    <string name="set_layout_football_team">Squadra di calcio</string>
+    <!-- en: Only this team\'s matches, or every match of the day -->
+    <string name="set_layout_football_team_help">Solo le partite di questa squadra o tutte quelle del giorno</string>
+    <!-- en: club side -->
+    <string name="set_layout_football_team_words">squadra club</string>
+    <!-- en: Every match -->
+    <string name="fb_every">Tutte le partite</string>
+    <!-- en: HT -->
+    <string name="fb_half_time">Int.</string>
+    <!-- en: FT -->
+    <string name="fb_full_time">Finale</string>
+    <!-- en: Couldn\'t get the teams. Check the TV\'s internet. -->
+    <string name="fb_no_teams">Impossibile caricare le squadre. Controlla internet della TV.</string>
 
     <!-- en: Song at the top -->
     <string name="set_layout_now_playing">Brano in alto</string>

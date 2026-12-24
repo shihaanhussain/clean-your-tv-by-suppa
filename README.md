@@ -13,6 +13,7 @@ A calm, open-source home screen for Android TV and Google TV. Your own pictures 
 - **Most used apps first** (optional): the row sorts itself by what you open, and the TV's Settings stays last. Your own order comes back when you turn it off.
 - **App folders**, and an app of your choice **at power-on**.
 - **Your phone as the remote and keyboard** (Android 13+): scan a code, no app to install.
+- **Football scores** in one line under the date, on match days only.
 - **Child lock**: a PIN for the apps you pick, and a TV time a day.
 - **Your pictures or film artwork**: setup asks what you want behind your apps.
 - **Pick for me**: one button opens a title from your own Watchlist and For you.

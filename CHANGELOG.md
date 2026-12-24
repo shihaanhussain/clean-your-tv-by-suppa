@@ -50,6 +50,7 @@ SuppA starts at v1.9.1. Everything before that is the history of [Vesper Home](h
 - **Opens at power-on:** Home, or an app you pick, when the TV turns on (**Settings → Look & feel**).
 - **App folders:** hold **OK** on an app and pick **Put in a folder**. A folder shows its first four apps, holds up to twelve, and moves and sorts like an app.
 - **Your phone as the remote:** arrows, OK, Back, Home, play and volume, and typing on the TV from the phone's keyboard, from a page the TV shows on your own Wi-Fi. No app to install. Off until you turn it on under **Settings → Device & remote → Phone remote** (Android 13+).
+- **Football scores:** today's Premier League and Champions League matches in one line under the date, live. Every match, or only your team's. Off until you turn it on under **Settings → Home & ambient → Football scores**.
 - **Child lock:** a four-digit PIN for the apps you pick, and a TV time a day. When it runs out, the PIN gives 15 minutes, an hour or the rest of the day (**Settings → Device & remote**).
 - **Messages over other apps show again:** Android 13 and later dropped the sleep timer's "one minute" notice while an app was open.
 - **Search settings keeps up with you:** a letter took 0.3 seconds on a BRAVIA, now 0.05.
